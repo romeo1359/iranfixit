@@ -1,0 +1,13 @@
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="save_module">{% if module %}<input type="hidden" name="module_id" value="{{ module.id }}">{% endif %}
+  <div class="sa-form-grid" style="grid-template-columns:1fr 1fr">
+    <div class="sa-field"><label>نام ماژول</label><input class="sa-control" name="module_name" value="{% if module %}{{ module.name }}{% endif %}" required></div>
+    <div class="sa-field"><label>کد یکتا</label><input class="sa-control sa-ltr" name="module_code" value="{% if module %}{{ module.code }}{% endif %}" required></div>
+    <div class="sa-field"><label>دسته‌بندی</label><select class="sa-control" name="module_category">{% for value,label in module_categories %}<option value="{{ value }}" {% if module and module.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>آیکن</label><input class="sa-control sa-ltr" name="module_icon" value="{% if module %}{{ module.icon }}{% else %}box{% endif %}"></div>
+    <div class="sa-field"><label>قیمت فروش در کاتالوگ پنل</label><input class="sa-control sa-ltr" name="module_price" data-money-input="true" value="{% if module %}{{ module.monthly_price_toman|money_fa }}{% else %}0{% endif %}" inputmode="numeric"></div>
+    <div class="sa-field"><label>ترتیب نمایش</label><input class="sa-control" name="module_sort_order" value="{% if module %}{{ module.sort_order }}{% else %}0{% endif %}" inputmode="numeric"></div>
+    <div class="sa-field sa-span-2"><label>توضیح فروش</label><textarea class="sa-control" name="module_description">{% if module %}{{ module.description }}{% endif %}</textarea></div>
+    <div class="sa-span-2 sa-actions"><label class="sa-check"><input type="checkbox" name="module_is_core" {% if module and module.is_core %}checked{% endif %}>هسته محصول</label><label class="sa-check"><input type="checkbox" name="module_is_active" {% if not module or module.is_active %}checked{% endif %}>فعال و قابل فروش</label></div>
+  </div>
+  <button class="sa-btn primary" style="width:100%;margin-top:13px">ذخیره ماژول</button>
+</form>

@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ورود - ایران فیکسیت</title>
+{% include 'partials/favicon.html' %}
+<link rel="stylesheet" href="{% static 'repairs/css/public-auth.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/public-site.css' %}?v={{ app_version|default:'dev' }}">
+<meta name="robots" content="noindex,nofollow,noarchive">
+{% include 'partials/local_fonts.html' %}
+<link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/toastr.css' %}?v={{ app_version|default:'dev' }}"><script src="{% static 'repairs/js/toastr.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<link rel="stylesheet" href="{% static 'repairs/css/form-responsive-27-0-80.css' %}?v={{ app_version|default:'dev' }}"></head>
+<body class="auth-page public-site public-auth-page">
+{% include 'partials/public_header.html' %}
+<div class="auth-shell" id="main-content">
+  <section class="auth-form-side">
+    <div class="auth-form">
+      <h1 class="auth-title">ورود امن به <span>ایران فیکسیت</span></h1>
+      <p class="auth-subtitle">با نام کاربری یا شماره موبایل وارد شوید؛  username ورود کنند.</p>
+      {% if errors.global %}<div class="auth-alert error">{{ errors.global }}</div>{% endif %}
+      {% if errors.password_reset_required %}
+      <div class="auth-recovery-cta">
+        <a class="btn btn-primary" href="/forgot-password/?phone={{ login_identifier|urlencode }}">تنظیم رمز با کد تأیید</a>
+        <span>رمز حساب‌های مهاجرتی قابل بازیابی نیست و باید یک‌بار رمز جدید تعیین شود.</span>
+      </div>
+      {% endif %}
+      {% include 'partials/toastr_messages.html' %}
+      {% if request.GET.reason == 'idle' %}<div class="auth-alert info"> دو باره لاگین شوید</div>{% endif %}
+<form method="post" id="loginForm" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-group">
+          <label for="loginIdentifier">نام کاربری یا شماره موبایل</label>
+          <input type="text" class="form-control ltr" id="loginIdentifier" name="identifier" value="{{ login_identifier }}" placeholder="username یا 09*********" required autocomplete="username" autocapitalize="none" spellcheck="false">
+          {% if errors.identifier %}<span class="field-error">{{ errors.identifier }}</span>{% endif %}
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">رمز عبور</label>
+          <div class="ifx-password-wrap">
+            <input type="password" class="form-control" id="loginPassword" name="password" required autocomplete="current-password" data-password-toggle="true">
+          </div>
+          {% if errors.password %}<span class="field-error">{{ errors.password }}</span>{% endif %}
+        </div>
+        <div class="remember-forgot">
+          <label class="remember-me"><input type="checkbox" name="remember" id="rememberMe"> مرا به خاطر بسپار</label>
+          <a class="auth-link" href="/forgot-password/">رمز عبور را فراموش کرده‌اید؟</a>
+        </div>
+        <button type="submit" class="btn btn-primary">ورود به حساب</button>
+      </form>
+      <aside class="auth-app-download" aria-label="دانلود اپلیکیشن اندروید ایران فیکسیت">
+        <span class="auth-app-download-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="auth-app-download-copy"><strong>اپلیکیشن ایران فیکسیت</strong><small>نسخهٔ اندروید · ورود امن و دسترسی سریع</small></span>
+        <a class="auth-app-download-link" href="/static/repairs/android/iranfixit-android.apk?v=1.9" download aria-label="دانلود اپلیکیشن اندروید ایران فیکسیت">دانلود</a>
+      </aside>
+      <div class="form-footer">
+        <p>حساب کاربری ندارید؟ <a href="/register/">ثبت‌نام کنید</a></p>
+        <p><a href="/">بازگشت به صفحه اصلی</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="auth-visual">
+    <div class="auth-logo">ایران فیکسیت</div>
+    <div class="auth-visual-content">
+      <h2>یک حساب، دسترسی دقیق متناسب با نقش</h2>
+      <p>مشتری، تعمیرگاه، تعمیرکار، تأمین‌کننده، شرکت‌ها و پیک از همین صفحه وارد فضای اختصاصی خود می‌شوند.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><span class="tick">✓</span><span>ورود امن با username یا شماره موبایل</span></div>
+        <div class="auth-feature"><span class="tick">✓</span><span>هدایت خودکار به پنل مرتبط با نقش</span></div>
+        <div class="auth-feature"><span class="tick">✓</span><span>کنترل دسترسی پنل و چندتعمیرگاهی</span></div>
+        <div class="auth-feature"><span class="tick">✓</span><span>بازیابی رمز با کد تأیید موبایل</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="{% static 'repairs/js/password-toggle.js' %}?v={{ app_version|default:'dev' }}"></script>
+{% include 'partials/public_footer.html' %}<script src="{% static 'repairs/js/public-site.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}تمدید دسترسی | ایران فیکسیت{% endblock %}
+{% block content %}
+<div class="container py-4" dir="rtl">
+  <div class="mx-auto" style="max-width:780px">
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+      <div class="card-body p-4 p-md-5">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="rounded-circle bg-warning-subtle d-flex align-items-center justify-content-center" style="width:52px;height:52px;font-size:1.5rem">⏳</div>
+          <div>
+            <h1 class="h4 mb-1">زمان تمدید {{ organization.name }}</h1>
+            <p class="text-muted mb-0">یکی از دوره‌های فعال شما به پایان رسیده است. اطلاعات تعمیرگاه حذف نشده و می‌توانید از کاتالوگ، دسترسی لازم را تمدید کنید.</p>
+          </div>
+        </div>
+        {% if expired_subscription %}
+        <div class="alert alert-danger rounded-3">
+          <strong>اشتراک پنل:</strong> {{ expired_subscription.plan.name }} — پایان اعتبار {{ expired_subscription.ends_at|date:"Y/m/d" }}
+        </div>
+        {% endif %}
+        {% if expired_modules %}
+        <div class="mb-4">
+          <h2 class="h6">ماژول‌های منقضی‌شده</h2>
+          <div class="list-group">
+            {% for row in expired_modules %}
+              <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <span>{{ row.module.name }}</span><small class="text-muted">{{ row.ends_at|date:"Y/m/d" }}</small>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <div class="d-grid d-sm-flex gap-2">
+          <a class="btn btn-primary px-4" href="{% url 'saas:module_catalog' %}">مشاهده و تمدید امکانات</a>
+          <a class="btn btn-outline-secondary px-4" href="/">ادامه به پنل</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

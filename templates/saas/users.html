@@ -1,0 +1,149 @@
+{% extends 'saas/base.html' %}
+{% load jalali billing_extras %}
+{% block title %}کاربران{% endblock %}
+{% block eyebrow %}هویت، دسترسی، نقش و امنیت{% endblock %}
+{% block page_title %}مرکز مدیریت کاربران{% endblock %}
+{% block extra_head %}<style>.sa-action-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.sa-icon-cta{width:36px;height:36px;min-width:36px;padding:0!important;border-radius:9px!important;display:inline-flex!important;align-items:center;justify-content:center;position:relative}.sa-icon-cta i{width:18px;height:18px}.sa-icon-cta[data-label]:after{content:attr(data-label);position:absolute;bottom:calc(100% + 7px);right:50%;transform:translateX(50%) translateY(3px);background:#0f172a;color:#fff;border-radius:7px;padding:5px 7px;font-size:10px;font-weight:850;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:.15s;z-index:30}.sa-icon-cta[data-label]:hover:after,.sa-icon-cta[data-label]:focus-visible:after{opacity:1;visibility:visible;transform:translateX(50%) translateY(0)}.sa-icon-cta.primary{background:var(--sa-brand,#2563eb)!important;color:#fff!important;border-color:var(--sa-brand,#2563eb)!important}.sa-icon-cta.success{background:#ecfdf5!important;color:#047857!important;border-color:#a7f3d0!important}.sa-icon-cta.warning{background:#fffbeb!important;color:#b45309!important;border-color:#fde68a!important}.sa-icon-cta.accent{background:#f5f3ff!important;color:#6d28d9!important;border-color:#ddd6fe!important}.sa-icon-cta.neutral{background:var(--sa-surface-2,#f8fafc)!important;color:var(--sa-text,#0f172a)!important}.sa-action-help{font-size:11px;color:var(--sa-muted);white-space:nowrap}.sa-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sa-form-grid .span-2{grid-column:1/-1}.sa-switch-row{display:flex;align-items:center;gap:8px;background:var(--sa-surface-2,#f8fafc);border:1px solid var(--sa-line,#e5e7eb);border-radius:8px;padding:10px}.sa-membership-edit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.role-segments{display:flex;gap:6px;overflow:auto;margin:0;padding:10px 12px;border-bottom:1px solid var(--sa-line)}.role-segment{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:1px solid var(--sa-line,#e5e7eb);background:var(--sa-surface,#fff);border-radius:6px;text-decoration:none;color:var(--sa-text,#0f172a);font-weight:850;font-size:12px;white-space:nowrap}.role-segment.active{background:var(--sa-brand,#2563eb);color:#fff;border-color:var(--sa-brand,#2563eb)}.sa-chip-note{font-size:11px;color:var(--sa-muted,#64748b);line-height:1.8}.business-field[hidden]{display:none!important}.user-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--sa-line);border-radius:8px;background:var(--sa-surface);margin-bottom:12px;overflow:hidden}.user-metric{padding:13px 15px;border-left:1px solid var(--sa-line);display:flex;justify-content:space-between;align-items:center;gap:10px}.user-metric:last-child{border-left:0}.user-metric small{color:var(--sa-muted);font-weight:800}.user-metric strong{font-size:22px}.users-console{border:1px solid var(--sa-line);border-radius:8px;background:var(--sa-surface);overflow:hidden}.users-console .sa-toolbar{padding:12px;margin:0;border-bottom:1px solid var(--sa-line);background:var(--sa-surface-2)}.users-console .sa-table-wrap{border:0;border-radius:0}.users-console .sa-table tbody tr:hover{background:var(--sa-surface-2)}.users-console .sa-panel-head{border-bottom:1px solid var(--sa-line);padding:12px 14px}.workspace-name{display:block;font-weight:900}.workspace-meta{display:block;color:var(--sa-muted);font-size:11px;margin-top:2px}.workspace-alert{margin-top:7px;padding:8px 9px;border:1px solid #fdba74;background:#fff7ed;border-radius:9px;color:#9a3412;font-size:11px;line-height:1.75}.workspace-alert-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.workspace-alert strong{display:flex;align-items:center;gap:5px;color:#7c2d12;font-size:12px}.workspace-alert .workspace-repair-cta{margin:0;flex:0 0 auto}.workspace-alert.blocked{border-color:#fecaca;background:#fff1f2;color:#b91c1c}.workspace-error{display:block;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;margin-top:3px;opacity:.8}.workspace-row-needs-repair{background:rgba(255,247,237,.45)}@media(max-width:900px){.user-metrics{grid-template-columns:1fr 1fr}.user-metric:nth-child(2){border-left:0}.users-console .sa-toolbar{display:grid;grid-template-columns:1fr 1fr}}@media(max-width:720px){.sa-form-grid,.users-console .sa-toolbar{grid-template-columns:1fr}.sa-form-grid .span-2{grid-column:auto}.sa-action-row{gap:6px}.sa-action-row .sa-icon-cta{width:38px!important;height:38px;min-width:38px}.user-metrics{grid-template-columns:1fr 1fr}.user-metric{padding:10px}}</style>{% endblock %}
+{% block content %}
+<div class="user-metrics">
+  <div class="user-metric"><span><small>کل حساب‌ها</small></span><strong>{{ user_count|digits_fa }}</strong></div>
+  <div class="user-metric"><span><small>فعال</small></span><strong>{{ active_user_count|digits_fa }}</strong></div>
+  <div class="user-metric"><span><small>حرفه‌ای</small></span><strong>{{ professional_user_count|digits_fa }}</strong></div>
+  <div class="user-metric"><span><small>تغییر رمز اجباری</small></span><strong>{{ forced_password_count|digits_fa }}</strong></div>
+  <div class="user-metric"><span><small>رمز غیرقابل ورود</small></span><strong>{{ unusable_password_count|digits_fa }}</strong></div>
+</div>
+<section class="users-console">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>فهرست حساب‌ها</h2><div class="sa-muted">حساب مدیر پلتفرم از کاربران عادی جداست و در این فهرست نمایش داده نمی‌شود.{% if workspace_repair_count %} · <b>{{ workspace_repair_count|digits_fa }} حساب در این صفحه نیازمند ترمیم فضای کاری است.</b>{% endif %}</div></div><button class="sa-btn primary" type="button" data-modal-open="createUserModal"><i data-lucide="user-round-plus"></i>ساخت کاربر</button></div>
+  <form method="get" class="sa-toolbar" style="margin-bottom:13px">
+    <div class="sa-field grow"><label>جستجو</label><input class="sa-control" name="q" value="{{ q }}" placeholder="نام، موبایل یا ایمیل"></div>
+    <div class="sa-field"><label>نقش</label><select class="sa-control" name="role"><option value="">همه نقش‌ها</option>{% for value,label in role_choices %}<option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>وضعیت</label><select class="sa-control" name="status"><option value="">همه وضعیت‌ها</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="sa-btn primary"><i data-lucide="list-filter"></i>اعمال فیلتر</button>
+    {% if q or role or status %}<a class="sa-btn" href="{% url 'saas:users' %}"><i data-lucide="rotate-ccw"></i>پاک‌کردن</a>{% endif %}
+  </form>
+  <div class="role-segments"><a class="role-segment {% if not role %}active{% endif %}" href="{% url 'saas:users' %}">همه کاربران</a>{% for value,label in role_tabs %}<a class="role-segment {% if role == value %}active{% endif %}" href="{% url 'saas:users' %}?role={{ value }}">{{ label }}</a>{% endfor %}</div>
+  <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>کاربر</th><th>نقش و وضعیت</th><th>فضای کاری</th><th>امنیت</th><th>آخرین ورود</th><th>عملیات</th></tr></thead><tbody>
+  {% for u in users %}<tr{% if u.login_needs_repair %} class="workspace-row-needs-repair"{% endif %}>
+    <td class="sa-primary-cell"><div class="sa-user-identity"><span class="sa-user-role-avatar" style="--user-color:{{ u.saas_avatar.color }}"><i data-lucide="{{ u.saas_avatar.icon }}"></i></span><span><b>{{ u.get_full_name|default:u.username }}</b><small class="sa-ltr">{{ u.username }}{% if u.email %} · {{ u.email }}{% endif %}</small></span></div></td>
+    <td>{% if u.profile_safe %}<div>{{ u.profile_safe.get_public_role_display }}</div><span class="sa-badge {{ u.profile_safe.status }}">{{ u.profile_safe.get_status_display }}</span>{% else %}<span class="sa-badge pending">نیازمند تکمیل پروفایل</span>{% endif %}</td>
+    <td>
+      {% for m in u.active_memberships %}
+        <span class="workspace-name">{{ m.organization.name }}</span><span class="workspace-meta">{{ m.get_role_display }} · {{ m.get_status_display }}</span>
+        <div class="sa-membership-edit"><form method="post" action="{% url 'saas:support_enter_user' m.organization.id u.id %}" target="_blank">{% csrf_token %}<button class="sa-btn small sa-icon-cta success" type="submit" title="ورود پشتیبانی به پنل این کاربر" aria-label="ورود پشتیبانی به پنل این کاربر" data-label="ورود"><i data-lucide="log-in"></i></button></form><button class="sa-btn small sa-icon-cta neutral" type="button" data-modal-open="membershipEdit{{ m.id }}" title="ویرایش نقش و دسترسی فضای کاری" aria-label="ویرایش نقش و دسترسی فضای کاری" data-label="دسترسی"><i data-lucide="shield-cog"></i></button></div>
+      {% empty %}{% if not u.workspace_needs_repair and not u.workspace_blocked %}<span class="sa-muted">فضای کاری اختصاصی ندارد</span>{% endif %}{% endfor %}
+      {% if u.workspace_needs_repair %}
+        <div class="workspace-alert"><div class="workspace-alert-head"><strong><i data-lucide="triangle-alert"></i> فضای کاری ناقص است</strong><form method="post" style="margin:0">{% csrf_token %}<input type="hidden" name="action" value="repair_workspace"><input type="hidden" name="user_id" value="{{ u.id }}"><button class="sa-btn small sa-icon-cta warning workspace-repair-cta" type="submit" title="ترمیم فضای کاری: سازمان و دسترسی مالک را بررسی و تکمیل می‌کند" aria-label="ترمیم فضای کاری" data-label="ترمیم" data-confirm="فضای کاری این حساب بررسی و در صورت نقص، بدون ساخت فضای تکراری ترمیم شود؟"><i data-lucide="wrench"></i></button></form></div>حساب حرفه‌ای فعال است اما فضای کسب‌وکار، عضویت مالک یا provisioning کامل نیست.{% if u.provisioning_error %}<span class="workspace-error" title="{{ u.provisioning_error }}">{{ u.provisioning_error }}</span>{% endif %}</div>
+      {% elif u.workspace_blocked %}
+        <div class="workspace-alert blocked"><strong>فضای کاری تعلیق یا بسته است</strong>برای جلوگیری از ساخت فضای تکراری، ترمیم خودکار انجام نمی‌شود. وضعیت فضای کاری موجود را بررسی کنید.</div>
+      {% endif %}
+    </td>
+    <td>
+      {% if not u.login_password_usable %}<span class="sa-badge pending">رمز قابل ورود ندارد</span>{% endif %}
+      {% if u.login_auth_mismatch %}<span class="sa-badge pending">ورود Django غیرفعال</span>{% endif %}
+      {% if u.login_phone_duplicate %}<span class="sa-badge pending">موبایل تکراری</span>{% endif %}
+      {% if u.login_phone_legacy %}<span class="sa-badge pending">فرمت قدیمی موبایل</span>{% endif %}
+      {% if u.profile_safe and u.profile_safe.must_change_password %}<span class="sa-badge pending">نیازمند تعیین رمز</span>{% endif %}
+      {% if u.profile_safe and u.login_password_usable and not u.login_auth_mismatch and not u.login_phone_duplicate and not u.login_phone_legacy and not u.profile_safe.must_change_password %}<span class="sa-badge active">ورود سالم</span>{% endif %}
+      {% if not u.profile_safe %}<span class="sa-badge pending">پروفایل ناقص</span>{% endif %}
+    </td>
+    <td>{% if u.last_login %}{{ u.last_login|jalali_datetime }}{% else %}هنوز وارد نشده{% endif %}</td>
+    <td><div class="sa-action-row" aria-label="عملیات کاربر"><a class="sa-btn small sa-icon-cta primary" href="{% url 'saas:user_detail' u.id %}" title="مشاهده پرونده کامل" aria-label="مشاهده پرونده کامل" data-label="مشاهده"><i data-lucide="eye"></i></a><button class="sa-btn small sa-icon-cta neutral" type="button" data-modal-open="userEdit{{ u.id }}" title="ویرایش مشخصات کاربر" aria-label="ویرایش مشخصات کاربر" data-label="ویرایش"><i data-lucide="pencil"></i></button>{% if u.login_needs_repair %}<form method="post" style="margin:0">{% csrf_token %}<input type="hidden" name="action" value="repair_login"><input type="hidden" name="user_id" value="{{ u.id }}"><button class="sa-btn small sa-icon-cta success" type="submit" title="بررسی و ترمیم امن ورود: موبایل، وضعیت فعال، فضای کاری و فلگ رمز را بررسی می‌کند؛ رمز واقعی را خودکار تغییر نمی‌دهد" aria-label="ترمیم ورود کاربر" data-label="ترمیم ورود" data-confirm="ورود این حساب بررسی و موارد امن به‌صورت خودکار ترمیم شود؟"><i data-lucide="shield-check"></i></button></form>{% endif %}<button class="sa-btn small sa-icon-cta warning reset-password" type="button" data-user-id="{{ u.id }}" data-user-name="{{ u.get_full_name|default:u.username }}" data-modal-open="passwordModal" title="بازنشانی رمز عبور" aria-label="بازنشانی رمز عبور" data-label="رمز"><i data-lucide="key-round"></i></button><button class="sa-btn small sa-icon-cta accent assign-module" type="button" data-user-id="{{ u.id }}" data-user-name="{{ u.get_full_name|default:u.username }}" data-modal-open="assignModuleModal" title="افزودن یا تمدید ماژول" aria-label="افزودن یا تمدید ماژول" data-label="ماژول"><i data-lucide="plus-circle"></i></button></div></td>
+  </tr>{% empty %}<tr><td colspan="6" class="sa-empty">کاربری مطابق این فیلتر پیدا نشد.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% with page_query='q='|add:q|add:'&role='|add:role|add:'&status='|add:status %}{% include 'partials/numbered_pagination.html' with page_obj=page_obj query=page_query page_param='page' %}{% endwith %}
+</section>
+
+<div class="sa-modal" id="createUserModal"><div class="sa-modal-card" style="width:min(820px,100%)"><div class="sa-modal-head"><div><h3>ساخت کاربر جدید</h3><div class="sa-muted">نقش‌های مجاز: کاربر عادی، تعمیرکار، تعمیرگاه، تأمین‌کننده، شرکت گارانتی‌کننده و پیک</div></div><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>
+<form method="post" id="createUserForm">{% csrf_token %}<input type="hidden" name="action" value="create_user">
+  <div class="sa-form-grid">
+    <div class="sa-field"><label>نام کاربری انگلیسی</label><input class="sa-control sa-ltr" name="username" pattern="[a-z][a-z0-9._-]{3,29}" maxlength="30" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="مثلاً workshop.manager"><span class="sa-help">۴ تا ۳۰ کاراکتر؛ شروع با حرف انگلیسی و فقط حروف کوچک، عدد، نقطه، خط تیره یا زیرخط.</span></div>
+    <div class="sa-field"><label>شماره موبایل</label><input class="sa-control sa-ltr" name="phone" inputmode="tel" placeholder="09xxxxxxxxx" required></div>
+    <div class="sa-field"><label>نام</label><input class="sa-control" name="first_name" required></div>
+    <div class="sa-field"><label>نام خانوادگی</label><input class="sa-control" name="last_name"></div>
+    <div class="sa-field"><label>ایمیل</label><input class="sa-control sa-ltr" type="email" name="email"></div>
+    <div class="sa-field"><label>نقش</label><select class="sa-control" name="public_role" id="createPublicRole">{% for value,label in role_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field span-2 business-field" id="createBusinessField" hidden><label>نام کسب‌وکار</label><input class="sa-control" name="business_name" placeholder="نام تعمیرگاه، تأمین‌کننده، شرکت گارانتی یا مجموعه پیک"></div>
+    <div class="sa-field"><label>استان</label><select class="sa-control province-select" name="province" data-current="" required><option value="">انتخاب استان</option>{% for province in provinces %}<option value="{{ province.name }}">{{ province.name }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>شهرستان</label><select class="sa-control city-select" name="city" data-current="" required><option value="">ابتدا استان را انتخاب کنید</option></select></div>
+    <div class="sa-field"><label>وضعیت اولیه</label><select class="sa-control" name="profile_status">{% for value,label in create_status_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>رمز اولیه</label><input class="sa-control sa-ltr" type="password" name="password" autocomplete="new-password" placeholder="برای ساخت رمز امن خودکار، خالی بگذارید"></div>
+    <label class="sa-switch-row span-2"><input type="checkbox" name="must_change_password" checked> کاربر در اولین ورود رمز را تغییر دهد</label>
+  </div>
+  <button class="sa-btn primary" style="width:100%;margin-top:14px" data-confirm="این کاربر ساخته شود؟"><i data-lucide="user-round-plus"></i>ساخت کاربر</button>
+</form></div></div>
+
+{% for u in users %}
+<div class="sa-modal" id="userEdit{{ u.id }}"><div class="sa-modal-card" style="width:min(760px,100%)"><div class="sa-modal-head"><div><h3>ویرایش کاربر</h3><div class="sa-muted">{{ u.username }}</div></div><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="update_user"><input type="hidden" name="user_id" value="{{ u.id }}">
+  <div class="sa-form-grid">
+    <div class="sa-field"><label>نام</label><input class="sa-control" name="first_name" value="{{ u.first_name }}"></div>
+    <div class="sa-field"><label>نام خانوادگی</label><input class="sa-control" name="last_name" value="{{ u.last_name }}"></div>
+    <div class="sa-field"><label>ایمیل</label><input class="sa-control sa-ltr" type="email" name="email" value="{{ u.email }}"></div>
+    <div class="sa-field"><label>شماره تماس</label><input class="sa-control sa-ltr" name="phone" value="{% if u.profile_safe %}{{ u.profile_safe.phone }}{% endif %}" placeholder="09xxxxxxxxx"></div>
+    <div class="sa-field"><label>استان</label><select class="sa-control province-select" name="province" data-current="{{ u.location_province }}" required><option value="">انتخاب استان</option>{% for province in provinces %}<option value="{{ province.name }}" {% if u.location_province == province.name %}selected{% endif %}>{{ province.name }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>شهرستان</label><select class="sa-control city-select" name="city" data-current="{{ u.location_city }}" required><option value="">ابتدا استان را انتخاب کنید</option></select></div>
+    <div class="sa-field"><label>کد پستی</label><input class="sa-control sa-ltr" name="postal_code" value="{% if u.profile_safe %}{{ u.profile_safe.postal_code }}{% endif %}" inputmode="numeric"></div>
+    <div class="sa-field span-2"><label>نشانی</label><input class="sa-control" name="address" value="{% if u.profile_safe %}{{ u.profile_safe.address }}{% endif %}" placeholder="نشانی محل فعالیت یا سکونت کاربر"></div>
+    <div class="sa-field"><label>نقش عمومی سامانه</label><select class="sa-control" name="public_role">{% for value,label in role_choices %}<option value="{{ value }}" {% if u.profile_safe.public_role == value %}selected{% elif not u.profile_safe and value == 'individual' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>وضعیت حساب</label><select class="sa-control" name="profile_status">{% for value,label in status_choices %}<option value="{{ value }}" {% if u.profile_safe.status == value %}selected{% elif not u.profile_safe and value == 'pending' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <label class="sa-switch-row"><input type="checkbox" name="is_active" {% if u.is_active %}checked{% endif %}> اجازه ورود به سامانه</label>
+    <label class="sa-switch-row"><input type="checkbox" name="must_change_password" {% if u.profile_safe.must_change_password %}checked{% endif %}> اجبار تغییر رمز در ورود بعدی</label>
+  </div>
+  <button class="sa-btn primary" style="width:100%;margin-top:14px" data-confirm="تغییرات این کاربر ذخیره شود؟"><i data-lucide="save"></i>ذخیره مشخصات و نقش</button>
+</form></div></div>
+{% for m in u.active_memberships %}
+<div class="sa-modal" id="membershipEdit{{ m.id }}"><div class="sa-modal-card"><div class="sa-modal-head"><div><h3>ویرایش دسترسی فضای کاری</h3><div class="sa-muted">{{ m.organization.name }} · {{ u.get_full_name|default:u.username }}</div></div><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="update_membership"><input type="hidden" name="user_id" value="{{ u.id }}"><input type="hidden" name="membership_id" value="{{ m.id }}">
+  <div class="sa-form-grid">
+    <div class="sa-field"><label>سطح دسترسی</label><select class="sa-control" name="membership_role">{% for value,label in membership_role_choices %}<option value="{{ value }}" {% if m.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>وضعیت عضویت</label><select class="sa-control" name="membership_status">{% for value,label in membership_status_choices %}<option value="{{ value }}" {% if m.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  </div>
+  <button class="sa-btn primary" style="width:100%;margin-top:14px" data-confirm="دسترسی فضای کاری این کاربر تغییر کند؟"><i data-lucide="save"></i>ذخیره دسترسی</button>
+</form></div></div>
+{% endfor %}
+{% endfor %}
+
+<div class="sa-modal" id="assignModuleModal"><div class="sa-modal-card" style="width:min(720px,100%)"><div class="sa-modal-head"><div><h3>افزودن ماژول دستی</h3><div class="sa-muted" id="assignModuleTarget"></div></div><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="assign_module"><input type="hidden" name="user_id" id="assignModuleUserId">
+  <div class="sa-form-grid">
+    <div class="sa-field span-2"><label>حساب کسب‌وکار هدف</label><select class="sa-control" name="organization_id" required>{% for org in organizations %}<option value="{{ org.id }}">{{ org.name }} — {{ org.get_organization_type_display }}</option>{% endfor %}</select><div class="sa-chip-note">ماژول به فضای کاری کسب‌وکار متصل می‌شود؛ کاربر انتخاب‌شده باید عضو همان فضای کاری باشد.</div></div>
+    <div class="sa-field span-2"><label>ماژول</label><select class="sa-control" name="module_id" required>{% for module in product_modules %}<option value="{{ module.id }}">{{ module.name }} — {{ module.monthly_price_toman|money_fa }} تومان</option>{% endfor %}</select></div>
+  </div>
+  <button class="sa-btn primary" style="width:100%;margin-top:14px" data-confirm="این ماژول به‌صورت دستی فعال شود؟"><i data-lucide="badge-check"></i>فعال‌سازی دستی ماژول</button>
+</form></div></div>
+
+<div class="sa-modal" id="passwordModal"><div class="sa-modal-card"><div class="sa-modal-head"><div><h3>بازنشانی رمز عبور</h3><div class="sa-muted" id="passwordTarget"></div></div><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="reset_password"><input type="hidden" name="user_id" id="passwordUserId"><div class="sa-field"><label>رمز جدید اختیاری</label><input class="sa-control sa-ltr" type="text" name="new_password" autocomplete="off" placeholder="برای ساخت رمز امن خودکار، خالی بگذارید"><span class="sa-help">کاربر پس از ورود با رمز موقت، باید رمز شخصی جدید تعیین کند. این عملیات در گزارش امنیتی ثبت می‌شود.</span></div><button class="sa-btn primary" style="width:100%;margin-top:13px" data-confirm="رمز این کاربر بازنشانی شود؟"><i data-lucide="shield-check"></i>بازنشانی امن رمز</button></form>
+</div></div>
+{% endblock %}
+{% block extra_scripts %}<script nonce="{{ request.csp_nonce }}">
+const cityMap=JSON.parse('{{ city_map_json|escapejs }}');
+function refreshCitySelect(provinceSelect){
+  const form=provinceSelect.closest('form');
+  const citySelect=form?.querySelector('.city-select');
+  if(!citySelect)return;
+  const current=citySelect.dataset.current||citySelect.value||'';
+  const cities=cityMap[provinceSelect.value]||[];
+  citySelect.innerHTML='<option value="">انتخاب شهرستان</option>'+cities.map(c=>`<option value="${c}">${c}</option>`).join('');
+  if(current && cities.includes(current))citySelect.value=current;
+}
+document.querySelectorAll('.province-select').forEach(select=>{refreshCitySelect(select);select.addEventListener('change',function(){const city=this.closest('form')?.querySelector('.city-select');if(city)city.dataset.current='';refreshCitySelect(this)})});
+document.querySelectorAll('.reset-password').forEach(btn=>btn.addEventListener('click',function(){document.getElementById('passwordUserId').value=this.dataset.userId;document.getElementById('passwordTarget').textContent=this.dataset.userName}));
+document.querySelectorAll('.assign-module').forEach(btn=>btn.addEventListener('click',function(){document.getElementById('assignModuleUserId').value=this.dataset.userId;document.getElementById('assignModuleTarget').textContent=this.dataset.userName}));
+const businessRoles=new Set(['workshop_owner','supplier','warranty_company','courier']);
+function refreshBusinessField(){
+  const role=document.getElementById('createPublicRole');
+  const field=document.getElementById('createBusinessField');
+  const input=field?.querySelector('input');
+  if(!role||!field||!input)return;
+  const visible=businessRoles.has(role.value);
+  field.hidden=!visible;
+  input.required=visible;
+  if(!visible)input.value='';
+}
+document.getElementById('createPublicRole')?.addEventListener('change',refreshBusinessField);
+refreshBusinessField();
+if(new URLSearchParams(window.location.search).get('create')==='1'){
+  document.getElementById('createUserModal')?.classList.add('open');
+}
+</script>{% endblock %}

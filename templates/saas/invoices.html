@@ -1,0 +1,45 @@
+{% extends 'saas/base.html' %}
+{% load billing_extras jalali %}
+{% block title %}فاکتور و فروش{% endblock %}
+{% block eyebrow %}درآمد، پرداخت و فعال‌سازی{% endblock %}
+{% block page_title %}مرکز فاکتور و فروش سوپرادمین{% endblock %}
+{% block extra_head %}<style>.invoice-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.invoice-tab{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--sa-line,#e5e7eb);border-radius:999px;background:var(--sa-surface,#fff);color:var(--sa-text,#0f172a);font-weight:950;text-decoration:none}.invoice-tab.active{background:linear-gradient(135deg,var(--sa-brand,#2563eb),#7c3aed);color:#fff;border-color:transparent}.invoice-action{display:flex;gap:6px;flex-wrap:wrap}.status-hint{font-size:11px;color:var(--sa-muted,#64748b);line-height:1.8}.invoice-amount{font-weight:950;color:#2563eb}</style>{% endblock %}
+{% block content %}
+<div class="sa-grid sa-kpis" style="margin-bottom:14px">
+  <article class="sa-card sa-kpi"><div class="sa-kpi-head"><small>کل فاکتورها</small><span class="sa-kpi-icon"><i data-lucide="receipt-text"></i></span></div><strong>{{ stats.all }}</strong><div class="sa-kpi-foot">فروش ماژول و ارتقای پنل</div></article>
+  <article class="sa-card sa-kpi"><div class="sa-kpi-head"><small>فاکتورهای باز</small><span class="sa-kpi-icon"><i data-lucide="file-clock"></i></span></div><strong>{{ stats.draft }}</strong><div class="sa-kpi-foot">قابل بررسی یا تکمیل</div></article>
+  <article class="sa-card sa-kpi warning"><div class="sa-kpi-head"><small>پرداخت‌نشده</small><span class="sa-kpi-icon"><i data-lucide="wallet-cards"></i></span></div><strong>{{ stats.pending_payment }}</strong><div class="sa-kpi-foot">در انتظار پرداخت یا تأیید دستی</div></article>
+  <article class="sa-card sa-kpi success"><div class="sa-kpi-head"><small>تسویه‌شده</small><span class="sa-kpi-icon"><i data-lucide="badge-check"></i></span></div><strong>{{ stats.paid|add:stats.manual_approved }}</strong><div class="sa-kpi-foot">پرداخت موفق یا تأیید دستی</div></article>
+</div>
+<section class="sa-panel">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>فاکتورهای فروش پلتفرم</h2><p>فاکتور خرید ماژول، ارتقای پنل سالانه، وضعیت پرداخت و عملیات تأیید دستی در یک نمای مرتب.</p></div></div>
+  <div class="invoice-tabs">
+    <a class="invoice-tab {% if not status %}active{% endif %}" href="{% url 'saas:invoices' %}">همه</a>
+    <a class="invoice-tab {% if status == 'draft' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=draft">فاکتورهای باز</a>
+    <a class="invoice-tab {% if status == 'pending_payment' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=pending_payment">پرداخت‌نشده</a>
+    <a class="invoice-tab {% if status == 'cancelled' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=cancelled">لغوشده</a>
+    <a class="invoice-tab {% if status == 'paid' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=paid">پرداخت‌شده</a>
+    <a class="invoice-tab {% if status == 'manual_approved' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=manual_approved">تأیید دستی</a>
+  </div>
+  <form method="get" class="sa-toolbar" style="margin-bottom:13px">
+    <div class="sa-field grow"><label>جستجو</label><input class="sa-control" name="q" value="{{ q }}" placeholder="عنوان، حساب کسب‌وکار یا کد رهگیری"></div>
+    <div class="sa-field"><label>وضعیت</label><select class="sa-control" name="status"><option value="">همه</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="sa-btn primary"><i data-lucide="search"></i>اعمال فیلتر</button>
+  </form>
+  <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>فاکتور</th><th>حساب کسب‌وکار</th><th>نوع</th><th>مبلغ</th><th>وضعیت</th><th>زمان</th><th>عملیات</th></tr></thead><tbody>
+    {% for invoice in invoices %}<tr>
+      <td class="sa-primary-cell"><b>{{ invoice.title }}</b><small class="sa-ltr">#{{ invoice.id }}{% if invoice.tracking_code %} · {{ invoice.tracking_code }}{% endif %}</small>{% if invoice.discount_code %}<small>تخفیف {{ invoice.discount_code.code }}: {{ invoice.discount_amount_toman|money_fa }} تومان</small>{% endif %}{% if invoice.referral_user %}<small class="sa-ltr">ref: @{{ invoice.referral_user.username }} · {{ invoice.referral_reward_toman|money_fa }}</small>{% endif %}</td>
+      <td>{{ invoice.organization.name }}</td>
+      <td>{{ invoice.get_kind_display }}</td>
+      <td class="invoice-amount">{{ invoice.amount_toman|money_fa }} تومان{% if invoice.card_transfer_proof %}<div class="status-hint">مبلغ اعلامی: {{ invoice.card_transfer_proof.amount_toman|money_fa }} تومان<br>زمان واریز: {{ invoice.card_transfer_proof.transferred_at|jalali_datetime }}<br>پیگیری: <span class="sa-ltr">{{ invoice.card_transfer_proof.reference_code }}</span>{% if invoice.card_transfer_proof.confirmed_amount_toman %}<br>مبلغ تأییدشده: {{ invoice.card_transfer_proof.confirmed_amount_toman|money_fa }} تومان{% endif %}</div>{% endif %}</td>
+      <td><span class="sa-badge {{ invoice.status }}">{{ invoice.get_status_display }}</span></td>
+      <td>{{ invoice.created_at|jalali_datetime }}</td>
+      <td><div class="invoice-action">
+        {% if invoice.card_transfer_proof and invoice.card_transfer_proof.status == 'submitted' %}<div class="status-hint">رسید باید با جمع واریزی فاکتور ({{ invoice.amount_toman|money_fa }} تومان، شامل مالیات) تطبیق کند.{% if invoice.kind == 'sms_topup' %} مبلغ خالص تأیید پس از کسر مالیات: {{ invoice.subtotal_toman|money_fa }} تومان؛ همین مبلغ به اعتبار پیامک افزوده می‌شود.{% endif %}</div><form method="post" class="invoice-action">{% csrf_token %}<input type="hidden" name="action" value="approve_card_transfer"><input type="hidden" name="invoice_id" value="{{ invoice.id }}"><label class="status-hint">{% if invoice.kind == 'sms_topup' %}مبلغ خالص تأیید پس از کسر مالیات (تومان){% else %}مبلغ تأییدشده (تومان){% endif %}<input class="sa-control sa-ltr" type="text" name="confirmed_amount_toman" inputmode="decimal" value="{% if invoice.kind == 'sms_topup' %}{{ invoice.subtotal_toman|floatformat:2 }}{% else %}{{ invoice.amount_toman|floatformat:2 }}{% endif %}" required></label><input class="sa-control" name="note" maxlength="500" placeholder="یادداشت بررسی (اختیاری)"><button class="sa-btn small success" data-confirm="مبلغ با رسید بانکی تطبیق داده شد و فاکتور فعال شود؟">تأیید مبلغ و فعال‌سازی</button></form><form method="post" class="invoice-action">{% csrf_token %}<input type="hidden" name="action" value="reject_card_transfer"><input type="hidden" name="invoice_id" value="{{ invoice.id }}"><input class="sa-control" name="note" maxlength="500" placeholder="علت رد رسید" required><button class="sa-btn small warning" data-confirm="این رسید رد شود؟">رد رسید</button></form>{% endif %}
+        {% if invoice.status == 'pending_payment' or invoice.status == 'draft' %}{% if invoice.gateway_code != 'card_transfer' %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="approve_invoice"><input type="hidden" name="invoice_id" value="{{ invoice.id }}"><button class="sa-btn small success" data-confirm="فاکتور تأیید و دسترسی فعال شود؟">تأیید دستی</button></form>{% endif %}{% endif %}
+        {% if invoice.status != 'paid' and invoice.status != 'manual_approved' and invoice.status != 'cancelled' %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="cancel_invoice"><input type="hidden" name="invoice_id" value="{{ invoice.id }}"><button class="sa-btn small warning" data-confirm="این فاکتور لغو شود؟">لغو</button></form>{% endif %}
+      </div></td>
+    </tr>{% empty %}<tr><td colspan="7" class="sa-empty">فاکتوری مطابق فیلتر فعلی پیدا نشد.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

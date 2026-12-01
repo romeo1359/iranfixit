@@ -1,0 +1,10 @@
+{% if workshop_photo_rows %}
+<section class="sa-panel" style="margin-top:16px"><h2 style="margin:0">لوگو و کاور تعمیرگاه‌ها</h2><p class="sa-muted">تصاویر تازه تا زمان تأیید در فهرست عمومی تعمیرگاه‌ها منتشر نمی‌شوند.</p></section>
+<section class="photo-review-grid" style="margin-top:14px">
+  {% for row in workshop_photo_rows %}<article class="photo-review-card">
+    <div class="photo-review-image"><img src="{{ row.image.url }}" alt="{{ row.label }} {{ row.organization.name }}"></div>
+    <div class="photo-review-body"><b>{{ row.organization.name }}</b><small class="sa-muted">{{ row.label }}</small><span class="sa-badge {{ row.status }}">{% if row.status == 'pending' %}در انتظار تأیید{% elif row.status == 'approved' %}تأیید شده{% else %}رد شده{% endif %}</span><small>{{ row.updated_at|jalali_datetime }}</small>
+    {% if row.status == 'pending' %}<div class="photo-review-actions"><form method="post">{% csrf_token %}<input type="hidden" name="image_scope" value="workshop"><input type="hidden" name="organization_id" value="{{ row.organization.id }}"><input type="hidden" name="image_kind" value="{{ row.kind }}"><button class="sa-btn success" name="action" value="approve">تأیید نمایش عمومی</button></form><form method="post">{% csrf_token %}<input type="hidden" name="image_scope" value="workshop"><input type="hidden" name="organization_id" value="{{ row.organization.id }}"><input type="hidden" name="image_kind" value="{{ row.kind }}"><button class="sa-btn danger" name="action" value="reject">رد تصویر</button></form></div>{% endif %}</div>
+  </article>{% endfor %}
+</section>
+{% endif %}

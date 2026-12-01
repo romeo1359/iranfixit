@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static billing_extras %}
+{% block title %}تنظیمات تأمین‌کننده و ضمانت قطعات{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'repairs/css/supplier-parts-market.css' %}?v={{ app_version|default:'dev' }}"><style>
+.supplier-settings{max-width:1100px;margin:auto;display:grid;gap:16px}.supplier-nav{display:flex;gap:8px;overflow:auto;padding:5px;border:1px solid var(--line);background:var(--surface);border-radius:16px}.supplier-nav a{white-space:nowrap;text-decoration:none;color:var(--text);font-weight:850;padding:10px 14px;border-radius:11px}.supplier-nav a[aria-current=page]{background:var(--brand);color:#fff}.supplier-settings-hero,.supplier-settings-card{padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow)}.supplier-settings-hero{background:linear-gradient(125deg,var(--surface),var(--brand-weak))}.supplier-settings h1{margin:0;font-size:25px}.supplier-settings p{color:var(--muted);line-height:1.9}.supplier-settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.supplier-settings label{display:grid;gap:7px;font-weight:850}.supplier-settings input,.supplier-settings textarea{width:100%;border:1px solid var(--line);border-radius:13px;background:var(--field);color:var(--text);font:inherit;padding:11px 13px}.supplier-settings textarea{min-height:180px;resize:vertical;line-height:1.9}.supplier-settings .full{grid-column:1/-1}.supplier-settings .hint{font-weight:500;color:var(--muted);font-size:12px}.supplier-settings-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}@media(max-width:700px){.supplier-settings-form{grid-template-columns:1fr}.supplier-settings .full{grid-column:auto}.supplier-settings-hero,.supplier-settings-card{padding:15px;border-radius:16px}.supplier-settings-actions .ifx-btn{flex:1}}
+</style>{% endblock %}
+{% block content %}
+<main class="supplier-settings ifx-page" dir="rtl">
+  <nav class="supplier-nav" aria-label="ناوبری پنل تأمین‌کننده">
+    <a href="{% url 'repairs:supplier_dashboard' %}">داشبورد</a><a href="{% url 'repairs:parts_market' %}">نیازمندی‌ها</a><a href="{% url 'repairs:supplier_store_profile' %}">پروفایل فروشگاه</a><a href="{% url 'repairs:supplier_settings' %}" aria-current="page">تنظیمات و ضمانت</a><a href="{% url 'saas:supplier_module_catalog' %}">اشتراک و ماژول‌ها</a>
+  </nav>
+  <section class="supplier-settings-hero"><h1>قوانین ضمانت قطعات</h1><p>مدت و متن ضمانت را شفاف ثبت کنید. این اطلاعات به‌عنوان پیش‌فرض در فرم قیمت‌گذاری می‌آید و متن ضمانتِ زمان ثبت پیشنهاد، در همان پیشنهاد ذخیره می‌شود تا بعداً تغییر تنظیمات، توافق قبلی را عوض نکند.</p></section>
+  <form method="post" class="supplier-settings-card supplier-settings-form">{% csrf_token %}
+    <label><span>مدت ضمانت پیش‌فرض (روز)</span><input type="number" name="default_warranty_days" min="0" max="3650" value="{{ seller.default_warranty_days }}"><small class="hint">صفر یعنی برای پیشنهاد جدید، ضمانتی به‌صورت پیش‌فرض اعلام نشود. تأمین‌کننده هنگام قیمت‌دهی می‌تواند مدت را برای همان پیشنهاد تغییر دهد.</small></label>
+    <div><b>پیشنهادهای در انتظار و پذیرفته‌شده</b><p class="hint">تغییر این صفحه فقط بر پیشنهادهای بعدی اثر می‌گذارد؛ پیشنهادهای قبلی با شرایط زمان ثبت خود باقی می‌مانند.</p></div>
+    <label class="full"><span>متن قوانین ضمانت قطعات</span><textarea name="warranty_terms" maxlength="10000" placeholder="مثال: ضمانت فقط شامل عیب خود قطعه است؛ شکستگی، آب‌خوردگی و نصب نادرست را شامل نمی‌شود.">{{ seller.warranty_terms }}</textarea><small class="hint">شرایط را دقیق، قابل فهم و بدون وعده مبهم بنویسید. مسئولیت توافق و اجرای ضمانت میان تأمین‌کننده و تعمیرگاه است.</small></label>
+    <div class="supplier-settings-actions full"><a class="ifx-btn" href="{% url 'repairs:supplier_dashboard' %}">بازگشت</a><button class="ifx-btn ifx-btn-primary" type="submit"><i data-lucide="save"></i><span>ذخیره قوانین ضمانت</span></button></div>
+  </form>
+</main>
+{% endblock %}

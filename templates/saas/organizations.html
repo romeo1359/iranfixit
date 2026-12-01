@@ -1,0 +1,69 @@
+{% extends 'saas/base.html' %}
+{% load static %}
+{% block title %}حساب‌های کسب‌وکار{% endblock %}
+{% block eyebrow %}مدیریت مشتریان کسب‌وکاری{% endblock %}
+{% block page_title %}حساب‌های کسب‌وکار{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'repairs/vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block top_actions %}<a class="sa-btn primary" href="#create"><i data-lucide="plus"></i><span class="label">حساب جدید</span></a>{% endblock %}
+{% block content %}
+<div class="sa-grid sa-kpis" style="margin-bottom:14px">
+  <article class="sa-card sa-kpi"><div class="sa-kpi-head"><small>کل حساب‌ها</small><span class="sa-kpi-icon"><i data-lucide="building-2"></i></span></div><strong>{{ organization_stats.total }}</strong><div class="sa-kpi-foot">مشتریان کسب‌وکاری پلتفرم</div></article>
+  <article class="sa-card sa-kpi success"><div class="sa-kpi-head"><small>فعال</small><span class="sa-kpi-icon"><i data-lucide="circle-check-big"></i></span></div><strong>{{ organization_stats.active }}</strong><div class="sa-kpi-foot">دارای دسترسی عملیاتی</div></article>
+  <article class="sa-card sa-kpi"><div class="sa-kpi-head"><small>دوره آزمایشی</small><span class="sa-kpi-icon"><i data-lucide="flask-conical"></i></span></div><strong>{{ organization_stats.trial }}</strong><div class="sa-kpi-foot">فرصت تبدیل به اشتراک</div></article>
+  <article class="sa-card sa-kpi warning"><div class="sa-kpi-head"><small>نیازمند اقدام</small><span class="sa-kpi-icon"><i data-lucide="triangle-alert"></i></span></div><strong>{{ organization_stats.pending|add:organization_stats.suspended }}</strong><div class="sa-kpi-foot">در انتظار یا تعلیق‌شده</div></article>
+</div>
+<section class="sa-panel" id="create">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>ایجاد حساب کسب‌وکار</h2><p>اطلاعات هویتی و نشانی معتبر را ثبت کنید؛ استان و شهر فقط از فهرست رسمی انتخاب می‌شوند.</p></div></div>
+  <form method="post" class="sa-form-grid" id="organizationForm">{% csrf_token %}<input type="hidden" name="action" value="create">
+    <div class="sa-field"><label>نام کسب‌وکار</label><input class="sa-control" name="name" required placeholder="نام تجاری یا حقوقی"></div>
+    <div class="sa-field"><label>نوع حساب</label><select class="sa-control" name="organization_type">{% for value,label in type_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>موبایل مالک موجود</label><input class="sa-control sa-ltr" name="owner_phone" inputmode="numeric" placeholder="09xxxxxxxxx"><span class="sa-help">در صورت وجود حساب کاربری، مالک به این فضای کاری متصل می‌شود.</span></div>
+    <div class="sa-field"><label>وضعیت اولیه</label><select class="sa-control" name="status"><option value="trial">دوره آزمایشی</option><option value="active">فعال</option><option value="pending">در انتظار بررسی</option></select></div>
+    <div class="sa-field"><label>استان</label><select class="sa-control" id="orgProvince" name="province" required><option value="">انتخاب استان</option>{% for province in provinces %}<option value="{{ province.name }}">{{ province.name }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>شهر / شهرستان</label><select class="sa-control" id="orgCity" name="city" required><option value="">ابتدا استان را انتخاب کنید</option></select></div>
+    <div class="sa-field"><label>کد پستی</label><input class="sa-control sa-ltr" name="postal_code" inputmode="numeric" maxlength="10" placeholder="اختیاری"></div>
+    <div class="sa-field"><label>&nbsp;</label><button class="sa-btn primary" type="submit"><i data-lucide="building-2"></i>ایجاد حساب</button></div>
+    <div class="sa-field sa-span-4"><label>نشانی کامل</label><textarea class="sa-control" name="address" placeholder="خیابان، کوچه، پلاک و واحد"></textarea></div>
+    <input type="hidden" name="latitude" id="orgLatitude"><input type="hidden" name="longitude" id="orgLongitude">
+    <div class="sa-span-4">
+      <div id="orgMap" class="sa-map"></div>
+      <div class="sa-map-note"><span>برای ثبت موقعیت دقیق روی نقشه کلیک کنید یا از موقعیت فعلی استفاده کنید.</span><div class="sa-actions"><span class="sa-coords" id="orgCoords">موقعیت انتخاب نشده</span><button class="sa-btn small" type="button" id="orgLocate"><i data-lucide="locate-fixed"></i>موقعیت من</button></div></div>
+    </div>
+  </form>
+</section>
+
+<section class="sa-panel" style="margin-top:14px">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>فهرست حساب‌های کسب‌وکار</h2><p>هر ردیف یک فضای کاری مستقل پلتفرم است، نه یک کاربر؛ مالک و اعضا به آن متصل‌اند و داده‌ها، نوع فعالیت، مکان، اشتراک و وضعیت دسترسی همان فضای کاری را نشان می‌دهد.</p></div></div>
+  <form method="get" class="sa-toolbar" style="margin-bottom:13px">
+    <div class="sa-field grow"><label>جستجو</label><input class="sa-control" name="q" value="{{ q }}" placeholder="نام کسب‌وکار، موبایل یا مالک"></div>
+    <div class="sa-field"><label>وضعیت</label><select class="sa-control" name="status"><option value="">همه وضعیت‌ها</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="sa-btn" type="submit"><i data-lucide="search"></i>اعمال فیلتر</button>
+  </form>
+  <div class="sa-table-wrap mobile-cards"><table class="sa-table"><thead><tr><th>حساب کسب‌وکار</th><th>مالک</th><th>نوع</th><th>مکان</th><th>اعضا</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+  {% for org in organizations %}<tr>
+    <td class="sa-primary-cell" data-label="حساب کسب‌وکار"><b>{{ org.name }}</b><small>{{ org.province }}{% if org.city %}، {{ org.city }}{% endif %}</small></td>
+    <td data-label="مالک">{% if org.owner %}<div class="sa-primary-cell"><b>{{ org.owner.get_full_name|default:org.owner.username }}</b><small class="sa-ltr">{{ org.owner.username }}</small></div>{% else %}<span class="sa-muted">بدون مالک متصل</span>{% endif %}</td>
+    <td data-label="نوع">{{ org.get_organization_type_display }}</td><td data-label="مکان"><div class="sa-primary-cell"><b>{{ org.city|default:'-' }}{% if org.province %}، {{ org.province }}{% endif %}</b><small>{{ org.address|default:'نشانی ثبت نشده'|truncatechars:70 }}</small>{% if org.latitude and org.longitude %}<a class="sa-badge" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ org.latitude }}&mlon={{ org.longitude }}#map=17/{{ org.latitude }}/{{ org.longitude }}">مشاهده نقشه</a>{% endif %}</div></td><td data-label="اعضا">{{ org.member_count }}</td><td data-label="وضعیت"><span class="sa-badge {{ org.status }}">{{ org.get_status_display }}</span></td>
+    <td data-label="عملیات"><div class="sa-actions">
+      {% if org.organization_type == 'workshop' %}<a class="sa-btn small" href="{% url 'saas:support_enter' org.id %}" target="_blank" rel="noopener"><i data-lucide="log-in"></i>ورود پشتیبانی</a>{% endif %}
+      <button class="sa-btn small" type="button" data-org-edit="org-edit-{{ org.id }}"><i data-lucide="map-pin"></i>ویرایش مکان</button><form method="post">{% csrf_token %}<input type="hidden" name="organization_id" value="{{ org.id }}">{% if org.status == 'suspended' %}<input type="hidden" name="action" value="activate"><button class="sa-btn small success">فعال‌سازی</button>{% else %}<input type="hidden" name="action" value="suspend"><button class="sa-btn small warning" data-confirm="دسترسی این حساب تعلیق شود؟">تعلیق</button>{% endif %}</form>
+    </div></td>
+  </tr><tr id="org-edit-{{ org.id }}" class="org-edit-row" style="display:none"><td colspan="7"><form method="post" class="sa-form-grid">{% csrf_token %}<input type="hidden" name="action" value="update_location"><input type="hidden" name="organization_id" value="{{ org.id }}"><div class="sa-field"><label>استان</label><select class="sa-control org-edit-province" name="province" data-current="{{ org.location_province }}" required><option value="">انتخاب استان</option>{% for province in provinces %}<option value="{{ province.name }}" {% if org.location_province == province.name %}selected{% endif %}>{{ province.name }}</option>{% endfor %}</select></div><div class="sa-field"><label>شهرستان</label><select class="sa-control org-edit-city" name="city" data-current="{{ org.location_city }}" required><option value="">انتخاب شهرستان</option></select></div><div class="sa-field"><label>تلفن</label><input class="sa-control sa-ltr" name="phone" value="{{ org.phone }}"></div><div class="sa-field"><label>ایمیل</label><input class="sa-control sa-ltr" name="email" value="{{ org.email }}"></div><div class="sa-field"><label>کد پستی</label><input class="sa-control sa-ltr" name="postal_code" value="{{ org.postal_code }}"></div><div class="sa-field"><label>عرض جغرافیایی</label><input class="sa-control sa-ltr" name="latitude" value="{{ org.latitude|default:'' }}"></div><div class="sa-field"><label>طول جغرافیایی</label><input class="sa-control sa-ltr" name="longitude" value="{{ org.longitude|default:'' }}"></div><div class="sa-field"><label>&nbsp;</label><button class="sa-btn primary">ذخیره تغییرات</button></div><div class="sa-field sa-span-4"><label>نشانی</label><textarea class="sa-control" name="address" rows="2">{{ org.address }}</textarea><span class="sa-help">در صورت نیاز مختصات را از OpenStreetMap کپی کنید؛ در نسخه بعدی ویرایش نقشه‌ای کامل‌تر اضافه می‌شود.</span></div></form></td></tr>{% empty %}<tr><td colspan="7" class="sa-empty">حسابی با این فیلتر پیدا نشد.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{% static 'repairs/vendor/leaflet/leaflet.js' %}"></script>
+<script nonce="{{ request.csp_nonce }}">
+const organizationCities=JSON.parse('{{ city_map_json|escapejs }}');
+document.addEventListener('click',function(e){const btn=e.target.closest('[data-org-edit]');if(btn){const row=document.getElementById(btn.dataset.orgEdit); if(row){row.style.display=row.style.display==='none'||!row.style.display?'table-row':'none';}}});
+function fillOrgEditCity(provinceSelect){const row=provinceSelect.closest('form');const citySelect=row&&row.querySelector('.org-edit-city');if(!citySelect)return;const current=citySelect.dataset.current||'';citySelect.innerHTML='<option value="">انتخاب شهر</option>';(organizationCities[provinceSelect.value]||[]).forEach(name=>{const opt=document.createElement('option');opt.value=name;opt.textContent=name;if(name===current)opt.selected=true;citySelect.appendChild(opt);});}
+document.querySelectorAll('.org-edit-province').forEach(sel=>{fillOrgEditCity(sel);sel.addEventListener('change',()=>{const city=sel.closest('form').querySelector('.org-edit-city'); if(city) city.dataset.current=''; fillOrgEditCity(sel);});});
+const province=document.getElementById('orgProvince'),city=document.getElementById('orgCity');
+function updateOrganizationCities(){const value=province.value;city.innerHTML='<option value="">انتخاب شهر</option>';(organizationCities[value]||[]).forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;city.appendChild(option)})}
+province?.addEventListener('change',()=>{updateOrganizationCities();centerOrganizationMapByArea()});city?.addEventListener('change',centerOrganizationMapByArea);
+let organizationCreateMap=null;
+async function centerOrganizationMapByArea(){if(!organizationCreateMap||document.getElementById('orgLatitude')?.value||document.getElementById('orgLongitude')?.value)return;const p=province?.value||'',c=city?.value||'';const q=[c,p,'Iran'].filter(Boolean).join(', ');if(!q||q==='Iran')return;try{const d=await window.IranFixitMaps.search(q);if(d&&d[0])organizationCreateMap.setView([Number(d[0].lat),Number(d[0].lng)],c?13:8)}catch(e){}}
+if(window.L){const map=L.map('orgMap',{scrollWheelZoom:true}).setView([32.4279,53.6880],5);organizationCreateMap=map;L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);let marker=null;const lat=document.getElementById('orgLatitude'),lng=document.getElementById('orgLongitude'),coords=document.getElementById('orgCoords'),address=document.querySelector('[name=address]');function coordsText(a,b){return Number(a).toFixed(7)+', '+Number(b).toFixed(7)}async function reverseAddress(a,b){if(!address)return;address.value='مختصات دقیق انتخاب‌شده روی نقشه: '+coordsText(a,b);try{const d=await window.IranFixitMaps.reverse(a,b);if(d&&d.address)address.value=d.address+' | مختصات: '+coordsText(a,b)}catch(e){}}function setPoint(a,b){lat.value=Number(a).toFixed(7);lng.value=Number(b).toFixed(7);coords.textContent=lat.value+', '+lng.value;if(marker)marker.setLatLng([a,b]);else marker=L.marker([a,b]).addTo(map);map.setView([a,b],15);reverseAddress(lat.value,lng.value)}map.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng));document.getElementById('orgLocate')?.addEventListener('click',()=>navigator.geolocation?.getCurrentPosition(p=>setPoint(p.coords.latitude,p.coords.longitude)));setTimeout(centerOrganizationMapByArea,250);}
+</script>
+{% endblock %}

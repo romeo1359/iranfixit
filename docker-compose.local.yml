@@ -1,0 +1,79 @@
+services:
+  db:
+    ports:
+      - "127.0.0.1:54329:5432"
+  redis:
+    ports:
+      - "127.0.0.1:63790:6379"
+  migrate:
+    env_file: .env
+    command: >
+      sh -c "python manage.py migrate_tenant_schemas --shared
+      && python manage.py bootstrap_tenant_schemas --create-schemas
+      && python manage.py migrate_tenant_schemas
+      && python manage.py import_bundled_device_catalog --replace-source
+      && python manage.py sync_workshop_owner_technicians
+      && python manage.py collectstatic --noinput
+      && python manage.py check"
+    environment:
+      DJANGO_ENV: development
+      DJANGO_DEBUG: "True"
+      DB_ENGINE: postgres
+      ENABLE_DJANGO_TENANTS: "true"
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/1
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DJANGO_SESSION_COOKIE_SECURE: "False"
+      DJANGO_CSRF_COOKIE_SECURE: "False"
+    volumes:
+      - .:/app
+      - local_media:/app/media
+      - local_static:/app/staticfiles
+  web:
+    env_file: .env
+    environment:
+      DJANGO_ENV: development
+      DJANGO_DEBUG: "True"
+      DB_ENGINE: postgres
+      ENABLE_DJANGO_TENANTS: "true"
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/1
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DJANGO_SESSION_COOKIE_SECURE: "False"
+      DJANGO_CSRF_COOKIE_SECURE: "False"
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8008"]
+    volumes:
+      - .:/app
+      - local_media:/app/media
+      - local_static:/app/staticfiles
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8008/health/', timeout=5)\""]
+      interval: 20s
+      timeout: 8s
+      retries: 10
+      start_period: 40s
+  sms-worker:
+    profiles: ["local-workers"]
+    env_file: .env
+    environment:
+      DJANGO_ENV: development
+      DJANGO_DEBUG: "True"
+      DB_ENGINE: postgres
+      ENABLE_DJANGO_TENANTS: "true"
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/1
+    volumes:
+      - .:/app
+      - local_media:/app/media
+
+volumes:
+  postgres_data:
+    name: iranfixit_local_postgres_data
+  redis_data:
+    name: iranfixit_local_redis_data
+  media_data:
+    name: iranfixit_local_media_data
+  static_data:
+    name: iranfixit_local_static_data
+  local_media:
+  local_static:

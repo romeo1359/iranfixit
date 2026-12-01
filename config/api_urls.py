@@ -1,0 +1,56 @@
+from django.urls import path
+
+from config import (
+    api_auth,
+    api_auctions,
+    api_finance,
+    api_inventory,
+    api_mobile_ops,
+    api_notifications,
+    api_online_intake,
+    api_schema,
+    api_supplier,
+    api_theft,
+    api_v1,
+)
+
+
+app_name = "api-v1"
+
+urlpatterns = [
+    path("", api_v1.api_root, name="root"),
+    path("health/", api_v1.api_health, name="health"),
+    path("session/", api_v1.api_session, name="session"),
+    path("me/", api_v1.api_me, name="me"),
+    path("openapi.json", api_schema.openapi, name="openapi"),
+    path("auth/captcha/", api_auth.captcha, name="captcha"),
+    path("auth/token/", api_auth.mobile_token, name="mobile-token"),
+    path("auth/token/refresh/", api_auth.mobile_token_refresh, name="mobile-token-refresh"),
+    path("auth/sessions/", api_auth.mobile_sessions, name="mobile-sessions"),
+    path("auth/sessions/current/revoke/", api_auth.mobile_logout, name="mobile-logout"),
+    path("auth/sessions/<uuid:session_id>/", api_auth.mobile_revoke_session, name="mobile-revoke-session"),
+    path("auth/otp/send/", api_auth.otp_send, name="otp-send"),
+    path("auth/otp/verify/", api_auth.otp_verify, name="otp-verify"),
+    path("theft/config/", api_theft.theft_config, name="theft-config"),
+    path("theft/reports/", api_theft.theft_reports, name="theft-reports"),
+    path("theft/reports/<str:tracking_code>/", api_theft.theft_report_status, name="theft-report-status"),
+    path("auctions/", api_auctions.auctions, name="auctions"),
+    path("auctions/<uuid:public_id>/", api_auctions.auction_detail, name="auction-detail"),
+    path("auctions/<uuid:public_id>/bids/", api_auctions.auction_bid, name="auction-bid"),
+    path("supplier/profile/", api_supplier.supplier_profile, name="supplier-profile"),
+    path("supplier/part-requests/", api_supplier.supplier_part_requests, name="supplier-part-requests"),
+    path("supplier/part-requests/<int:request_id>/offers/", api_supplier.supplier_offer, name="supplier-offer"),
+    path("inventory/alerts/", api_inventory.inventory_alerts, name="inventory-alerts"),
+    path("online-intake/", api_online_intake.online_intake, name="online-intake"),
+    path("online-intake/<uuid:public_id>/offers/", api_online_intake.online_intake_offer, name="online-intake-offer"),
+    path("notifications/", api_notifications.notifications, name="notifications"),
+    path("notifications/<int:notification_id>/read/", api_mobile_ops.notification_read, name="notification-read"),
+    path("dashboard/summary/", api_mobile_ops.dashboard_summary, name="dashboard-summary"),
+    path("workshop/repairs/", api_mobile_ops.repair_bucket, name="workshop-repairs"),
+    path("workshop/receptions/", api_mobile_ops.receptions, name="workshop-receptions"),
+    path("workshop/receptions/<int:repair_id>/", api_mobile_ops.reception_detail, name="workshop-reception-detail"),
+    path("workshop/theft/", api_mobile_ops.theft_center, name="workshop-theft"),
+    path("workshop/theft/sightings/<int:sighting_id>/review/", api_mobile_ops.review_theft_sighting, name="workshop-theft-sighting-review"),
+    path("finance/report/", api_finance.financial_report, name="financial-report"),
+    path("people/debtors/", api_finance.debtors, name="debtors"),
+]

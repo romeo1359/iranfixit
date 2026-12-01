@@ -1,0 +1,137 @@
+{% load static billing_extras jalali %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>پنل پیک | ایران فیکسیت</title>
+{% include 'partials/favicon.html' %}
+  {% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+  <link rel="stylesheet" href="{% static 'repairs/css/design-system.css' %}?v={{ app_version|default:'dev' }}">
+  <link rel="stylesheet" href="{% static 'repairs/css/account-portal.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/form-responsive-27-0-80.css' %}?v={{ app_version|default:'dev' }}"></head>
+<body>
+<header class="portal-top courier-top">
+  <div class="portal-top-inner">
+    <div class="brand">
+      <div class="brand-mark">پیک</div>
+      <div>
+        <b>پنل موبایل پیک موتوری</b>
+        <small>مأموریت‌های دریافت، تحویل و وضعیت کرایه</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn secondary" href="/">صفحه نخست</a>
+      <a class="btn secondary" href="/logout/">خروج</a>
+    </div>
+  </div>
+</header>
+
+<main class="portal courier-portal">
+  {% if open_saas_invoices %}
+  <section class="section invoice-alert-section">
+    <div class="section-head"><div><h2>فاکتور پرداخت‌نشده دارید</h2><p class="muted">تا زمان پرداخت موفق یا تأیید دستی سوپرادمین، ماژول یا پلن فعال نمی‌شود.</p></div><span class="pill warn">{{ open_saas_invoices|length|digits_fa }} فاکتور باز</span></div>
+    <div class="table-cards">
+      {% for invoice in open_saas_invoices %}
+      <div class="mini-row invoice-alert-row"><div><b>{{ invoice.title }}</b><div class="muted">{{ invoice.organization.name }} · {{ invoice.amount_toman|money_fa }} تومان</div></div><a class="btn" href="{% if invoice.organization.organization_type == 'supplier' %}{% url 'saas:supplier_module_invoice_pay' invoice.id %}{% else %}{% url 'saas:module_invoice_pay' invoice.id %}{% endif %}">ادامه پرداخت</a></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="portal-hero courier-hero">
+    <div>
+      <span class="eyebrow">موبایل‌فرست برای پیک</span>
+      <h1>{{ profile.full_name|default:request.user.username }}</h1>
+      <p class="muted">این صفحه برای نمایش سریع روی موبایل طراحی شده است: مأموریت‌های باز، آدرس دریافت، زمان‌بندی، وضعیت پرداخت کرایه و سوابق ارسال.</p>
+      <div class="actions">
+        <a class="btn accent" href="#courier-jobs">مشاهده مأموریت‌ها</a>
+        <a class="btn secondary" href="#courier-profile">اطلاعات پیک</a>
+      </div>
+    </div>
+    <div class="courier-focus-card">
+      <span>اولویت امروز</span>
+      <strong>{{ courier_stats.mine|digits_fa }} مأموریت فعال من</strong>
+      <small>مأموریت فقط بعد از پرداخت موفق تعمیر و کرایه پیک منتشر می‌شود. ابتدا یک مأموریت آزاد را بپذیر و سپس برای دریافت دستگاه به تعمیرگاه مراجعه کن.</small>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="courier-kpi-grid">
+      <article class="courier-kpi"><span>مأموریت آزاد</span><strong>{{ courier_stats.available|digits_fa }}</strong><small>پرداخت‌شده و قابل پذیرش</small></article>
+      <article class="courier-kpi ok"><span>مأموریت من</span><strong>{{ courier_stats.mine|digits_fa }}</strong><small>پذیرفته‌شده یا در مسیر</small></article>
+      <article class="courier-kpi"><span>دستگاه همراه پیک</span><strong>{{ courier_stats.picked_up|digits_fa }}</strong><small>تحویل از تعمیرگاه ثبت شده</small></article>
+      <article class="courier-kpi"><span>تحویل‌شده</span><strong>{{ courier_stats.delivered|digits_fa }}</strong><small>سوابق نهایی من</small></article>
+    </div>
+  </section>
+
+  <section class="section" id="courier-jobs">
+    <div class="section-head"><div><h2>مأموریت‌های آزاد پرداخت‌شده</h2><p class="muted">فقط درخواست‌هایی نمایش داده می‌شوند که هزینه تعمیر و پیک آن‌ها در درگاه اختصاصی تعمیرگاه قطعی شده است.</p></div><span class="pill ok">آماده پذیرش</span></div>
+    {% if available_missions %}<div class="courier-task-list">{% for item in available_missions %}
+      <article class="courier-task-card">
+        <div class="courier-task-main"><b>قبض {{ item.repair_code }}</b><span>{{ item.workshop.name }}</span><small>{{ item.customer_name }} · {{ item.customer_phone }}</small></div>
+        <div class="courier-address">{{ item.destination_address|default:'نشانی مقصد ثبت نشده است.' }}</div>
+        <div class="courier-task-meta"><span class="pill">{{ item.destination_city|default:item.workshop.city|default:'-' }}</span><span class="pill ok">{{ item.courier_fee_toman|money_fa }} تومان کرایه</span><span class="pill">کل پرداخت {{ item.total_paid_toman|money_fa }} تومان</span></div>
+        <form method="post" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="action" value="accept_courier_mission"><input type="hidden" name="mission_id" value="{{ item.id }}"><button class="btn accent" type="submit">پذیرش مأموریت</button></form>
+      </article>
+    {% endfor %}</div>{% else %}<div class="empty">در محدوده شما مأموریت آزاد پرداخت‌شده‌ای وجود ندارد.</div>{% endif %}
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><h2>مأموریت‌های فعال من</h2><p class="muted">بعد از پذیرش، تعمیرگاه نام پیک را می‌بیند. پس از تحویل دستگاه از تعمیرگاه وضعیت «دستگاه همراه پیک» فعال می‌شود.</p></div></div>
+    {% if my_active_missions %}<div class="courier-task-list">{% for item in my_active_missions %}
+      <article class="courier-task-card">
+        <div class="courier-task-main"><b>قبض {{ item.repair_code }}</b><span>{{ item.workshop.name }}</span><small>{{ item.customer_name }} · {{ item.customer_phone }}</small></div>
+        <div class="courier-address">{{ item.destination_address|default:'نشانی مقصد ثبت نشده است.' }}</div>
+        <div class="courier-task-meta"><span class="pill {% if item.status == 'picked_up' %}ok{% else %}warn{% endif %}">{{ item.get_status_display }}</span><span class="pill">{{ item.courier_fee_toman|money_fa }} تومان</span></div>
+        {% if item.status == 'accepted' %}<div class="muted" style="margin-top:9px">مأموریت رزرو شده است؛ برای تحویل دستگاه به تعمیرگاه مراجعه کنید. ثبت تحویل دستگاه فقط توسط تعمیرگاه انجام می‌شود.</div>{% endif %}
+        {% if item.status == 'picked_up' %}<form method="post" style="margin-top:10px">{% csrf_token %}<input type="hidden" name="action" value="courier_mark_delivered"><input type="hidden" name="mission_id" value="{{ item.id }}"><button class="btn accent" type="submit">ثبت تحویل به مشتری</button></form>{% endif %}
+      </article>
+    {% endfor %}</div>{% else %}<div class="empty">مأموریت فعالی برای شما ثبت نشده است.</div>{% endif %}
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <h2>سوابق تحویل من</h2>
+        <p class="muted">مأموریت‌هایی که تحویل به مشتری برای آن‌ها ثبت کرده‌اید.</p>
+      </div>
+    </div>
+    {% if completed_courier_missions %}
+      <div class="table-cards">
+        {% for item in completed_courier_missions %}
+        <div class="mini-row">
+          <div>
+            <b>{{ item.repair_code }}</b>
+            <div class="muted">{{ item.workshop.name }} · {{ item.delivered_at|jalali_datetime }}</div>
+          </div>
+          <span class="pill ok">تحویل‌شده</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">هنوز سابقه تحویل برای نمایش وجود ندارد.</div>
+    {% endif %}
+  </section>
+
+  <section class="section" id="courier-profile">
+    <div class="section-head">
+      <div>
+        <h2>اطلاعات پیک</h2>
+        <p class="muted">این اطلاعات در سامانه برای تشخیص هویت و مدیریت مأموریت‌ها استفاده می‌شود.</p>
+      </div>
+      <span class="pill {% if profile.status == 'active' %}ok{% else %}warn{% endif %}">{{ profile.get_status_display }}</span>
+    </div>
+    <div class="profile-list pro-list">
+      <div><span>نام کاربری</span><b class="ltr">{{ request.user.username }}</b></div>
+      <div><span>موبایل</span><b class="ltr">{{ profile.phone|default:'-' }}</b></div>
+      <div><span>پلاک/شناسه وسیله</span><b>{{ profile.vehicle_plate|default:'ثبت نشده' }}</b></div>
+      <div><span>محدوده فعالیت</span><b>{{ profile.province|default:'-' }} / {{ profile.city|default:'-' }}</b></div>
+    </div>
+  </section>
+
+  <div class="footer">IranFixit · نسخه {{ app_version }}</div>
+</main>
+{% include 'partials/platform_announcement_popup.html' %}{% include 'partials/idle_logout.html' %}
+</body>
+</html>

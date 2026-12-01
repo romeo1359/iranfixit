@@ -1,0 +1,1 @@
+{% with page_query='period='|add:selected_period|add:'&date_from='|add:date_from_jalali|add:'&date_to='|add:date_to_jalali %}{% include 'partials/numbered_pagination.html' with page_obj=transaction_page query=page_query page_param='page' %}{% endwith %}

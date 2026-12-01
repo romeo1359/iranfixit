@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.wd-page{display:grid;gap:14px}.wd-hero,.wd-panel,.wd-stat,.claim-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:15px}.wd-hero{display:flex;justify-content:space-between;gap:12px;align-items:center}.wd-hero h1{margin:0;font-size:22px;font-weight:950}.muted{color:var(--muted);line-height:1.8}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.wd-stat small{display:block;color:var(--muted);font-weight:900}.wd-stat b{font-size:20px}.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950;background:var(--surface-2);color:var(--muted)}.green{background:var(--success-weak);color:var(--success)}.warn{background:var(--warning-weak);color:var(--warning)}.red{background:var(--danger-weak);color:var(--danger)}.btn{border:1px solid var(--line);border-radius:12px;min-height:40px;background:var(--surface-2);color:var(--text);font-weight:950;text-decoration:none;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.control{width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:9px 10px}.textarea{min-height:86px;resize:vertical;line-height:1.9}.claim-list{display:grid;gap:10px}.claim-card{box-shadow:none}.claim-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.ltr{direction:ltr;text-align:right}@media(max-width:960px){.layout,.stats,.claim-form{grid-template-columns:1fr}.wd-hero{align-items:flex-start;flex-direction:column}.btn{width:100%}}
+/* Consistent warranty case hierarchy and mobile actions */
+.wd-hero{background:linear-gradient(125deg,var(--surface),var(--surface-2));border-radius:18px}.wd-panel{border-radius:16px}.wd-stat{border-radius:15px}.claim-card{border-radius:15px;border-inline-start:3px solid var(--brand)}
+@media(max-width:600px){.wd-hero{padding:12px}.wd-hero h1{font-size:18px}.wd-stat{padding:11px}.wd-stat b{font-size:17px}.claim-card{padding:11px}.claim-form .btn{min-height:44px}}
+</style>
+<div class="wd-page">
+  <section class="wd-hero">
+    <div>
+      <h1>پرونده گارانتی {{ warranty.code }}</h1>
+      <p class="muted">قبض {{ warranty.repair.code }} | {{ warranty.repair.device.customer.name }} | {{ warranty.repair.device.brand }} {{ warranty.repair.device.model }}</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{% url 'repairs:warranties' %}"><i data-lucide="arrow-right"></i>لیست گارانتی‌ها</a><form method="post">{% csrf_token %}<input type="hidden" name="action" value="queue_sms"><button class="btn primary" type="submit"><i data-lucide="message-square-more"></i>ارسال پیامک</button></form></div>
+  </section>
+  <section class="stats">
+    <div class="wd-stat"><small>وضعیت</small><b>{% if warranty.is_active_now %}<span class="pill green">{{ warranty.get_status_display }}</span>{% elif warranty.status == 'void' %}<span class="pill red">{{ warranty.get_status_display }}</span>{% else %}<span class="pill warn">{{ warranty.get_status_display }}</span>{% endif %}</b></div>
+    <div class="wd-stat"><small>شروع</small><b>{{ warranty.start_date|jalali_date }}</b></div>
+    <div class="wd-stat"><small>پایان</small><b>{{ warranty.end_date|jalali_date }}</b></div>
+    <div class="wd-stat"><small>مانده</small><b>{{ warranty.days_remaining|digits_fa }} روز</b></div>
+  </section>
+  <section class="layout">
+    <aside class="wd-panel">
+      <h3 style="margin-top:0">مشخصات مشتری</h3>
+      <p class="muted"><b>{{ warranty.repair.device.customer.name }}</b><br><span class="ltr">{{ warranty.repair.device.customer.phone }}</span><br>{{ warranty.repair.device.brand }} {{ warranty.repair.device.model }}<br>طرح: {{ warranty.plan.title|default:'-' }}</p>
+      {% if warranty.void_reason %}<p class="muted" style="color:var(--danger)">علت ابطال: {{ warranty.void_reason }}</p>{% endif %}
+    </aside>
+    <section class="wd-panel">
+      <h3 style="margin-top:0">پوشش و شرایط</h3>
+      <p class="muted">{{ warranty.covered_items|linebreaksbr|default:'پوشش خاصی ثبت نشده است.' }}</p>
+      <hr>
+      <b>شرایط</b>
+      <p class="muted">{{ warranty.terms_snapshot|linebreaksbr|default:'شرایطی ثبت نشده است.' }}</p>
+      <b>استثناها</b>
+      <p class="muted">{{ warranty.exclusions_snapshot|linebreaksbr }}</p>
+    </section>
+  </section>
+  <section class="wd-panel">
+    <h3 style="margin-top:0">سابقه تمدید</h3>
+    <div class="table-shell"><table class="data-table"><thead><tr><th>زمان ثبت</th><th>پایان قبلی</th><th>پایان جدید</th><th>مدت</th><th>یادداشت</th></tr></thead><tbody>{% for row in renewals %}<tr><td>{{ row.created_at|jalali_datetime }}</td><td>{{ row.previous_end_date|jalali_date }}</td><td>{{ row.new_end_date|jalali_date }}</td><td>{{ row.extension_days|digits_fa }} روز</td><td>{{ row.note|default:'-' }}</td></tr>{% empty %}<tr><td colspan="5">این گارانتی تمدید نشده است.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+  <section class="wd-panel">
+    <h3 style="margin-top:0">مراجعات گارانتی</h3>
+    <div class="claim-list">
+      {% for c in claims %}
+        <article class="claim-card">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>{{ c.customer_issue }}</b><span class="pill {% if c.status == 'resolved' %}green{% elif c.status == 'rejected' %}red{% else %}warn{% endif %}">{{ c.get_status_display }}</span></div>
+          <form method="post" class="claim-form">{% csrf_token %}<input type="hidden" name="action" value="claim_update"><input type="hidden" name="claim_id" value="{{ c.id }}">
+            <textarea class="control textarea" name="inspection_result" placeholder="نتیجه بررسی">{{ c.inspection_result }}</textarea>
+            <textarea class="control textarea" name="resolution" placeholder="اقدام انجام‌شده">{{ c.resolution }}</textarea>
+            <input class="control ltr" name="covered_amount" value="{{ c.covered_amount|money_fa }}" placeholder="مبلغ پوشش">
+            <div style="display:grid;gap:8px"><select class="control" name="status">{% for value,label in claim_status_choices %}<option value="{{ value }}" {% if c.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn primary" type="submit"><i data-lucide="save"></i>ذخیره مراجعه</button></div>
+          </form>
+        </article>
+      {% empty %}
+        <p class="muted">مراجعه‌ای برای این گارانتی ثبت نشده است.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

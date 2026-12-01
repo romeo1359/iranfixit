@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.exec-dash{display:grid;gap:14px}.dash-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr);gap:14px;align-items:stretch}.hero-main,.hero-side,.dash-panel,.kpi-card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm)}.hero-main{border-radius:26px;padding:18px;position:relative;overflow:hidden}.hero-main:before{content:"";position:absolute;inset:auto auto -80px -70px;width:220px;height:220px;border-radius:50%;background:color-mix(in srgb,var(--brand) 14%,transparent)}.hero-main h1{margin:0;font-size:clamp(23px,2.5vw,36px);font-weight:950;letter-spacing:-.8px}.hero-main p{margin:8px 0 0;color:var(--muted);line-height:1.95;font-weight:800}.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:7px 11px;color:var(--muted);font-weight:950;font-size:12px}.tag svg{width:16px;height:16px;color:var(--brand)}.hero-side{border-radius:26px;padding:16px;display:grid;gap:10px}.focus-card{display:grid;gap:7px;border:1px solid color-mix(in srgb,var(--brand) 18%,var(--line));background:linear-gradient(135deg,var(--brand-weak),var(--surface));border-radius:20px;padding:14px;text-decoration:none}.focus-card b{font-size:17px;font-weight:950;color:var(--text)}.focus-card span{color:var(--muted);line-height:1.9;font-weight:750}.focus-card i{font-style:normal;color:var(--brand);font-weight:950}.kpi-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.kpi-card{border-radius:20px;padding:13px;min-height:112px;display:grid;align-content:space-between;gap:10px;text-decoration:none;position:relative;overflow:hidden}.kpi-card:after{content:"";position:absolute;inset:0 0 auto auto;width:58px;height:58px;border-radius:0 20px 0 42px;background:var(--brand-weak)}.kpi-card.success:after{background:var(--success-weak)}.kpi-card.warning:after{background:var(--warning-weak)}.kpi-card.danger:after{background:var(--danger-weak)}.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}.kpi-title{color:var(--muted);font-weight:950;font-size:12px}.kpi-icon{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;color:var(--brand);background:var(--brand-weak)}.kpi-card.success .kpi-icon{color:var(--success);background:var(--success-weak)}.kpi-card.warning .kpi-icon{color:var(--warning);background:var(--warning-weak)}.kpi-card.danger .kpi-icon{color:var(--danger);background:var(--danger-weak)}.kpi-icon svg{width:19px;height:19px}.kpi-value{font-size:clamp(18px,1.7vw,24px);font-weight:950;color:var(--text);line-height:1.35;position:relative;z-index:1;word-break:break-word}.kpi-hint{color:var(--muted);font-size:12px;font-weight:800;position:relative;z-index:1}.kpi-card.reception-summary{grid-column:span 2}.kpi-card.reception-summary .kpi-value{font-size:clamp(29px,3vw,39px)}.kpi-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:1}.kpi-breakdown span{display:grid;gap:1px;padding:6px 7px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:9px;font-weight:900}.kpi-breakdown strong{color:var(--text);font-size:13px}.chart-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px}.chart-grid.single{grid-template-columns:1fr}.smart-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.smart-module-card{border:1px dashed var(--line);background:linear-gradient(135deg,var(--surface),var(--surface-2));border-radius:18px;padding:13px;text-decoration:none;color:var(--text);display:grid;gap:7px}.smart-module-card b{font-weight:950}.smart-module-card span{color:var(--muted);font-size:12px;line-height:1.8}.smart-module-card em{font-style:normal;color:var(--brand);font-weight:950;font-size:12px}.dash-panel{border-radius:24px;padding:15px;min-width:0}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.panel-title{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:950;color:var(--text)}.panel-title svg{width:19px;height:19px;color:var(--brand)}.panel-sub{color:var(--muted);font-size:12px;line-height:1.8;font-weight:750;margin-top:3px}.link-soft{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:13px;background:var(--brand-weak);border:1px solid color-mix(in srgb,var(--brand) 16%,var(--line));color:var(--brand);text-decoration:none;font-weight:950;white-space:nowrap}.profit-bars{display:grid;grid-template-columns:repeat(7,minmax(72px,1fr));gap:10px;align-items:end;min-height:230px;overflow:auto;padding-bottom:4px}.month-col{display:grid;grid-template-rows:1fr auto;gap:8px;min-width:72px}.bar-stack{height:176px;display:flex;align-items:end;justify-content:center;gap:5px;border-bottom:1px solid var(--line);padding-inline:4px}.bar{width:16px;min-height:4px;border-radius:999px 999px 4px 4px;background:var(--brand);position:relative}.bar.cost{background:var(--warning)}.bar.profit{background:var(--success)}.bar.loss{background:var(--danger)}.bar:hover:before{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#111827;color:#fff;border-radius:10px;padding:6px 8px;font-size:11px;white-space:nowrap;z-index:3}.month-label{text-align:center;color:var(--muted);font-size:11px;font-weight:900;line-height:1.6}.legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:850}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:10px;height:10px;border-radius:4px;background:var(--brand);display:inline-block}.legend .cost i{background:var(--warning)}.legend .profit i{background:var(--success)}.legend .loss i{background:var(--danger)}.daily-line-chart{display:grid;gap:8px}.daily-line-svg{width:100%;height:220px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(to bottom,var(--surface-2),var(--surface));overflow:visible}.daily-line-svg .grid{stroke:var(--line);stroke-width:.35}.daily-line-svg polyline{fill:none;stroke-width:2.2;vector-effect:non-scaling-stroke}.daily-line-svg .chart-point{stroke:var(--surface);stroke-width:.45;vector-effect:non-scaling-stroke;cursor:help}.daily-line-svg .chart-point.received{fill:var(--brand)}.daily-line-svg .chart-point.success{fill:var(--success)}.daily-line-svg .chart-point.online{fill:var(--accent)}.daily-line-svg .received{stroke:var(--brand)}.daily-line-svg .success{stroke:var(--success)}.daily-line-svg .online{stroke:var(--accent)}.daily-labels{display:grid;grid-template-columns:repeat(14,minmax(36px,1fr));gap:4px;overflow:auto}.day-label{text-align:center;font-size:10px;color:var(--muted);font-weight:900}.split-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px}.hbar-list{display:grid;gap:10px}.hbar-row{display:grid;gap:6px}.hbar-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;font-weight:900}.hbar-name{color:var(--text);font-weight:950}.hbar-track{height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden}.hbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--accent))}.status-list{display:grid;gap:9px}.status-row{display:grid;grid-template-columns:96px 1fr 38px;gap:8px;align-items:center}.status-row span{color:var(--muted);font-weight:900;font-size:12px}.status-row b{color:var(--text);font-weight:950;text-align:left}.ops-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.72fr);gap:14px}.simple-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px}.simple-table{width:100%;border-collapse:separate;border-spacing:0;min-width:640px}.simple-table th{background:var(--surface-2);color:var(--muted);font-size:12px;padding:10px;font-weight:950}.simple-table td{border-top:1px solid var(--line);padding:10px}.code-pill{direction:ltr;display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);padding:4px 9px;color:var(--brand);font-weight:950}.status-pill{display:inline-flex;min-height:27px;align-items:center;border-radius:999px;padding:3px 9px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-weight:900;font-size:12px}.ready-list{display:grid;gap:8px}.ready-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface-2);border-radius:16px;padding:11px}.ready-item b{display:block;font-weight:950}.ready-item span{display:block;color:var(--muted);font-size:12px;margin-top:4px}.empty{border:1px dashed var(--line);border-radius:16px;padding:14px;color:var(--muted);font-weight:850;text-align:center;background:var(--surface-2)}.mobile-summary{display:none}.money-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.money-tile{border:1px solid var(--line);background:var(--surface-2);border-radius:16px;padding:11px}.money-tile small{display:block;color:var(--muted);font-weight:900}.money-tile b{display:block;margin-top:6px;font-size:16px;font-weight:950}.money-tile.good b{color:var(--success)}.money-tile.bad b{color:var(--danger)}.part-alerts{background:linear-gradient(135deg,var(--surface),var(--warning-weak));border:1px solid color-mix(in srgb,var(--warning) 30%,var(--line));border-radius:22px;padding:14px;box-shadow:var(--shadow-sm);display:grid;gap:10px}.part-alert-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.part-alert-head b{font-size:17px;font-weight:950}.part-alert-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.part-alert-item{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:11px;text-decoration:none;color:var(--text)}.part-alert-item strong{display:block;font-weight:950}.part-alert-item span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.part-alert-item em{display:inline-flex;margin-top:8px;font-style:normal;font-weight:950;color:var(--brand)}
+@media(max-width:1180px){.smart-modules{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(3,1fr)}.chart-grid,.split-grid,.dash-hero,.ops-grid{grid-template-columns:1fr}.hero-side{order:2}}
+@media(max-width:720px){.part-alert-list{grid-template-columns:1fr}.main{padding-inline:10px!important}.exec-dash{gap:10px}.dash-hero,.chart-grid,.split-grid,.ops-grid{display:none}.kpi-grid{display:none}.mobile-summary{display:grid;gap:10px}.mobile-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mobile-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;text-decoration:none;box-shadow:var(--shadow-sm)}.mobile-card small{display:block;color:var(--muted);font-weight:900;font-size:11px}.mobile-card b{display:block;margin-top:7px;font-size:19px;font-weight:950;color:var(--text)}.focus-card{border-radius:18px}.dash-panel{border-radius:18px;padding:12px}.money-summary{grid-template-columns:1fr 1fr}.daily-chart{grid-template-columns:repeat(7,minmax(32px,1fr));}.profit-bars{grid-template-columns:repeat(3,minmax(70px,1fr))}}
+.next-action-strip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid color-mix(in srgb,var(--brand) 22%,var(--line));background:linear-gradient(135deg,var(--brand-weak),var(--surface));border-radius:22px;padding:14px;box-shadow:var(--shadow-sm)}.next-action-strip b{display:block;font-size:16px;font-weight:950}.next-action-strip span{display:block;color:var(--muted);line-height:1.8;margin-top:4px}.next-action-strip .next-actions{display:flex;gap:8px;flex-wrap:wrap}.next-action-strip a{min-height:38px;border-radius:13px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:950;background:var(--brand);color:#fff}.next-action-strip a.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}.next-action-strip .valuation-alert{position:relative;gap:7px;background:var(--danger)}.valuation-alert b{min-width:23px;height:23px;display:grid;place-items:center;padding:0 6px;border-radius:999px;background:#fff;color:var(--danger);font-size:11px}@media(max-width:720px){.next-action-strip{grid-template-columns:1fr}.next-action-strip .next-actions a{flex:1}} .owner-profile-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:12px;border:1px solid var(--line);border-radius:22px;padding:15px;background:linear-gradient(135deg,var(--surface),var(--surface-2));box-shadow:var(--shadow-sm)}.owner-profile-main{display:grid;gap:10px}.owner-profile-head{display:flex;align-items:center;gap:10px}.owner-avatar{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--brand-weak);color:var(--brand)}.owner-avatar svg{width:22px;height:22px}.owner-profile-head h2{margin:0;font-size:17px}.owner-profile-head small{color:var(--muted)}.owner-profile-meta{display:flex;flex-wrap:wrap;gap:7px}.owner-profile-meta span{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:11px;font-weight:850}.owner-profile-actions{display:grid;align-content:center;gap:8px}.location-warning{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid color-mix(in srgb,var(--warning) 42%,var(--line));background:var(--warning-weak);border-radius:18px;padding:12px 14px}.location-warning b{display:block}.location-warning small{color:var(--muted)}@media(max-width:760px){.owner-profile-card{grid-template-columns:1fr}.location-warning{align-items:flex-start;flex-direction:column}}
+</style>
+<style>
+/* Keep hovered financial-bar values above the dashboard layers and prevent clipping. */
+.profit-bars{overflow:visible}
+.bar:hover{z-index:10}
+</style>
+<style>.dashboard-news{margin-top:14px;border-top:1px solid var(--line);padding-top:11px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.dashboard-news.mobile-news{display:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0;box-shadow:var(--shadow-sm)}.dashboard-news-icon{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--accent-weak);color:var(--accent)}.dashboard-news-icon svg{width:18px}.dashboard-news-viewport{height:62px;overflow:hidden;min-width:0}.dashboard-news-track{transition:transform .45s ease}.dashboard-news-item{height:62px;display:grid;align-content:center;gap:3px;color:var(--text);text-decoration:none}.dashboard-news-item b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dashboard-news-item span{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dashboard-news-item small{font-size:9px;color:var(--brand);font-weight:900}.dashboard-news:hover .dashboard-news-track,.dashboard-news:focus-within .dashboard-news-track{transition:none}@media(max-width:720px){.dashboard-news.mobile-news{display:grid}}</style>
+<style>@media(max-width:720px){.mobile-card.reception-summary{grid-column:1/-1}.mobile-card.reception-summary>b{font-size:30px}.mobile-card .kpi-breakdown{margin-top:9px}.mobile-card .kpi-breakdown span{padding:6px 4px;text-align:center}}</style>
+
+<div class="exec-dash">
+  {% if setup_tasks %}<section class="location-warning"><div><b>راه‌اندازی اولیه تعمیرگاه</b><small>این موارد فقط تا زمان تکمیل نمایش داده می‌شوند.</small><div class="hero-tags" style="margin-top:8px">{% for task in setup_tasks %}<a class="tag" href="{{ task.href }}"><i data-lucide="{{ task.icon }}"></i>{{ task.title }}</a>{% endfor %}</div></div></section>{% endif %}
+  <section class="next-action-strip"><div><b>اقدام بعدی پیشنهادی</b><span>{% if valuation_assignment_count %}برای این تعمیرگاه درخواست کارشناسی قیمت تازه ثبت شده است؛ پاسخ سریع، زمان انتشار آگهی را کوتاه می‌کند.{% else %}پذیرش حضوری را ثبت کنید و پرونده‌های منتظر قطعه را بدون تأخیر پیگیری کنید.{% endif %}</span></div><div class="next-actions"><a href="{% url 'repairs:create' %}">پذیرش جدید</a>{% if valuation_assignment_count %}<a class="valuation-alert blink" href="{% url 'repairs:auction_valuation_requests' %}"><i data-lucide="badge-dollar-sign"></i> پذیرش آنلاین <b>{{ valuation_assignment_count|digits_fa }}</b></a>{% endif %}<a class="secondary" href="{% url 'repairs:list' %}?status=waiting_part">درخواست قطعه</a><a class="secondary" href="{% url 'saas:support_tickets' %}">پشتیبانی</a></div></section>
+  <section class="dash-hero">
+    <div class="hero-main">
+      <h1>داشبورد مدیریتی تعمیرگاه</h1>
+      <p>نمای سریع سود و زیان، ورودی تعمیرات، ورودی‌های اینترنتی و عملکرد کارکنان؛ بدون شلوغی و با تمرکز روی تصمیم‌های امروز.</p>
+      <div class="hero-tags">
+        <span class="tag"><i data-lucide="shield-check"></i> نقش: {{ dashboard_role_label }}</span>
+        <span class="tag"><i data-lucide="calendar-days"></i> بازه مدیریتی: ۳۰ روز اخیر</span>
+        {% if show_finance %}<span class="tag"><i data-lucide="percent"></i> حاشیه سود: {{ profit_margin|digits_fa }}٪</span>{% endif %}
+        <span class="tag"><i data-lucide="wifi"></i> تبدیل اینترنتی: {{ online_conversion_rate|digits_fa }}٪</span>
+      </div>
+      {% if dashboard_news %}<div class="dashboard-news" data-dashboard-news><span class="dashboard-news-icon"><i data-lucide="newspaper"></i></span><div class="dashboard-news-viewport"><div class="dashboard-news-track">{% for item in dashboard_news %}{% if item.source_url %}<a class="dashboard-news-item" href="{{ item.source_url }}" target="_blank" rel="noopener">{% else %}<div class="dashboard-news-item">{% endif %}<b>{% if item.is_pinned %}خبر مهم · {% endif %}{{ item.title }}</b><span>{{ item.summary }}</span><small>{{ item.source_name|default:'اخبار ایران فیکسیت' }}</small>{% if item.source_url %}</a>{% else %}</div>{% endif %}{% endfor %}</div></div></div>{% endif %}
+    </div>
+    <aside class="hero-side">
+      <a class="focus-card" href="{{ primary_focus.href }}"><b>{{ primary_focus.title }}</b><span>{{ primary_focus.text }}</span><i>{{ primary_focus.cta }}</i></a>
+      <div class="money-summary">
+        {% if show_finance %}
+        <div class="money-tile {% if month_profit_display.0 == '-' %}bad{% else %}good{% endif %}"><small>سود خالص ثبت‌شده</small><b>{{ month_profit_display }} تومان</b></div>
+        <div class="money-tile"><small>درآمد ماه</small><b>{{ month_revenue_display }} تومان</b></div>
+        <div class="money-tile"><small>هزینه مستقیم</small><b>{{ month_direct_cost_display }} تومان</b></div>
+        <div class="money-tile"><small>هزینه جاری و حقوق ثابت</small><b>{{ month_overhead_cost_display }} تومان</b></div>
+        {% else %}
+        <div class="empty">اطلاعات مالی برای نقش شما نمایش داده نمی‌شود.</div>
+        {% endif %}
+      </div>
+    </aside>
+  </section>
+
+  <section class="mobile-summary">
+    {% if dashboard_news %}<div class="dashboard-news mobile-news" data-dashboard-news><span class="dashboard-news-icon"><i data-lucide="newspaper"></i></span><div class="dashboard-news-viewport"><div class="dashboard-news-track">{% for item in dashboard_news %}{% if item.source_url %}<a class="dashboard-news-item" href="{{ item.source_url }}" target="_blank" rel="noopener">{% else %}<div class="dashboard-news-item">{% endif %}<b>{% if item.is_pinned %}خبر مهم · {% endif %}{{ item.title }}</b><span>{{ item.summary }}</span><small>{{ item.source_name|default:'اخبار ایران فیکسیت' }}</small>{% if item.source_url %}</a>{% else %}</div>{% endif %}{% endfor %}</div></div></div>{% endif %}
+    <a class="focus-card" href="{{ primary_focus.href }}"><b>{{ primary_focus.title }}</b><span>{{ primary_focus.text }}</span><i>{{ primary_focus.cta }}</i></a>
+    <div class="mobile-cards">
+      {% for card in mobile_priority_cards %}<a class="mobile-card {% if card.is_reception_summary %}reception-summary{% endif %}" href="{{ card.href }}"><small>{{ card.title }}</small><b>{% if card.is_money %}{{ card.value }} تومان{% else %}{{ card.value|digits_fa }}{% endif %}</b>{% if card.is_reception_summary %}<span class="kpi-breakdown"><span>امروز<strong>{{ card.today|digits_fa }}</strong></span><span>دیروز<strong>{{ card.yesterday|digits_fa }}</strong></span><span>۳۰ روز<strong>{{ card.period_30|digits_fa }}</strong></span></span>{% endif %}</a>{% endfor %}
+    </div>
+  </section>
+
+  {% if part_offer_alerts %}
+  <section class="part-alerts">
+    <div class="part-alert-head"><div><b>اعلان تأمین قطعه</b><div class="panel-sub">فروشنده‌ها برای قطعات منتظر، موجودی و قیمت ثبت کرده‌اند.</div></div><a class="link-soft" href="{% url 'repairs:list' %}?status=waiting_part">مدیریت پیشنهادها</a></div>
+    <div class="part-alert-list">
+      {% for item in part_offer_alerts %}<a class="part-alert-item" href="{% url 'repairs:list' %}?status=waiting_part?q={{ item.repair.code }}"><strong>{{ item.part_name }}</strong><span>قبض {{ item.repair.code }} | {{ item.available_count }} تأمین‌کننده | {{ item.price_range_display }}</span>{% if item.accepted_offer %}<em>{{ item.accepted_offer.seller.name }}</em>{% else %}<em>انتخاب تأمین‌کننده</em>{% endif %}</a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="kpi-grid">
+    {% for card in priority_cards %}
+    <a class="kpi-card {{ card.tone }}" href="{{ card.href }}">
+      <span class="kpi-top"><span class="kpi-title">{{ card.title }}</span><span class="kpi-icon"><i data-lucide="{{ card.icon }}"></i></span></span>
+      <span class="kpi-value">{% if card.is_money %}{{ card.value }} تومان{% else %}{{ card.value|digits_fa }}{% endif %}</span>
+      {% if card.is_reception_summary %}<span class="kpi-breakdown"><span>امروز<strong>{{ card.today|digits_fa }}</strong></span><span>دیروز<strong>{{ card.yesterday|digits_fa }}</strong></span><span>۳۰ روز<strong>{{ card.period_30|digits_fa }}</strong></span></span>{% else %}<span class="kpi-hint">{{ card.hint|digits_fa }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </section>
+
+  <section class="chart-grid {% if not show_finance %}single{% endif %}">
+    {% if show_finance %}
+    <div class="dash-panel">
+      <div class="panel-head"><div><div class="panel-title"><i data-lucide="bar-chart-3"></i> سود و زیان روزانهٔ هفته</div><div class="panel-sub">جمع درآمد فاکتور، هزینه‌ها و نتیجهٔ خالص هر روز؛ مبالغ روی ستون‌ها قابل مشاهده‌اند.</div></div><div class="legend"><span><i></i>درآمد</span><span class="cost"><i></i>هزینه</span><span class="profit"><i></i>سود خالص</span><span class="loss"><i></i>زیان</span></div></div>
+      <div class="profit-bars">
+        {% for row in profit_chart %}
+        <div class="month-col">
+          <div class="bar-stack">
+            <span class="bar" style="height:{{ row.revenue_pct }}%" data-tip="درآمد: {{ row.revenue_display }}"></span>
+            <span class="bar cost" style="height:{{ row.cost_pct }}%" data-tip="هزینه: {{ row.cost_display }}"></span>
+            <span class="bar {% if row.is_loss %}loss{% else %}profit{% endif %}" style="height:{{ row.profit_pct }}%" data-tip="{% if row.is_loss %}زیان{% else %}سود{% endif %}: {{ row.profit_display }}"></span>
+          </div>
+          <div class="month-label">{{ row.label }}<br><small>{{ row.date_label }}</small></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="dash-panel">
+      <div class="panel-head"><div><div class="panel-title"><i data-lucide="activity"></i> ورودی، موفق و اینترنتی</div><div class="panel-sub">۱۴ روز اخیر؛ با رفتن روی برچسب هر روز، تعداد و مبلغ دریافت‌شده را ببینید.</div></div><a class="link-soft" href="{% url 'repairs:online_requests' %}">آنلاین‌ها</a></div>
+      <div class="daily-line-chart">
+        <div class="legend"><span><i></i>ورودی</span><span class="profit"><i></i>موفق</span><span class="cost"><i style="background:var(--accent)"></i>اینترنتی</span></div>
+        <svg class="daily-line-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="نمودار خطی ورودی، تعمیر موفق و پذیرش اینترنتی در ۱۴ روز اخیر">
+          <line class="grid" x1="0" y1="25" x2="100" y2="25"/><line class="grid" x1="0" y1="50" x2="100" y2="50"/><line class="grid" x1="0" y1="75" x2="100" y2="75"/>
+          <polyline class="received" points="{{ daily_line_points.received }}"/><polyline class="success" points="{{ daily_line_points.success }}"/><polyline class="online" points="{{ daily_line_points.online }}"/>
+          {% for row in daily_chart %}<circle class="chart-point received" cx="{{ row.chart_x }}" cy="{{ row.received_y }}" r="1.35" tabindex="0"><title>{{ row.label }} · ورودی {{ row.received }} · دریافتی {{ row.received_money_display }} تومان</title></circle><circle class="chart-point success" cx="{{ row.chart_x }}" cy="{{ row.success_y }}" r="1.35" tabindex="0"><title>{{ row.label }} · موفق {{ row.success }} · دریافتی {{ row.received_money_display }} تومان</title></circle><circle class="chart-point online" cx="{{ row.chart_x }}" cy="{{ row.online_y }}" r="1.35" tabindex="0"><title>{{ row.label }} · اینترنتی {{ row.online }} · دریافتی {{ row.received_money_display }} تومان</title></circle>{% endfor %}
+        </svg>
+        <div class="daily-labels">{% for row in daily_chart %}<div class="day-label" tabindex="0" title="{{ row.label }}: ورودی {{ row.received }}، موفق {{ row.success }}، اینترنتی {{ row.online }}، دریافتی {{ row.received_money_display }} تومان" aria-label="{{ row.label }}؛ ورودی {{ row.received }}؛ موفق {{ row.success }}؛ اینترنتی {{ row.online }}؛ دریافتی {{ row.received_money_display }} تومان">{{ row.label }}</div>{% endfor %}</div>
+      </div>
+    </div>
+  </section>
+
+
+  {% if missing_dashboard_modules %}
+  <section class="dash-panel">
+    <div class="panel-head"><div><div class="panel-title"><i data-lucide="sparkles"></i> پیشنهاد هوشمند امکانات</div><div class="panel-sub">برای اینکه داشبورد بدون فضای خالی بماند، امکانات غیرفعال به‌صورت پیشنهاد خرید از کاتالوگ نمایش داده می‌شوند.</div></div><a class="link-soft" href="{% url 'saas:module_catalog' %}">کاتالوگ امکانات</a></div>
+    <div class="smart-modules">
+      {% for module in missing_dashboard_modules %}<a class="smart-module-card" href="{% url 'saas:module_catalog' %}"><b>{{ module.title }}</b><span>{{ module.text }}</span><em>فعال‌سازی از کاتالوگ</em></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="split-grid">
+    <div class="dash-panel">
+      <div class="panel-head"><div><div class="panel-title"><i data-lucide="users-round"></i> کارکرد کارکنان / تعمیرکاران داخلی</div><div class="panel-sub">رتبه‌بندی ۳۰ روز اخیر بر اساس کار موفق و پرونده‌های انجام‌شده.</div></div><a class="link-soft" href="{% url 'repairs:reports' %}">گزارش عملکرد</a></div>
+      <div class="hbar-list">
+        {% for tech in technician_rows %}
+        <div class="hbar-row"><div class="hbar-meta"><span class="hbar-name">{{ tech.name }}</span><span>{{ tech.success_count|digits_fa }} موفق / {{ tech.repair_count|digits_fa }} پرونده / {{ tech.fee_display }} تومان</span></div><div class="hbar-track"><div class="hbar-fill" style="width:{{ tech.pct }}%"></div></div></div>
+        {% empty %}<div class="empty">هنوز کارکرد ثبت‌شده‌ای برای تعمیرکاران داخلی در این بازه وجود ندارد.</div>{% endfor %}
+      </div>
+    </div>
+
+    <div class="dash-panel">
+      <div class="panel-head"><div><div class="panel-title"><i data-lucide="wrench"></i> وضعیت تعمیرات</div><div class="panel-sub">نمای فشرده از حجم کارهای باز و بسته.</div></div><a class="link-soft" href="{% url 'repairs:list' %}">لیست تعمیرات</a></div>
+      <div class="status-list">
+        {% for row in status_chart %}
+        <div class="status-row"><span>{{ row.label }}</span><div class="hbar-track"><div class="hbar-fill" style="width:{{ row.pct }}%"></div></div><b>{{ row.count|digits_fa }}</b></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if panel_perms.repairs %}
+  <section class="ops-grid">
+    <div class="dash-panel">
+      <div class="panel-head"><div><div class="panel-title"><i data-lucide="clock-3"></i> آخرین پذیرش‌ها</div><div class="panel-sub">برای پیگیری سریع پرونده‌های تازه.</div></div><a class="link-soft" href="{% url 'repairs:list' %}">همه</a></div>
+      <div class="simple-table-wrap"><table class="simple-table"><thead><tr><th>قبض</th><th>مشتری</th><th>دستگاه</th><th>وضعیت</th><th>مانده</th></tr></thead><tbody>
+        {% for repair in recent_repairs %}
+        <tr><td><span class="code-pill">{{ repair.code }}</span></td><td><b>{{ repair.customer_family }}</b><div class="mini-muted ltr">{{ repair.device.customer.phone }}</div></td><td>{{ repair.device.brand }} {{ repair.device.model }}</td><td><span class="status-pill">{% if repair.status == "received" %}پذیرش{% elif repair.status == "waiting_coordination" %}هماهنگی{% elif repair.status == "waiting_part" %}منتظر قطعه{% elif repair.status == "repairing" %}درحال کار{% elif repair.status == "done" %}آماده تحویل{% elif repair.status == "returned" %}مرجوعی{% elif repair.status == "delivered" %}تحویل شده{% else %}{{ repair.status }}{% endif %}</span></td><td>{{ repair.payable_display }}</td></tr>
+        {% empty %}<tr><td colspan="5"><div class="empty">هنوز پذیرشی ثبت نشده است.</div></td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <div class="dash-panel">
+      <div class="panel-head"><div><div class="panel-title"><i data-lucide="package-check"></i> آماده تحویل</div><div class="panel-sub">پرونده‌هایی که سریع‌تر نقدینگی ایجاد می‌کنند.</div></div><a class="link-soft" href="{% url 'repairs:list' %}?status=done">همه</a></div>
+      <div class="ready-list">
+        {% for item in ready_repairs %}<article class="ready-item"><div><b>قبض {{ item.repair.code }} - {{ item.family }}</b><span>{{ item.repair.device.model }} | <span class="ltr">{{ item.repair.device.customer.phone }}</span>{% if show_finance %} | مانده: {{ item.payable }} تومان{% endif %}</span></div><a class="link-soft" href="{% url 'repairs:deliver' item.repair.id %}">تحویل</a></article>{% empty %}<div class="empty">فعلاً دستگاه آماده تحویل ندارید.</div>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% if dashboard_news|length > 1 %}<script nonce="{{ request.csp_nonce }}">document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[data-dashboard-news]').forEach(box=>{const track=box.querySelector('.dashboard-news-track'),items=[...box.querySelectorAll('.dashboard-news-item')];let index=0,paused=false;box.addEventListener('mouseenter',()=>paused=true);box.addEventListener('mouseleave',()=>paused=false);box.addEventListener('focusin',()=>paused=true);box.addEventListener('focusout',()=>paused=false);setInterval(()=>{if(paused||items.length<2)return;index=(index+1)%items.length;track.style.transform='translateY(-'+(index*62)+'px)';},5500);});});</script>{% endif %}
+{% endblock %}

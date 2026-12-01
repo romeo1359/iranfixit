@@ -1,0 +1,39 @@
+{% extends 'blog/manage/base.html' %}
+{% load jalali blog_extras %}
+{% block title %}داشبورد وبلاگ{% endblock %}
+{% block heading %}داشبورد محتوا{% endblock %}
+{% block content %}
+<section class="blog-dashboard-welcome">
+  <div><span class="blog-kicker">مدیریت محتوای ایران فیکسیت</span><h2>سلام، {{ request.user.get_username }} 👋</h2><p>وضعیت مقاله‌ها، بازدیدها و دیدگاه‌های وبلاگ را یک‌جا دنبال کنید.</p></div>
+  <div class="blog-dashboard-cta"><a class="blog-button" href="{% url 'blog:manage_article_new' %}"><span aria-hidden="true">＋</span> نوشتن مقاله</a><a class="blog-dashboard-link" href="{% url 'blog:manage_categories' %}">تنظیم دسته‌ها ←</a></div>
+</section>
+
+<section class="blog-stat-grid blog-stat-grid-five" aria-label="خلاصه عملکرد وبلاگ">
+  <article class="blog-stat"><span class="blog-stat-icon">▤</span><span>همهٔ مقاله‌ها</span><strong>{{ article_count|digits_fa }}</strong><small>{{ draft_count|digits_fa }} پیش‌نویس</small></article>
+  <article class="blog-stat stat-published"><span class="blog-stat-icon">✓</span><span>منتشرشده</span><strong>{{ published_count|digits_fa }}</strong><small>قابل مشاهده برای عموم</small></article>
+  <article class="blog-stat stat-views"><span class="blog-stat-icon">◉</span><span>بازدید ثبت‌شده</span><strong>{{ total_views|digits_fa }}</strong><small>مجموع بازدید مقاله‌ها</small></article>
+  <article class="blog-stat stat-comments"><span class="blog-stat-icon">◌</span><span>دیدگاه منتظر بررسی</span><strong>{{ pending_comments|digits_fa }}</strong><small><a href="{% url 'blog:manage_comments' %}">رفتن به دیدگاه‌ها ←</a> · <a href="{% url 'blog:manage_experiences' %}">{{ pending_experiences|digits_fa }} تجربهٔ منتظر بازبینی</a></small></article>
+  <article class="blog-stat stat-newsletter"><span class="blog-stat-icon">✉</span><span>اعضای خبرنامه</span><strong>{{ subscriber_count|digits_fa }}</strong><small>عضویت‌های تأییدشده</small></article>
+</section>
+
+<div class="blog-dashboard-grid">
+  <section class="blog-admin-card blog-dashboard-main-card">
+    <div class="blog-section-heading"><div><span class="blog-admin-eyebrow">آخرین فعالیت</span><h2>مقاله‌های اخیر</h2></div><a href="{% url 'blog:manage_articles' %}">همه مقاله‌ها <span aria-hidden="true">←</span></a></div>
+    <div class="blog-table-wrap"><table class="blog-table blog-dashboard-table"><thead><tr><th>عنوان</th><th>دسته‌بندی</th><th>وضعیت</th><th>آخرین ویرایش</th><th></th></tr></thead><tbody>
+      {% for article in recent_articles %}<tr><td><b>{{ article.title }}</b><small>{{ article.slug }}</small></td><td>{{ article.category.name }}</td><td><span class="blog-status-chip status-{{ article.status }}">{{ article.get_status_display }}</span></td><td>{{ article.updated_at|jalali_datetime }}</td><td><a class="blog-icon-action" href="{% url 'blog:manage_article_edit' pk=article.pk %}" aria-label="ویرایش {{ article.title }}">ویرایش</a></td></tr>
+      {% empty %}<tr><td colspan="5"><div class="blog-empty-inline"><span>✎</span><b>هنوز مقاله‌ای ثبت نشده</b><p>با ساخت دسته و نویسنده، اولین راهنمای ایران فیکسیت را منتشر کنید.</p><a class="blog-button" href="{% url 'blog:manage_article_new' %}">شروع نوشتن</a></div></td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+
+  <aside class="blog-dashboard-rail">
+    <section class="blog-admin-card blog-category-performance"><div class="blog-section-heading"><div><span class="blog-admin-eyebrow">ساختار محتوا</span><h2>دسته‌های پربار</h2></div><a href="{% url 'blog:manage_categories' %}" aria-label="مدیریت دسته‌بندی‌ها">مدیریت</a></div>
+      {% for category in category_stats %}<div class="blog-category-meter"><div><b>{{ category.name }}</b><span>{{ category.published_articles|digits_fa }}</span></div><div class="blog-meter-track"><i style="width:{{ category.progress_percent }}%"></i></div></div>{% empty %}<p class="blog-muted-note">دستهٔ فعالی ندارید. برای شروع یک دسته بسازید.</p>{% endfor %}
+      <a class="blog-dashed-action" href="{% url 'blog:manage_categories' %}">＋ افزودن دسته‌بندی</a>
+    </section>
+    <section class="blog-admin-card"><div class="blog-section-heading"><div><span class="blog-admin-eyebrow">مخاطب‌پسند</span><h2>مقاله‌های پربازدید</h2></div></div>
+      <ol class="blog-top-articles">{% for article in top_articles %}<li><a href="{% url 'blog:manage_article_edit' pk=article.pk %}"><b>{{ article.title }}</b><span>{{ article.view_count|digits_fa }} بازدید</span></a></li>{% empty %}<li class="blog-muted-note">با انتشار مقاله، آمار بازدید اینجا نمایش داده می‌شود.</li>{% endfor %}</ol>
+    </section>
+    <section class="blog-admin-card blog-setup-card"><span class="blog-setup-mark">✦</span><div><b>راه‌اندازی محتوا</b><p>{{ category_count|digits_fa }} دسته فعال · {{ subscriber_count|digits_fa }} عضو خبرنامه</p><a href="{% url 'blog:manage_authors' %}">مدیریت نویسندگان ←</a></div></section>
+  </aside>
+</div>
+{% endblock %}

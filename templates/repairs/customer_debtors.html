@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.party-ledger{display:grid;gap:14px}.pl-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:15px}.pl-hero{display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(135deg,var(--surface),var(--surface-2))}.pl-hero h1{margin:0;font-size:23px;font-weight:950}.pl-hero p{margin:6px 0 0;color:var(--muted);line-height:1.9;max-width:820px}.pl-actions,.row-actions{display:flex;gap:7px;flex-wrap:wrap}.pl-btn{min-height:40px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:950;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;cursor:pointer}.pl-btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}.pl-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.pl-stat small{display:block;color:var(--muted);font-weight:900}.pl-stat b{display:block;margin-top:7px;font-size:20px}.pl-stat.debt b{color:var(--danger)}.pl-stat.credit b{color:var(--info)}.pl-filters{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(150px,1fr)) auto auto;gap:9px;align-items:end}.pl-field{display:grid;gap:5px}.pl-field label{font-size:12px;color:var(--muted);font-weight:950}.pl-control{height:41px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 10px;font:inherit}.pl-shell{overflow:auto;border:1px solid var(--line);border-radius:16px}.pl-table{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0}.pl-table th,.pl-table td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}.pl-table th{position:sticky;top:0;background:var(--surface-2);font-size:12px;color:var(--muted);z-index:2}.pl-person{display:grid;gap:3px}.pl-person strong{font-size:13px}.pl-person small,.pl-sub{font-size:11px;color:var(--muted)}.pl-pill{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950}.pl-pill.debtor{background:var(--danger-weak);color:var(--danger)}.pl-pill.creditor{background:var(--info-weak);color:var(--info)}.pl-pill.settled{background:var(--success-weak);color:var(--success)}.pl-kind{background:var(--brand-weak);color:var(--brand)}.pl-money{font-weight:950;white-space:nowrap}.pl-money.debt{color:var(--danger)}.pl-money.credit{color:var(--info)}.ltr{direction:ltr;text-align:right;unicode-bidi:plaintext}.empty{text-align:center;color:var(--muted);padding:28px}.pl-note{margin-top:10px;border:1px dashed var(--line);border-radius:14px;background:var(--surface-2);padding:10px;color:var(--muted);line-height:1.9;font-size:12px}@media(max-width:1100px){.pl-stats{grid-template-columns:repeat(2,1fr)}.pl-filters{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){.pl-hero{display:grid}.pl-actions,.row-actions{display:grid;grid-template-columns:1fr}.pl-stats,.pl-filters{grid-template-columns:1fr}.pl-btn{width:100%}.pl-card{padding:12px;border-radius:16px}}
+.pl-btn.icon-only{width:40px;padding:0}.pl-btn.icon-only svg{width:17px;height:17px}
+</style>
+<div class="party-ledger">
+  <section class="pl-card pl-hero">
+    <div>
+      <h1>معین اشخاص</h1>
+      <p>مانده تمام مشتریان، فروشندگان قطعه، کارکنان و سایر طرف‌حساب‌ها در یک صفحه نمایش داده می‌شود. بدهکار یعنی شخص به تعمیرگاه بدهکار است؛ بستانکار یعنی تعمیرگاه به شخص بدهکار است.</p>
+    </div>
+    <div class="pl-actions">
+      <a class="pl-btn ghost" href="{% url 'billing:dashboard' %}">داشبورد مالی</a>
+      <a class="pl-btn ghost" href="{% url 'repairs:people' %}">مدیریت همکاران</a>
+      <a class="pl-btn" href="{% url 'billing:party' %}">طرف‌حساب جدید</a>
+    </div>
+  </section>
+
+  <section class="pl-stats">
+    <article class="pl-card pl-stat"><small>ردیف نمایش‌داده‌شده</small><b>{{ rows_count|digits_fa }}</b></article>
+    <article class="pl-card pl-stat"><small>تعداد بدهکار</small><b>{{ debtor_count|digits_fa }}</b></article>
+    <article class="pl-card pl-stat"><small>تعداد بستانکار</small><b>{{ creditor_count|digits_fa }}</b></article>
+    <article class="pl-card pl-stat debt"><small>جمع بدهی اشخاص</small><b>{{ total_debt|money_fa }} تومان</b></article>
+    <article class="pl-card pl-stat credit"><small>جمع بستانکاری اشخاص</small><b>{{ total_credit|money_fa }} تومان</b></article>
+  </section>
+
+  <section class="pl-card">
+    <form method="get" class="pl-filters">
+      <div class="pl-field"><label>جستجو</label><input class="pl-control" name="q" value="{{ filters.q }}" placeholder="نام، موبایل یا توضیحات"></div>
+      <div class="pl-field"><label>وضعیت مانده</label><select class="pl-control" name="financial_status">{% for value,label in financial_status_choices %}<option value="{{ value }}" {% if filters.financial_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="pl-field"><label>نوع شخص</label><select class="pl-control" name="kind"><option value="">همه انواع</option>{% for value,label in kind_choices %}<option value="{{ value }}" {% if filters.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="pl-field"><label>مرتب‌سازی</label><select class="pl-control" name="sort"><option value="updated" {% if filters.sort == 'updated' %}selected{% endif %}>آخرین تغییر</option><option value="debt" {% if filters.sort == 'debt' %}selected{% endif %}>بیشترین بدهی</option><option value="credit" {% if filters.sort == 'credit' %}selected{% endif %}>بیشترین بستانکاری</option><option value="name" {% if filters.sort == 'name' %}selected{% endif %}>نام</option></select></div>
+      <button class="pl-btn" type="submit">اعمال</button>
+      <a class="pl-btn ghost" href="{% url 'repairs:customer_debtors' %}">پاک‌کردن</a>
+    </form>
+    <div class="pl-note">خرید نسیه قطعه در ستون بستانکاری فروشنده ثبت می‌شود. هنگام پرداخت به فروشنده، سند پرداخت از بستانکاری او کم خواهد کرد.{% if reminder_bank %}<br>حساب پیام یادآوری: <b>{{ reminder_bank.name }}</b> — شماره حساب <span class="ltr">{{ reminder_bank.account_number|default:'-' }}</span> — شماره کارت <span class="ltr">{{ reminder_bank.card_number|default:'-' }}</span>{% endif %}</div>
+  </section>
+
+  <section class="pl-card">
+    <div class="pl-shell"><table class="pl-table"><thead><tr><th>شخص</th><th>نوع</th><th>وضعیت</th><th>بدهی</th><th>بستانکاری</th><th>مانده خالص</th><th>آخرین تغییر</th><th>عملیات</th></tr></thead><tbody>
+      {% for row in rows %}
+      <tr>
+        <td><div class="pl-person"><strong>{{ row.name }}</strong><small class="ltr">{{ row.phone|default:'-' }}</small>{% if row.note %}<small>{{ row.note|truncatechars:70 }}</small>{% endif %}</div></td>
+        <td><span class="pl-pill pl-kind">{{ row.kind_label }}</span></td>
+        <td><span class="pl-pill {{ row.finance.financial_status }}">{{ row.finance.financial_status_label }}</span></td>
+        <td class="pl-money debt">{{ row.finance.debt|money_fa }} تومان</td>
+        <td class="pl-money credit">{{ row.finance.credit|money_fa }} تومان</td>
+        <td class="pl-money">{% if row.finance.balance > 0 %}{{ row.finance.balance|money_fa }} بدهکار{% elif row.finance.balance < 0 %}{{ row.finance.credit|money_fa }} بستانکار{% else %}تسویه{% endif %}</td>
+        <td>{% if row.last_activity %}{{ row.last_activity|jalali_datetime }}{% else %}-{% endif %}</td>
+        <td><div class="row-actions"><a class="pl-btn ghost" href="{% url 'repairs:people_statement' row.source row.object_id %}">گردش حساب</a>{% if row.source == 'party' %}{% if row.finance.financial_status == 'creditor' %}<a class="pl-btn ghost" href="{% url 'billing:payment' %}?party={{ row.object_id }}">ثبت پرداخت</a>{% else %}<a class="pl-btn ghost" href="{% url 'billing:receipt' %}?party={{ row.object_id }}">ثبت دریافت</a>{% endif %}{% elif row.source == 'customer' %}<a class="pl-btn ghost" href="{% url 'repairs:customer_profile' row.object_id %}">پرونده</a>{% endif %}{% if row.finance.debt > 0 %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="send_debt_sms"><input type="hidden" name="source" value="{{ row.source }}"><input type="hidden" name="object_id" value="{{ row.object_id }}"><button class="pl-btn ghost icon-only" type="submit" aria-label="ارسال پیام بدهی" title="{% if not row.phone or not reminder_bank %}شماره موبایل یا حساب واریز کامل نیست{% else %}ارسال پیام بدهی{% endif %}" {% if not row.phone or not reminder_bank %}disabled{% endif %}><i data-lucide="message-circle-more"></i></button></form>{% endif %}</div></td>
+      </tr>
+      {% empty %}<tr><td colspan="8"><div class="empty">برای فیلتر انتخاب‌شده شخصی پیدا نشد.</div></td></tr>{% endfor %}
+    </tbody></table></div>{% if page_count > 1 %}<nav class="ifx-numbered-pagination" aria-label="صفحه‌بندی معین اشخاص">{% for number in page_count|elided_page_numbers:page_number %}{% if number == '…' %}<span class="ifx-page-gap">…</span>{% elif number == page_number %}<span class="ifx-page-number active" aria-current="page">{{ number|digits_fa }}</span>{% else %}<a class="ifx-page-number" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ number }}">{{ number|digits_fa }}</a>{% endif %}{% endfor %}<small>{{ page_count|digits_fa }} صفحه</small></nav><style>.ifx-numbered-pagination{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:13px;flex-wrap:wrap}.ifx-page-number,.ifx-page-gap{min-width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);text-decoration:none;font-weight:950}.ifx-page-number.active{background:var(--accent);border-color:var(--accent);color:#fff}.ifx-page-gap{border-color:transparent;background:transparent}.ifx-numbered-pagination small{color:var(--muted);font-weight:850}</style>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <title>وضعیت حساب | ایران فیکسیت</title>
+  {% include 'partials/favicon.html' %}
+  {% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+  <style>
+    :root{--bg:#f4f7fb;--surface:#fff;--surface-2:#f7f9fd;--text:#172033;--muted:#66738a;--line:#dce5f1;--brand:#4f46e5;--brand-weak:#eef2ff;--accent:#ff6844;--success:#0f9f6e;--warning:#d97706;--danger:#dc2626;--shadow:0 24px 70px rgba(18,35,68,.11)}
+    [data-theme="dark"]{--bg:#111827;--surface:#192233;--surface-2:#202c40;--text:#edf3fc;--muted:#a9b5c9;--line:#344157;--brand:#9294ff;--brand-weak:#292b4d;--accent:#ff805f;--success:#34d399;--warning:#fbbf24;--danger:#f87171;--shadow:0 24px 70px rgba(0,0,0,.3)}
+    *{box-sizing:border-box}body{min-height:100vh;margin:0;padding:24px;display:grid;place-items:center;background:radial-gradient(circle at 85% 4%,color-mix(in srgb,var(--brand) 11%,transparent),transparent 32%),radial-gradient(circle at 8% 95%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 30%),var(--bg);color:var(--text);font-family:var(--iranfixit-font)}
+    .status-card{width:min(600px,100%);padding:clamp(20px,5vw,36px);border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px;text-decoration:none;color:var(--text)}.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(140deg,var(--brand),var(--accent));color:#fff;font-weight:1000;box-shadow:0 8px 20px color-mix(in srgb,var(--brand) 22%,transparent)}.brand strong,.brand small{display:block}.brand strong{font-size:14px}.brand small{margin-top:2px;color:var(--muted);font-size:10px}
+    .status-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid color-mix(in srgb,var(--brand) 20%,var(--line));border-radius:999px;background:var(--brand-weak);color:var(--brand);font-size:11px;font-weight:950}.status-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.status-badge.pending{color:var(--warning);background:color-mix(in srgb,var(--warning) 9%,var(--surface));border-color:color-mix(in srgb,var(--warning) 23%,var(--line))}.status-badge.failed,.status-badge.rejected,.status-badge.suspended{color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--surface));border-color:color-mix(in srgb,var(--danger) 20%,var(--line))}.status-badge.ready{color:var(--success);background:color-mix(in srgb,var(--success) 8%,var(--surface));border-color:color-mix(in srgb,var(--success) 20%,var(--line))}
+    h1{margin:14px 0 8px;font-size:clamp(22px,4vw,29px);line-height:1.55}h2{margin:0 0 6px;font-size:18px;line-height:1.6}p{margin:0;color:var(--muted);font-size:13px;line-height:2}.progress-panel{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface-2)}.progress-icon{width:44px;height:44px;display:grid;place-items:center;margin-bottom:13px;border-radius:14px;background:var(--brand-weak);color:var(--brand)}.progress-icon svg{width:23px;height:23px}.progress{height:10px;margin:17px 0 11px;overflow:hidden;border-radius:999px;background:color-mix(in srgb,var(--brand) 11%,var(--line));position:relative}.progress span{position:absolute;inset-block:0;inset-inline-start:-42%;width:42%;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--accent));animation:progressMove 1.8s ease-in-out infinite}.progress-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px}.progress-caption b{color:var(--brand);font-size:11px}.waiting-note{display:flex;gap:9px;align-items:flex-start;margin-top:15px;color:var(--muted);font-size:12px;line-height:1.9}.waiting-note svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--brand)}@keyframes progressMove{0%{inset-inline-start:-42%}100%{inset-inline-start:100%}}
+    .account-info{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.account-info div{min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}.account-info small{display:block;margin-bottom:4px;color:var(--muted);font-size:10px}.account-info b{display:block;overflow-wrap:anywhere;font-size:12px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:19px}.button{min-height:43px;display:inline-flex;align-items:center;justify-content:center;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:950;text-decoration:none}.button.primary{border-color:var(--brand);background:var(--brand);color:#fff}.info{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface-2);color:var(--muted);font-size:12px;line-height:1.9}.info b{color:var(--text)}.error-detail{direction:ltr;text-align:left;overflow-wrap:anywhere;font-family:monospace;font-size:11px}
+    @media(max-width:520px){body{padding:13px}.status-card{padding:20px;border-radius:20px}.brand{margin-bottom:21px}.account-info{grid-template-columns:1fr}.actions{display:grid}.button{width:100%}.progress-panel{padding:15px}}
+    @media(prefers-reduced-motion:reduce){.progress span{animation:none;inset-inline-start:18%;width:64%}}
+  </style>
+</head>
+<body>
+<main class="status-card" data-auto-refresh="{% if profile.status == 'active' and profile.metadata.provisioning_state|default:'ready' != 'ready' %}true{% else %}false{% endif %}">
+  <a class="brand" href="/" aria-label="ایران فیکسیت، صفحه اصلی"><span class="brand-mark">IF</span><span><strong>ایران فیکسیت</strong><small>سامانه یکپارچه تعمیرات</small></span></a>
+  {% with state=profile.metadata.provisioning_state|default:'ready' %}
+  <span class="status-badge {% if profile.status == 'pending' %}pending{% elif state == 'ready' %}ready{% else %}{{ state }}{% endif %}">
+    {% if profile.status == 'pending' %}در انتظار تأیید{% elif state == 'pending' %}در صف آماده‌سازی{% elif state == 'processing' %}در حال آماده‌سازی{% elif state == 'failed' %}در حال پیگیری{% else %}{{ profile.get_status_display }}{% endif %}
+  </span>
+  <h1>وضعیت حساب {{ profile.get_public_role_display }}</h1>
+  {% if workspace_blocked %}
+    <p>فضای کاری این حساب در وضعیت «{{ workspace_blocked.get_status_display }}» است و برای جلوگیری از ایجاد فضای تکراری، آماده‌سازی متوقف شده است.</p>
+    <div class="info"><b>{{ workspace_blocked.name }}</b><br>برای بررسی وضعیت با پشتیبانی سامانه تماس بگیرید.</div>
+  {% elif profile.status == 'active' and state != 'ready' %}
+    <section class="progress-panel" aria-live="polite">
+      <div class="progress-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg></div>
+      <h2>ساخت حساب شما در حال انجام است</h2>
+      <p>پس از تکمیل، همین‌جا به شما اطلاع می‌دهیم و پیامک هم برایتان ارسال می‌شود.</p>
+      <div class="progress" role="progressbar" aria-label="آماده‌سازی حساب در حال انجام است" aria-valuetext="در حال انجام"><span></span></div>
+      <div class="progress-caption"><span>در حال آماده‌سازی فضای کاری</span><b>لطفاً منتظر بمانید</b></div>
+      <div class="waiting-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>نیازی نیست این صفحه را دستی تازه‌سازی کنید یا ببندید. از شکیبایی شما سپاسگزاریم.</span></div>
+    </section>
+  {% elif profile.status == 'active' and state == 'ready' %}
+    <p>حساب شما آماده است و می‌توانید وارد فضای کاری شوید.</p>
+    <div class="actions"><a class="button primary" href="/">ورود به فضای کاری</a></div>
+  {% elif profile.status == 'pending' %}
+    <p>حساب شما ثبت شده و پس از بررسی، نتیجه از طریق همین صفحه و پیامک اطلاع‌رسانی می‌شود.</p>
+  {% elif profile.status == 'rejected' %}
+    <p>حساب نیازمند اصلاح اطلاعات است. برای راهنمایی بیشتر با پشتیبانی تماس بگیرید.</p>
+  {% elif profile.status == 'suspended' %}
+    <p>حساب شما موقتاً تعلیق شده است. برای بررسی وضعیت با پشتیبانی تماس بگیرید.</p>
+  {% else %}
+    <p>وضعیت حساب شما: {{ profile.get_status_display }}</p>
+  {% endif %}
+  {% if not workspace_blocked %}<section class="account-info" aria-label="اطلاعات حساب"><div><small>نام</small><b>{{ profile.full_name }}</b></div><div><small>شماره موبایل</small><b dir="ltr">{{ profile.phone }}</b></div><div><small>نوع حساب</small><b>{{ profile.get_public_role_display }}</b></div>{% if profile.organization_name %}<div><small>مجموعه</small><b>{{ profile.organization_name }}</b></div>{% endif %}</section>{% endif %}
+  {% if state == 'failed' and profile.metadata.provisioning_error %}<div class="info"><b>آماده‌سازی حساب کمی بیشتر زمان برده است.</b><br>فرایند در حال پیگیری است؛ لازم نیست دوباره ثبت‌نام کنید.</div>{% endif %}
+  <div class="actions"><a class="button" href="/">صفحه اصلی</a>{% if profile.status != 'active' or state == 'ready' %}<a class="button" href="/logout/">خروج</a>{% endif %}</div>
+  {% endwith %}
+</main>
+{% include 'partials/platform_announcement_popup.html' %}{% include 'partials/idle_logout.html' %}
+<script defer src="{% static 'repairs/js/pages/saas/account-status.js' %}?v={{ app_version|default:'dev' }}"></script>
+</body>
+</html>

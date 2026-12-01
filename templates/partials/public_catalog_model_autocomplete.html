@@ -1,0 +1,62 @@
+<div class="field public-model-picker" data-public-model-picker
+     data-endpoint="{{ model_suggest_url }}" data-brand-input="{{ brand_input_id }}">
+  <label for="{{ model_id }}">{{ model_label|default:"مدل" }}</label>
+  <input class="control {{ model_class }}" type="text" name="{{ model_name }}" id="{{ model_id }}"
+         value="{{ model_value }}" placeholder="{{ model_placeholder|default:'حداقل دو حرف از نام یا کد مدل را بنویسید' }}"
+         autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox"
+         aria-autocomplete="list" aria-expanded="false" aria-controls="{{ model_id }}-options"
+         data-model-input>
+  <div class="public-model-options" id="{{ model_id }}-options" role="listbox" hidden></div>
+  <span class="public-model-status" aria-live="polite"></span>
+  {% if model_error %}<span class="error">{{ model_error }}</span>{% endif %}
+</div>
+<style>
+.public-model-picker{position:relative;min-width:0}
+.public-model-options{position:absolute;inset-inline:0;top:calc(100% + 5px);z-index:80;max-height:260px;overflow:auto;padding:5px;border:1px solid #dbe3ee;border-radius:12px;background:#fff;box-shadow:0 14px 32px rgba(15,23,42,.14)}
+.public-model-options[hidden]{display:none}
+.public-model-option{display:block;width:100%;padding:10px 12px;border:0;border-radius:8px;background:#fff;color:#162033;text-align:right;font:inherit;cursor:pointer}
+.public-model-option:hover,.public-model-option:focus{background:#eef3ff;outline:0}
+.public-model-option small{display:block;color:#69768a;font-size:.82em}
+.public-model-status{display:block;min-height:1em;margin-top:4px;color:#69768a;font-size:11px}
+</style>
+<script nonce="{{ request.csp_nonce }}">
+document.querySelectorAll('[data-public-model-picker]:not([data-ready])').forEach(root=>{
+  root.dataset.ready='1';
+  const input=root.querySelector('[data-model-input]'), list=root.querySelector('[role="listbox"]'), status=root.querySelector('.public-model-status');
+  const brand=document.getElementById(root.dataset.brandInput);
+  let timer=0, controller=null, active=-1, rows=[];
+  const close=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');active=-1};
+  const showStatus=(text)=>{status.textContent=text||''};
+  const choose=(index)=>{const item=rows[index];if(!item)return;input.value=item.name;input.dataset.selectedId=item.id;input.dataset.selectedBrand=item.brand||'';showStatus(item.label||'مدل انتخاب شد');close();input.dispatchEvent(new Event('change',{bubbles:true}))};
+  const render=items=>{
+    rows=items;list.replaceChildren();active=-1;
+    if(!items.length){close();showStatus('مدلی با این عبارت پیدا نشد.');return}
+    items.forEach((item,index)=>{const option=document.createElement('button');option.type='button';option.className='public-model-option';option.setAttribute('role','option');option.setAttribute('aria-selected','false');option.innerHTML='';
+      const name=document.createElement('span');name.textContent=item.name;const hint=document.createElement('small');hint.textContent=item.brand||'';option.append(name,hint);
+      option.addEventListener('mousedown',event=>event.preventDefault());option.addEventListener('click',()=>choose(index));list.append(option)});
+    if(items.length===20)showStatus('۲۰ نتیجهٔ نخست؛ برای محدودترشدن، عبارت دقیق‌تری بنویسید.');else showStatus(items.length+' مدل پیدا شد.');
+    list.hidden=false;input.setAttribute('aria-expanded','true')
+  };
+  const search=async()=>{
+    const query=input.value.trim();
+    input.dataset.selectedId='';input.dataset.selectedBrand='';
+    if(query.length<2){if(controller)controller.abort();close();showStatus('برای جستجو حداقل دو حرف وارد کنید.');return}
+    if(controller)controller.abort();controller=new AbortController();showStatus('در حال جستجو…');
+    const params=new URLSearchParams({q:query});if(brand?.value.trim())params.set('brand',brand.value.trim());
+    try{const response=await fetch(root.dataset.endpoint+'?'+params.toString(),{headers:{Accept:'application/json'},signal:controller.signal,credentials:'same-origin'});if(!response.ok)throw new Error();const data=await response.json();render(data.results||[])}
+    catch(error){if(error.name==='AbortError')return;close();showStatus('دریافت فهرست مدل‌ها ناموفق بود؛ دوباره تلاش کنید.')}
+  };
+  input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,220)});
+  input.addEventListener('focus',()=>{if(input.value.trim().length>=2)search();else showStatus('برای جستجو حداقل دو حرف وارد کنید.')});
+  input.addEventListener('keydown',event=>{
+    const options=[...list.querySelectorAll('[role="option"]')];
+    if(event.key==='ArrowDown'&&options.length){event.preventDefault();active=(active+1)%options.length;options.forEach((x,i)=>x.setAttribute('aria-selected',String(i===active)));options[active].focus()}
+    else if(event.key==='ArrowUp'&&options.length){event.preventDefault();active=(active<=0?options.length:active)-1;options.forEach((x,i)=>x.setAttribute('aria-selected',String(i===active)));options[active].focus()}
+    else if(event.key==='Escape')close();
+    else if(event.key==='Enter'&&!list.hidden&&active>=0){event.preventDefault();choose(active)}
+  });
+  const brandChanged=()=>{input.value='';input.dataset.selectedId='';input.dataset.selectedBrand='';close();showStatus('برند تغییر کرد؛ مدل را دوباره جستجو کنید.')};brand?.addEventListener('change',brandChanged);brand?.addEventListener('input',brandChanged);
+  list.addEventListener('keydown',event=>{const options=[...list.querySelectorAll('[role=option]')];if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();active=(active+(event.key==='ArrowDown'?1:-1)+options.length)%options.length;options.forEach((x,i)=>x.setAttribute('aria-selected',String(i===active)));options[active].focus()}else if(event.key==='Escape'){event.preventDefault();close();input.focus()}});
+  document.addEventListener('click',event=>{if(!root.contains(event.target))close()});
+});
+</script>

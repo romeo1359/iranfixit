@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load jalali %}
+{% block content %}
+
+<style>
+.quote-page{min-height:calc(100vh - 90px);display:flex;align-items:center;justify-content:center;font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+.quote-modal{width:min(980px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.22);overflow:hidden}
+.quote-head{padding:18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--surface-2)}
+.title{font-size:22px;font-weight:900;color:var(--text)}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px}
+.cell{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px}.cell small{display:block;color:var(--muted)}.cell b{display:block;margin-top:5px;color:var(--text)}
+.table{width:calc(100% - 32px);margin:0 16px 16px;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:right;color:var(--text)}.table th{background:var(--surface-2);color:var(--muted)}.table tr:last-child td{border-bottom:0}
+.total{margin:0 16px 16px;border-radius:12px;padding:14px;background:color-mix(in srgb,var(--success) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--success) 35%,var(--line));display:flex;justify-content:space-between;align-items:center;color:var(--success);font-weight:900;font-size:18px}
+.actions{padding:16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}.btn{height:40px;border-radius:10px;border:1px solid var(--line);padding:0 14px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:900}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.secondary{background:var(--surface-2);color:var(--text)}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.quote-page{align-items:flex-start}.table{display:block;overflow:auto}}
+</style>
+
+<div class="quote-page">
+    <section class="quote-modal">
+        <div class="quote-head">
+            <div>
+                <div class="title">پیش‌فاکتور تعمیر</div>
+                <div class="muted">تعمیر با موفقیت ثبت شد و قبض آماده تحویل است.</div>
+            </div>
+            <div class="cell"><small>شماره قبض</small><b dir="ltr">{{ repair.code }}</b></div>
+        </div>
+        <div class="grid">
+            <div class="cell"><small>مشتری</small><b>{{ repair.device.customer.name }}</b></div>
+            <div class="cell"><small>موبایل</small><b dir="ltr">{{ repair.device.customer.phone }}</b></div>
+            <div class="cell"><small>دستگاه</small><b>{{ repair.device }}</b></div>
+            <div class="cell"><small>تاریخ</small><b>{{ repair.created_at|jalali_datetime }}</b></div>
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>عیب</th>
+                    <th>قطعه</th>
+                    <th>فروشنده</th>
+                    <th>قیمت قطعه</th>
+                    <th>اجرت</th>
+                    <th>سود تعمیرگاه</th>
+                    <th>جمع</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.part_name|default:"-" }}</td>
+                    <td>{{ item.seller|default:"-" }}</td>
+                    <td>{{ item.part_price|floatformat:0 }} تومان</td>
+                    <td>{{ item.technician_fee|floatformat:0 }} تومان</td>
+                    <td>{{ item.shop_profit|floatformat:0 }} تومان</td>
+                    <td>{{ item.repair_cost|floatformat:0 }} تومان</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="total">
+            <span>مبلغ نهایی تعمیر</span>
+            <b>{{ totals.repair_cost|floatformat:0 }} تومان</b>
+        </div>
+        <div class="actions">
+            <a class="btn secondary" href="{% url 'repairs:work' repair.id %}"><i data-lucide="pencil"></i>ویرایش هزینه‌ها</a>
+            <a class="btn secondary" href="{{ online_link }}"><i data-lucide="link"></i>لینک مشتری</a>
+            <a class="btn secondary" href="{% url 'repairs:receipt_print' repair.id %}"><i data-lucide="printer-check"></i>چاپ قبض A5</a>
+            <a class="btn primary" href="{% url 'repairs:deliver' repair.id %}"><i data-lucide="handshake"></i>تحویل</a>
+            <a class="btn secondary" href="{% url 'repairs:list' %}?status=done"><i data-lucide="check"></i>بازگشت به آماده تحویل</a>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load billing_extras jalali %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'repairs/vendor/leaflet/leaflet.css' %}">
+<style>
+.portal{max-width:1080px;margin:auto;display:grid;gap:14px;font-family:Tahoma,"Segoe UI",Arial,sans-serif}.box{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px}.title{font-size:23px;font-weight:950;color:var(--text)}.sub{color:var(--muted);margin-top:5px;line-height:1.85}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.item{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:11px}.item small{display:block;color:var(--muted);font-weight:900}.item b{display:block;margin-top:4px;color:var(--text)}.form{display:grid;gap:12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-weight:950;color:var(--text)}.control{width:100%;min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 10px}.control:disabled{opacity:.65;background:var(--surface-2)}.check{display:flex;gap:8px;align-items:center;font-weight:950;color:var(--text)}.btn{height:42px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:950;cursor:pointer;padding:0 16px}.btn:disabled{opacity:.55;cursor:not-allowed}.btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}.paid{color:var(--success);font-weight:950}.unpaid{color:var(--warning);font-weight:950}.notice{border:1px solid var(--line);border-radius:14px;padding:12px;line-height:1.9;background:var(--surface-2);color:var(--muted)}.notice.success{border-color:color-mix(in srgb,var(--success) 35%,var(--line));background:color-mix(in srgb,var(--success) 9%,var(--surface));color:var(--success)}.notice.warning{border-color:color-mix(in srgb,var(--warning) 35%,var(--line));background:color-mix(in srgb,var(--warning) 9%,var(--surface));color:var(--warning)}.notice.danger{border-color:color-mix(in srgb,var(--danger) 35%,var(--line));background:color-mix(in srgb,var(--danger) 9%,var(--surface));color:var(--danger)}.error{color:var(--danger);font-size:12px;font-weight:900}.span-2{grid-column:1/-1}.date-options{display:flex;gap:8px;flex-wrap:wrap}.date-option{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-weight:950;padding:0 12px}.date-option.active{background:var(--accent);border-color:var(--accent);color:#fff}.manual-date{display:none}.manual-date.show{display:block}.map-box{height:270px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface-2)}.eta-box{border:1px dashed var(--line);border-radius:12px;padding:10px;color:var(--muted);background:var(--surface-2)}.policy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.policy-card{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:12px;display:flex;gap:8px;align-items:flex-start}.policy-card input{margin-top:3px}.policy-card b{display:block;color:var(--text)}.addr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.readonly{background:color-mix(in srgb,var(--brand) 7%,var(--field));border-color:color-mix(in srgb,var(--brand) 22%,var(--line))}.payment-box{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.badge{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950}.badge.green{background:var(--success-weak);color:var(--success)}.badge.orange{background:var(--warning-weak);color:var(--warning)}.badge.blue{background:var(--brand-weak);color:var(--brand)}.gateway-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}.gateway-choice{position:relative;display:block}.gateway-choice input{position:absolute;opacity:0}.gateway-choice span{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);font-weight:950;color:var(--text);cursor:pointer;text-align:center;padding:8px}.gateway-choice input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}.payment-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.secure-line{color:var(--muted);font-size:12px;line-height:1.8}.ltr{direction:ltr;text-align:right}@media(max-width:800px){.grid,.form-grid,.policy-grid,.payment-box,.addr-grid{grid-template-columns:1fr}.span-2{grid-column:auto}}
+.portal-hero{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 14%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:18px;display:grid;gap:14px}.portal-hero-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.receipt-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--surface-2);font-weight:950}.status-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.status-step{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:10px;display:grid;gap:5px;color:var(--muted)}.status-step b{color:var(--text);font-size:12px}.status-step.done{border-color:color-mix(in srgb,var(--success) 30%,var(--line));background:color-mix(in srgb,var(--success) 7%,var(--surface));color:var(--success)}.status-step.active{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent)}.portal-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}.side-summary{position:sticky;top:92px}@media(max-width:900px){.portal-layout,.status-track{grid-template-columns:1fr}.side-summary{position:static}.portal-hero-head{display:grid}}@media(max-width:560px){.portal{gap:10px}.box{padding:12px;border-radius:14px}.portal-hero{padding:13px;border-radius:16px;gap:10px}.title{font-size:19px}.sub{font-size:12px;line-height:1.75}.receipt-chip{width:100%;justify-content:space-between}.status-track{display:flex;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}.status-step{min-width:132px;padding:9px;border-radius:13px;scroll-snap-align:start}.grid{grid-template-columns:1fr 1fr;gap:8px}.item{padding:9px;border-radius:12px}.item small{font-size:10px}.item b{font-size:12px}.form-grid,.policy-grid,.addr-grid,.payment-box{gap:9px}.map-box{height:230px}.payment-actions{display:grid}.payment-actions .btn{width:100%}}
+</style>
+
+<div class="portal">
+    <section class="portal-hero">
+        <div class="portal-hero-head"><div><div class="title">پیگیری آنلاین تعمیر</div><div class="sub">وضعیت دستگاه، پرداخت و درخواست پیک را شفاف و مرحله‌ای دنبال کنید.</div></div><div class="receipt-chip">شماره قبض <span dir="ltr" class="no-fa-digits">{{ repair.code }}</span></div></div>
+        <div class="status-track"><div class="status-step done"><b>پذیرش</b><span>ثبت شده</span></div><div class="status-step {% if repair.status == 'repairing' or repair.status == 'outsourced' or repair.status == 'checking' or repair.status == 'waiting_part' %}active{% elif repair.status == 'done' or repair.status == 'delivered' %}done{% endif %}"><b>تعمیر</b><span>{% if repair.status == 'repairing' or repair.status == 'outsourced' or repair.status == 'checking' %}در حال انجام{% elif repair.status == 'waiting_part' %}منتظر قطعه{% else %}بررسی شده{% endif %}</span></div><div class="status-step {% if repair.status == 'done' %}active{% elif repair.status == 'delivered' %}done{% endif %}"><b>آماده تحویل</b><span>{% if repair.status == 'done' %}آماده اقدام{% else %}در انتظار{% endif %}</span></div><div class="status-step {% if invoice.is_paid %}done{% elif customer_actions_allowed %}active{% endif %}"><b>پرداخت</b><span>{% if invoice.is_paid %}تسویه شده{% elif customer_actions_allowed %}قابل پرداخت{% else %}بعد از اعلام هزینه{% endif %}</span></div><div class="status-step {% if repair.status == 'delivered' %}done{% endif %}"><b>تحویل</b><span>{% if repair.status == 'delivered' %}تحویل شده{% else %}در انتظار{% endif %}</span></div></div>
+        <div class="grid">
+            <div class="item"><small>شماره قبض</small><b dir="ltr" class="no-fa-digits">{{ repair.code }}</b></div>
+            <div class="item"><small>دستگاه</small><b>{{ repair.device }}</b></div>
+            <div class="item"><small>وضعیت</small><b>{{ repair.get_status_display }} / {{ repair.get_repair_result_display }}</b></div>
+            <div class="item"><small>مبلغ تعمیر</small><b>{{ invoice.total_cost|default:0|money_fa }} تومان</b></div>
+            <div class="item"><small>پرداخت تعمیر</small><b class="{% if invoice.is_paid %}paid{% else %}unpaid{% endif %}">{% if invoice.is_paid %}پرداخت شده{% else %}در انتظار پرداخت{% endif %}</b></div>
+            <div class="item"><small>درخواست پیک</small><b>{% if customer_request.courier_requested %}{% if customer_request.pickup_fee_paid %}قطعی و پرداخت‌شده{% elif customer_request.pickup_fee_payment_status == 'pending' %}ثبت شده؛ در انتظار پرداخت کرایه{% else %}ثبت شده{% endif %}{% else %}ثبت نشده{% endif %}</b></div>
+        </div>
+    </section>
+
+    {% if errors.general %}
+    <div class="notice danger">{{ errors.general }}</div>
+    {% elif customer_request.courier_requested and customer_request.pickup_fee_payment_status == 'pending' %}
+    <div class="notice warning">درخواست پیک ذخیره شده اما هنوز قطعی نیست. برای اعزام پیک، کرایه پیک باید پرداخت شود.</div>
+    {% elif customer_request.courier_requested and customer_request.pickup_fee_paid %}
+    <div class="notice success">کرایه پیک پرداخت شده و درخواست پیک قطعی است. کد پیگیری: <span class="ltr no-fa-digits">{{ customer_request.pickup_fee_tracking_code }}</span></div>
+    {% elif customer_actions_allowed %}
+    <div class="notice success">این قبض تعمیر موفق دارد؛ پرداخت، کد تخفیف و درخواست ارسال با پیک قابل ثبت است.</div>
+    {% else %}
+    <div class="notice warning">برای این قبض، درخواست پیک و پرداخت در محل فعال نیست. این گزینه‌ها فقط پس از تعمیر موفق و تعیین مبلغ نهایی قابل استفاده هستند.</div>
+    {% endif %}
+
+    <form method="post" class="box form" id="customerPortalForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_request">
+        <div class="form-grid">
+            <div class="field">
+                <label>روش پرداخت تعمیر</label>
+                <select class="control" name="payment_method" {% if not customer_actions_allowed or invoice.is_paid %}disabled{% endif %}>
+                    <option value="gateway" {% if customer_request.payment_method == "gateway" %}selected{% endif %}>درگاه پرداخت</option>
+                    <option value="on_delivery" {% if customer_request.payment_method == "on_delivery" %}selected{% endif %}>پرداخت در محل</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>کد تخفیف</label>
+                <input class="control" name="discount_code" value="{% if posted %}{{ posted.discount_code }}{% else %}{{ customer_request.discount_code }}{% endif %}" placeholder="در صورت داشتن کد وارد کنید" {% if not customer_actions_allowed %}disabled{% endif %}>
+            </div>
+            <div class="field span-2">
+                <label class="check"><input type="checkbox" id="courierToggle" name="courier_requested" {% if customer_request.courier_requested or posted.courier_requested %}checked{% endif %} {% if not customer_actions_allowed %}disabled{% endif %}> درخواست ارسال با پیک</label>
+                <div class="sub">پس از تأیید، اگر سیاست تعمیرگاه «پرداخت مشتری» باشد کرایه به مبلغ قابل پرداخت لینک فاکتور اضافه می‌شود؛ در حالت «رایگان با تعمیرگاه» مشتری کرایه‌ای نمی‌پردازد.</div>
+            </div>
+            <div class="field courier-field span-2">
+                <label>نحوه اعمال کرایه پیک</label>
+                <input type="hidden" name="pickup_fee_amount" value="{% if customer_request.pickup_fee_amount %}{{ customer_request.pickup_fee_amount|floatformat:0 }}{% else %}{{ pickup_fee_default|floatformat:0 }}{% endif %}">
+                {% if pickup_fee_customer_can_choose %}
+                <div class="policy-grid">
+                    <div class="notice">سیاست کرایه توسط تعمیرگاه تعیین شده است و مشتری آن را تغییر نمی‌دهد.</div>
+                </div>
+                {% else %}
+                <input type="hidden" name="pickup_fee_policy" value="{{ default_pickup_fee_policy }}">
+                <div class="notice">نحوه اعمال کرایه پیک از تنظیمات پنل کنترل می‌شود: <strong>{% if default_pickup_fee_policy == 'workshop_free' %}رایگان با تعمیرگاه{% else %}مشتری پرداخت می‌کند{% endif %}</strong></div>
+                {% endif %}
+                <div class="eta-box">{% if default_pickup_fee_policy == 'workshop_free' %}<strong>ارسال برای مشتری رایگان است.</strong> کرایه پیک بر عهده تعمیرگاه است.{% else %}کرایه پیک: <strong>{{ pickup_fee_default|money_fa }} تومان</strong> و به جمع لینک پرداخت اضافه می‌شود.{% endif %}</div>
+            </div>
+            <div class="field courier-field">
+                <label>تاریخ دریافت پیک</label>
+                <input type="hidden" name="pickup_date_choice" id="pickupDateChoice" value="{% if posted %}{{ posted.pickup_date_choice }}{% else %}{{ customer_request.pickup_date_choice|default:'today' }}{% endif %}">
+                <input type="hidden" name="pickup_date" id="pickupDate" value="{% if posted %}{{ posted.pickup_date }}{% else %}{{ customer_request.pickup_date|default:today_jalali }}{% endif %}">
+                <div class="date-options"><button class="date-option" type="button" data-choice="today" data-date="{{ today_jalali }}">امروز</button><button class="date-option" type="button" data-choice="tomorrow" data-date="{{ tomorrow_jalali }}">فردا</button><button class="date-option" type="button" data-choice="manual" data-date="">تاریخ دستی</button></div>
+                <input class="control manual-date" id="manualPickupDate" value="{% if posted %}{{ posted.pickup_date }}{% else %}{{ customer_request.pickup_date }}{% endif %}" inputmode="numeric" placeholder="۱۴۰۵/۰۴/۱۶">
+                {% if errors.pickup_date %}<div class="error">{{ errors.pickup_date }}</div>{% endif %}
+            </div>
+            <div class="field courier-field">
+                <label>ساعت دریافت پیک</label>
+                <select class="control" name="pickup_time"><option value="">انتخاب زمان</option>{% for slot in time_slots %}<option value="{{ slot }}" {% if posted.pickup_time == slot or customer_request.pickup_time == slot %}selected{% endif %}>{{ slot }}</option>{% endfor %}</select>
+                {% if errors.pickup_time %}<div class="error">{{ errors.pickup_time }}</div>{% endif %}
+            </div>
+            <div class="field span-2 courier-field">
+                <label>محل دریافت برای پیک</label>
+                <div class="map-box" id="pickupMap"></div>
+                <input type="hidden" name="pickup_lat" id="pickupLat" value="{% if posted %}{{ posted.pickup_lat }}{% else %}{{ customer_request.pickup_lat|default:'' }}{% endif %}">
+                <input type="hidden" name="pickup_lng" id="pickupLng" value="{% if posted %}{{ posted.pickup_lng }}{% else %}{{ customer_request.pickup_lng|default:'' }}{% endif %}">
+                <input type="hidden" name="pickup_eta_minutes" id="pickupEtaMinutes" value="{% if posted %}{{ posted.pickup_eta_minutes }}{% else %}{{ customer_request.pickup_eta_minutes }}{% endif %}">
+                <input type="hidden" name="pickup_address" id="pickupAddress" value="{% if posted %}{{ posted.pickup_address }}{% else %}{{ customer_request.pickup_address }}{% endif %}">
+                <div class="addr-grid">
+                    <div><label>آدرس خوانده‌شده از نقشه</label><textarea class="control readonly" id="pickupAddressMap" name="pickup_address_map" rows="2" readonly placeholder="بعد از انتخاب نقطه روی نقشه پر می‌شود">{% if posted %}{{ posted.pickup_address_map }}{% else %}{{ customer_request.pickup_address_map|default:customer_request.pickup_address }}{% endif %}</textarea></div>
+                    <div><label>جزئیات تکمیلی دستی</label><textarea class="control" id="pickupAddressDetail" name="pickup_address_detail" rows="2" placeholder="پلاک، واحد، طبقه، نام مجتمع، توضیح دسترسی">{% if posted %}{{ posted.pickup_address_detail }}{% else %}{{ customer_request.pickup_address_detail }}{% endif %}</textarea></div>
+                </div>
+                <div class="eta-box" id="etaBox">برای محاسبه زمان رسیدن پیک، محل دریافت را روی نقشه انتخاب کنید.</div>
+                {% if errors.pickup_address %}<div class="error">{{ errors.pickup_address }}</div>{% endif %}
+            </div>
+            <div class="field span-2"><label>توضیح مشتری</label><textarea class="control" name="note" rows="3" placeholder="توضیح تکمیلی برای تعمیرگاه">{% if posted %}{{ posted.note }}{% else %}{{ customer_request.note }}{% endif %}</textarea></div>
+        </div>
+        <button class="btn" type="submit" {% if not customer_actions_allowed %}disabled{% endif %}>ثبت درخواست</button>
+    </form>
+
+    {% if customer_actions_allowed and not invoice.is_paid and invoice_payable > 0 %}
+    <section class="box">
+        <div class="title" style="font-size:18px">پرداخت امن فاکتور تعمیر</div>
+        <div class="sub">مبلغ قابل پرداخت: <strong>{% if combined_payment_available %}{{ combined_payment_total|money_fa }}{% else %}{{ invoice_payable|money_fa }}{% endif %} تومان</strong>{% if combined_payment_available %}؛ شامل هزینه تعمیر و کرایه پیک{% endif %}. پرداخت فقط پس از تایید مستقیم تراکنش از وب‌سرویس درگاه ثبت می‌شود.</div>
+        {% if active_gateways %}
+        <form method="post" action="{% if combined_payment_available %}{% url 'payments:start' repair.code 'invoice_and_pickup' %}{% else %}{% url 'payments:start' repair.code 'invoice' %}{% endif %}">
+            {% csrf_token %}
+            <div class="gateway-picker">
+                {% for gateway in active_gateways %}
+                <label class="gateway-choice"><input type="radio" name="gateway" value="{{ gateway.gateway }}" {% if default_gateway and gateway.pk == default_gateway.pk %}checked{% endif %} required><span>{{ gateway.get_gateway_display }}</span></label>
+                {% endfor %}
+            </div>
+            <div class="payment-actions"><div class="secure-line">🔒 مبلغ و نتیجه پرداخت در سمت سرور اعتبارسنجی می‌شود؛ بازگشت مرورگر به‌تنهایی به معنی پرداخت موفق نیست.</div><button class="btn" type="submit">پرداخت آنلاین فاکتور</button></div>
+        </form>
+        {% else %}
+        <div class="notice warning" style="margin-top:12px">درگاه پرداخت فعالی برای این تعمیرگاه تنظیم نشده است. لطفاً با تعمیرگاه هماهنگ کنید.</div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if customer_request.courier_requested and customer_request.pickup_fee_payment_status == 'pending' and not combined_payment_available %}
+    <section class="box">
+        <div class="title" style="font-size:18px">پرداخت کرایه پیک</div>
+        <div class="sub">مبلغ قابل پرداخت: <strong>{{ customer_request.pickup_fee_amount|money_fa }} تومان</strong> | {{ customer_request.get_pickup_fee_policy_display }}</div>
+        {% if active_gateways %}
+        <form method="post" action="{% url 'payments:start' repair.code 'pickup_fee' %}">
+            {% csrf_token %}
+            <div class="gateway-picker">
+                {% for gateway in active_gateways %}
+                <label class="gateway-choice"><input type="radio" name="gateway" value="{{ gateway.gateway }}" {% if default_gateway and gateway.pk == default_gateway.pk %}checked{% endif %} required><span>{{ gateway.get_gateway_display }}</span></label>
+                {% endfor %}
+            </div>
+            <div class="payment-actions"><div class="secure-line">پس از تایید موفق درگاه، درخواست پیک قطعی و کد رهگیری ثبت می‌شود.</div><button class="btn" type="submit">پرداخت کرایه پیک</button></div>
+        </form>
+        {% else %}
+        <div class="notice warning" style="margin-top:12px">درگاه پرداخت فعالی برای پرداخت کرایه پیک وجود ندارد.</div>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'repairs/vendor/leaflet/leaflet.js' %}"></script>
+<script nonce="{{ request.csp_nonce }}">
+const courierToggle=document.getElementById('courierToggle');
+const courierFields=document.querySelectorAll('.courier-field .control,.courier-field select,.courier-field textarea,.courier-field input[type="radio"]');
+const shop=[33.985,51.409];
+let pickupMap,pickupMarker;
+function syncCourierFields(){const enabled=Boolean(courierToggle?.checked && !courierToggle.disabled);courierFields.forEach(input=>{input.disabled=!enabled;if(enabled && !input.id?.includes('manual') && input.tagName!=='INPUT') input.setAttribute('required','required');else input.removeAttribute('required');});document.querySelectorAll('.date-option').forEach(btn=>btn.disabled=!enabled);if(enabled)setTimeout(initPickupMap,80);}
+courierToggle?.addEventListener('change',syncCourierFields);
+function cleanDigits(v){
+    const fa='۰۱۲۳۴۵۶۷۸۹';
+    const ar='٠١٢٣٤٥٦٧٨٩';
+    return (v||'').replace(/[۰-۹]/g,d=>String(fa.indexOf(d))).replace(/[٠-٩]/g,d=>String(ar.indexOf(d))).replace(/\D/g,'');
+}
+function formatDateSlash(v){
+    const d=cleanDigits(v).slice(0,8);
+    if(d.length<=4)return d;
+    if(d.length<=6)return `${d.slice(0,4)}/${d.slice(4)}`;
+    return `${d.slice(0,4)}/${d.slice(4,6)}/${d.slice(6)}`;
+}
+function syncDateChoice(choice,date){
+    document.getElementById('pickupDateChoice').value=choice;
+    document.querySelectorAll('.date-option').forEach(btn=>btn.classList.toggle('active',btn.dataset.choice===choice));
+    const manual=document.getElementById('manualPickupDate');
+    manual.classList.toggle('show',choice==='manual');
+    if(choice==='manual'){
+        document.getElementById('pickupDate').value=manual.value;
+        manual.setAttribute('required','required');
+    }else{
+        document.getElementById('pickupDate').value=date;
+        manual.removeAttribute('required');
+    }
+}
+document.querySelectorAll('.date-option').forEach(btn=>btn.addEventListener('click',()=>syncDateChoice(btn.dataset.choice,btn.dataset.date)));
+document.getElementById('manualPickupDate')?.addEventListener('input',e=>{
+    e.target.value=formatDateSlash(e.target.value);
+    document.getElementById('pickupDate').value=e.target.value;
+});
+const initialChoice=document.getElementById('pickupDateChoice').value||'today';
+const initialBtn=document.querySelector(`.date-option[data-choice="${initialChoice}"]`)||document.querySelector('.date-option[data-choice="today"]');
+if(initialBtn)syncDateChoice(initialBtn.dataset.choice,initialBtn.dataset.date);
+function haversineKm(a,b){
+    const R=6371,toRad=x=>x*Math.PI/180;
+    const dLat=toRad(b[0]-a[0]),dLng=toRad(b[1]-a[1]);
+    const s=Math.sin(dLat/2)**2+Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dLng/2)**2;
+    return 2*R*Math.asin(Math.sqrt(s));
+}
+function updateEta(lat,lng){
+    const km=haversineKm(shop,[lat,lng]);
+    const minutes=Math.max(10,Math.ceil((km/25)*60)+8);
+    document.getElementById('pickupEtaMinutes').value=minutes;
+    document.getElementById('etaBox').textContent=`فاصله تقریبی ${km.toFixed(1)} کیلومتر؛ زمان رسیدن پیک حدود ${minutes.toLocaleString('fa-IR')} دقیقه.`;
+}
+function cleanAddressPart(part){
+    return String(part||'').trim()
+        .replace(/\([^)]*\)/g, '')
+        .replace(/میدانگاه آقا/g, '')
+        .replace(/^شهرستان\s+/, '')
+        .replace(/^بخش\s+/, '')
+        .replace(/^دهستان\s+/, '')
+        .replace(/^استان\s+/, '');
+}
+function isAddressNoise(part){
+    const p = String(part||'').trim();
+    const en = typeof toEn === 'function' ? toEn(p) : (typeof workshopToEnglishDigits === 'function' ? workshopToEnglishDigits(p) : p);
+    return !p || /(ایران|استان|شهرستان|بخش مرکزی|بخش\s|دهستان|کد پستی)/.test(p) || /^\d/.test(en) || /\d{4,}/.test(en);
+}
+function uniqueAddressParts(parts){
+    const out=[];
+    parts.map(cleanAddressPart).filter(Boolean).forEach(p=>{
+        if(!out.some(x=>x===p || x.includes(p) || p.includes(x))) out.push(p);
+    });
+    return out;
+}
+function buildCompactAddress(data){
+    const display=(data.display_name||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const a=data.address||{};
+    let city=(a.city||a.town||a.village||a.county||'').replace(/^شهر\s*/,'').replace(/^شهرستان\s*/,'').trim();
+    let cityPart=city?`شهر ${city}`:'';
+    let cityIndex=-1;
+    if(display.length){
+        cityIndex=display.findIndex(p=>p.startsWith('شهر ') || p===city || (city && p.includes(city) && p.includes('شهر')));
+        if(cityIndex>=0) cityPart=display[cityIndex].replace(/^شهرستان\s*/, 'شهر ').trim();
+    }
+    const beforeCity = cityIndex>0 ? display.slice(0, cityIndex) : display;
+    let small = beforeCity.filter(p=>!isAddressNoise(p));
+    if(!small.length){
+        small=[a.neighbourhood,a.suburb,a.quarter,a.city_district,a.residential,a.road,a.pedestrian,a.footway,a.path,a.hamlet].filter(Boolean);
+    }
+    small = uniqueAddressParts(small).reverse().filter(p=>p!==cityPart && !p.includes('شهر ')).slice(0,4);
+    return uniqueAddressParts([cityPart,...small]).join('، ');
+}
+function compactAddress(data){return buildCompactAddress(data);}
+function syncPickupAddress(){const base=document.getElementById('pickupAddressMap')?.value.trim()||'';const detail=document.getElementById('pickupAddressDetail')?.value.trim()||'';const hidden=document.getElementById('pickupAddress');if(hidden)hidden.value=[base,detail].filter(Boolean).join('، ');}
+document.getElementById('pickupAddressDetail')?.addEventListener('input',syncPickupAddress);
+async function reverseAddress(lat,lng){try{const data=await window.IranFixitMaps.reverse(lat,lng);const el=document.getElementById('pickupAddressMap');if(el){el.value=data.address||'';syncPickupAddress();}}catch(e){}}
+function setPickupPoint(lat,lng){
+    document.getElementById('pickupLat').value=lat.toFixed(7);
+    document.getElementById('pickupLng').value=lng.toFixed(7);
+    if(pickupMarker)pickupMarker.setLatLng([lat,lng]);
+    else pickupMarker=L.marker([lat,lng]).addTo(pickupMap);
+    updateEta(lat,lng);
+    reverseAddress(lat,lng);
+}
+function initPickupMap(){
+    if(pickupMap || typeof L==='undefined')return;
+    const lat=Number(document.getElementById('pickupLat').value)||33.985;
+    const lng=Number(document.getElementById('pickupLng').value)||51.409;
+    pickupMap=L.map('pickupMap').setView([lat,lng],13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(pickupMap);
+    L.marker(shop,{title:'تعمیرگاه'}).addTo(pickupMap);
+    pickupMap.on('click',e=>setPickupPoint(e.latlng.lat,e.latlng.lng));
+    if(document.getElementById('pickupLat').value)setPickupPoint(lat,lng);
+    setTimeout(()=>pickupMap.invalidateSize(),120);
+}
+syncCourierFields();
+</script>
+{% endblock %}

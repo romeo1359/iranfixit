@@ -1,0 +1,14 @@
+{% extends 'saas/base.html' %}
+{% block title %}بکاپ کامل دیتابیس{% endblock %}
+{% block eyebrow %}تنظیمات و امنیت / پشتیبان‌گیری{% endblock %}
+{% block page_title %}بکاپ کامل دیتابیس{% endblock %}
+{% block content %}
+<section class="sa-panel" style="max-width:820px;margin:auto">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>دانلود نسخه پشتیبان کامل</h2><p>یک snapshot سازگار و فقط‌خواندنی از دیتابیس فعلی آماده می‌شود.</p></div><span class="sa-badge active">{{ database_vendor }}</span></div>
+  <div class="sa-alert" style="margin-bottom:14px;line-height:2">
+    {% if tenant_schema_mode %}فایل خروجی شامل schema عمومی و تمام schemaهای فضاهای کاری است.{% else %}فایل خروجی شامل تمام جداول دیتابیس محلی است.{% endif %}
+    فایل حاوی اطلاعات حساس کاربران و تراکنش‌هاست؛ آن را فقط در فضای امن و رمزگذاری‌شده نگهداری کنید.
+  </div>
+  <form method="post">{% csrf_token %}<button class="sa-btn primary" type="submit" data-confirm="بکاپ کامل دیتابیس اکنون ساخته و دانلود شود؟"><i data-lucide="database-backup"></i>ساخت و دانلود بکاپ کامل</button></form>
+</section>
+{% endblock %}

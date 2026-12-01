@@ -1,0 +1,22 @@
+{% load jalali %}
+<section class="sheet">
+  <article class="main">
+    <header class="head"{% if workshop.cover_image %} style="background-image:linear-gradient(90deg,rgba(255,255,255,.94),rgba(255,255,255,.82)),url('{{ workshop.cover_image.url }}');background-size:cover;background-position:center"{% endif %}>
+      <div class="brand"><div class="logo">{% if workshop.logo_image %}<img src="{{ workshop.logo_image.url }}" alt="">{% else %}✦{% endif %}</div><div><h1>{{ workshop.brand_name|default:workshop.name|default:'تعمیرگاه' }}</h1><p>{{ workshop.name }}</p></div></div>
+      <div class="head-info">{% if workshop.phone or workshop.mobile %}<div><b>تلفن:</b> {{ workshop.phone|default:workshop.mobile }}</div>{% endif %}{% if workshop.address or workshop.address_from_map %}<div><b>آدرس:</b> {{ workshop.address|default:workshop.address_from_map }}</div>{% endif %}</div>
+      <div class="title"><b>قبض پذیرش دستگاه</b><span>شماره: <span class="ltr">{{ repair.code|default:repair.id }}</span></span><span>تاریخ پذیرش: {{ accepted_date|default:'-' }}{% if accepted_time %} · ساعت {{ accepted_time }}{% endif %}</span></div>
+    </header>
+    <section class="grid">
+      <article class="card"><h2>مشخصات مشتری</h2><div class="row"><span>نام و نام خانوادگی</span><b>{{ repair.device.customer.name|default:'-' }}</b></div><div class="row"><span>تلفن همراه</span><b class="ltr">{{ repair.device.customer.phone|default:'-' }}</b></div><div class="row"><span>تلفن دوم</span><b class="ltr">{{ repair.device.customer.second_phone|default:'-' }}</b></div></article>
+      <article class="card"><h2>مشخصات دستگاه</h2><div class="device-card"><div class="row"><span>برند / مدل</span><b>{{ repair.device.brand }} {{ repair.device.marketing_name|default:repair.device.model }}</b></div><div class="row"><span>IMEI / سریال</span><b class="ltr">{% if repair.device.imei %}{{ repair.device.imei }}{% elif repair.device.serial_number %}{{ repair.device.serial_number }}{% else %}-{% endif %}</b></div></div></article>
+    </section>
+    <section class="grid">
+      <article class="card"><h2>وضعیت ظاهری و لوازم همراه</h2><div class="row"><span>وضعیت ظاهری</span><b>{{ appearance|default:'-' }}</b></div><div class="row"><span>لوازم تحویلی</span><b>{{ accessories|default:'ندارد' }}</b></div></article>
+      <article class="card"><h2>عیوب اعلام‌شده</h2><div class="issue"><div class="value">{{ reported_issue|default:'-' }}</div></div><div class="row"><span>نوع پذیرش / گارانتی</span><b>{{ receipt_type|default:'پذیرش' }}{% if warranty %} · {{ warranty }}{% endif %}</b></div></article>
+    </section>
+    <section class="money"><div><small>برآورد هزینه</small><b>{{ estimate_display|default:'-' }} تومان</b></div><div><small>تخفیف</small><b>{{ discount_display|default:'0' }} تومان</b></div><div><small>بیعانه</small><b>{{ deposit_display|default:'0' }} تومان</b></div></section>
+    <section class="rules"><b>شرایط و ضوابط پذیرش</b>{% for rule in rules %}<span>{{ forloop.counter|digits_fa }}. {{ rule }}</span>{% empty %}<span>شرایط تعمیرگاه در زمان پذیرش ملاک عمل است.</span>{% endfor %}</section>
+    <footer class="sig"><span>امضای مشتری</span><span>مهر و امضای پذیرنده</span><span class="tracking">پیگیری: {{ online_link|default:repair.code }}</span></footer>
+  </article>
+  <aside class="stub"><div class="stub-title"><b>ته‌برگ تعمیرگاه</b><span>{{ workshop.name|default:'تعمیرگاه' }}</span></div><div class="stub-code"><small>شماره پذیرش</small><b>{{ repair.code|default:repair.id }}</b></div><div class="stub-card"><div class="row"><span>مشتری</span><b>{{ repair.device.customer.name|default:'-' }}</b></div><div class="row"><span>تلفن</span><b class="ltr">{{ repair.device.customer.phone|default:'-' }}</b></div><div class="row"><span>دستگاه</span><b>{{ repair.device.brand }} {{ repair.device.marketing_name|default:repair.device.model }}</b></div><div class="row"><span>IMEI</span><b class="ltr">{{ repair.device.imei|default:'-' }}</b></div><div class="row"><span>ایراد</span><b>{{ reported_issue|default:'-' }}</b></div><div class="row"><span>برآورد</span><b>{{ estimate_display|default:'-' }} تومان</b></div></div><div class="tracking">{{ online_link|default:repair.code }}</div><div class="stub-foot">این ته‌برگ نزد تعمیرگاه باقی می‌ماند</div></aside>
+</section>

@@ -1,0 +1,69 @@
+{% extends 'saas/base.html' %}
+{% block title %}تنظیمات هوش مصنوعی{% endblock %}
+{% block page_title %}راهنمایی با هوش مصنوعی{% endblock %}
+{% block eyebrow %}اتصال ChatGPT برای راهنمای تعمیر{% endblock %}
+{% block content %}
+<style>
+.ai-settings{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.ps-sub{position:sticky;top:86px;display:grid;gap:8px;align-self:start;background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:18px;padding:10px;box-shadow:var(--sa-shadow)}.ps-sub a{display:flex;align-items:center;gap:8px;min-height:38px;border-radius:12px;padding:8px 10px;color:var(--sa-text);text-decoration:none;font-weight:900}.ps-sub a.active,.ps-sub a:hover{background:var(--sa-surface-2);color:var(--sa-brand)}.ai-card{background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:20px;padding:18px;box-shadow:var(--sa-shadow)}.imei-provider-card{grid-column:2}.ai-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.ai-card h2{margin:0}.connection-state{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--sa-line);border-radius:999px;padding:7px 10px;background:var(--sa-surface-2);color:var(--sa-muted);font-size:11px;font-weight:950}.connection-state svg{width:16px}.connection-state.connected{color:var(--sa-success);background:var(--sa-success-soft);border-color:color-mix(in srgb,var(--sa-success) 28%,var(--sa-line))}.connection-state.failed{color:var(--sa-danger);background:var(--sa-danger-soft)}.muted{color:var(--sa-muted);line-height:1.9}.connection-error{color:var(--sa-danger);font-size:11px;line-height:1.8;margin-top:7px}.ai-help{display:grid;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a;border-radius:14px}.ai-help b{color:#1d4ed8}.ai-help a{color:#1d4ed8;font-weight:950}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:900;color:var(--sa-muted)}.control{width:100%;min-height:42px;border:1px solid var(--sa-line);border-radius:12px;background:var(--sa-field);color:var(--sa-text);padding:9px 10px}.textarea{min-height:150px;resize:vertical;line-height:1.9}.span-all{grid-column:1/-1}.ltr{direction:ltr;text-align:left;unicode-bidi:plaintext}.switch{display:flex;align-items:center;gap:8px;border:1px solid var(--sa-line);background:var(--sa-surface-2);border-radius:12px;padding:10px;font-weight:900}.savebar{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}@media(max-width:900px){.ai-settings,.form-grid{grid-template-columns:1fr}.imei-provider-card{grid-column:1}.ps-sub{position:static;display:flex;overflow:auto}.ps-sub a{white-space:nowrap}.span-all{grid-column:auto}}@media(max-width:560px){.ai-title-row,.savebar{align-items:stretch;display:grid}.savebar .sa-btn{width:100%}}
+</style>
+<div class="ai-settings">
+  <aside class="ps-sub" aria-label="زیرمنوی تنظیمات">
+    <a href="{% url 'saas:platform_sms_settings' %}"><i data-lucide="message-square-text"></i>سامانه پیامکی</a>
+    <a href="{% url 'saas:platform_sms_patterns' %}"><i data-lucide="braces"></i>پترن‌ها</a>
+    <a class="active" href="{% url 'saas:platform_ai_settings' %}"><i data-lucide="bot"></i>هوش مصنوعی</a>
+  </aside>
+  <form method="post" class="ai-card" autocomplete="off">
+    {% csrf_token %}
+    <div class="ai-title-row"><h2>اتصال سرویس هوش مصنوعی</h2><span class="connection-state {{ setting.last_connection_status }}">{% if setting.last_connection_status == 'connected' %}<i data-lucide="circle-check-big"></i>متصل است{% elif setting.last_connection_status == 'failed' %}<i data-lucide="circle-x"></i>اتصال ناموفق{% else %}<i data-lucide="circle-dashed"></i>بررسی نشده{% endif %}</span></div>
+    {% if setting.last_connection_error %}<div class="connection-error">{{ setting.last_connection_error }}</div>{% endif %}
+    <p class="muted">این تنظیمات برای ماژول «راهنمایی با هوش مصنوعی» استفاده می‌شود. پاسخ‌ها در دیتابیس ذخیره می‌شوند تا درخواست‌های مشابه سریع‌تر و کم‌هزینه‌تر پاسخ بگیرند.</p>
+    <div class="ai-help">
+      <div><b>نکته مهم:</b> اشتراک ChatGPT Plus به‌صورت خودکار اعتبار API نمی‌دهد؛ برای این بخش باید در حساب OpenAI Platform کلید API و اعتبار پرداخت جداگانه داشته باشید.</div>
+      <div>برای OpenAI کلید را از <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> بسازید. برای Gemini، GroqCloud، OpenRouter و DeepSeek هم API Key همان سرویس را وارد کنید.</div>
+    </div>
+    <div class="form-grid">
+      <label class="switch span-all"><input type="checkbox" name="is_enabled" {% if setting.is_enabled %}checked{% endif %}>فعال‌سازی پاسخ‌گویی هوش مصنوعی</label>
+      <div class="field"><label>ارائه‌دهنده</label><select class="control" name="provider" id="aiProvider">{% for value,label in provider_choices %}<option value="{{ value }}" {% if setting.provider == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>مدل</label><input class="control ltr" name="model" value="{{ setting.model }}" placeholder="gpt-4.1-mini"></div>
+      <div class="field"><label>API Key</label><input class="control ltr" type="password" name="api_key" value="{{ setting.api_key }}" autocomplete="off" placeholder="sk-..."></div>
+      <div class="field"><label>Timeout ثانیه</label><input class="control ltr" name="timeout_seconds" inputmode="numeric" value="{{ setting.timeout_seconds }}"></div>
+      <div class="field"><label>حداکثر خروجی</label><input class="control ltr" name="max_output_tokens" inputmode="numeric" value="{{ setting.max_output_tokens }}"></div>
+      <div class="field span-all"><label>دستور سیستم</label><textarea class="control textarea" name="system_prompt">{{ setting.system_prompt }}</textarea></div>
+    </div>
+    <div class="savebar"><button class="sa-btn" type="submit" name="action" value="test_connection"><i data-lucide="plug-zap"></i>ذخیره و آزمایش اتصال</button><button class="sa-btn primary" type="submit" name="action" value="save"><i data-lucide="save"></i>ذخیره تنظیمات AI</button></div>
+  </form>
+  <form method="post" class="ai-card imei-provider-card" autocomplete="off">
+    {% csrf_token %}
+    <div class="ai-title-row">
+      <h2>شناسایی گوشی با Alpha IMEICheck</h2>
+      <span class="connection-state {{ imei_setting.last_connection_status }}">
+        {% if imei_setting.last_connection_status == 'connected' %}<i data-lucide="circle-check-big"></i>متصل است
+        {% elif imei_setting.last_connection_status == 'failed' %}<i data-lucide="circle-x"></i>اتصال ناموفق
+        {% else %}<i data-lucide="circle-dashed"></i>بررسی نشده{% endif %}
+      </span>
+    </div>
+    {% if imei_setting.last_connection_error %}<div class="connection-error">{{ imei_setting.last_connection_error }}</div>{% endif %}
+    <p class="muted">کلید اختصاصی Alpha را اینجا ثبت کنید. استعلام مزایده ابتدا از API انجام می‌شود و نتیجه معتبر در مخزن مرکزی IMEI/TAC ذخیره خواهد شد.</p>
+    <div class="ai-help"><div><b>وضعیت فعلی:</b> {% if imei_setting.api_key %}کلید API ثبت شده است.{% else %}هنوز کلید API ثبت نشده و Alpha قابل فراخوانی نیست.{% endif %}</div><div>کلید در خروجی صفحه نمایش داده نمی‌شود. برای جایگزینی، کلید جدید را وارد کنید.</div></div>
+    <div class="form-grid">
+      <label class="switch span-all"><input type="checkbox" name="imei_is_enabled" {% if imei_setting.is_enabled %}checked{% endif %}>فعال‌سازی Alpha برای پذیرش و مزایده</label>
+      <div class="field span-all"><label>API Key اختصاصی Alpha</label><input class="control ltr" type="password" name="imei_api_key" autocomplete="new-password" placeholder="{% if imei_setting.api_key %}کلید ثبت شده؛ برای تغییر، مقدار جدید وارد کنید{% else %}کلید Alpha IMEICheck{% endif %}"></div>
+      <label class="switch span-all"><input type="checkbox" name="clear_imei_api_key">حذف کلید ذخیره‌شده</label>
+      <div class="field span-all"><label>Endpoint</label><input class="control ltr" name="imei_endpoint_url" value="{{ imei_setting.endpoint_url }}"></div>
+      <div class="field"><label>مهلت پاسخ (ثانیه)</label><input class="control ltr" name="imei_timeout_seconds" inputmode="numeric" value="{{ imei_setting.timeout_seconds }}"></div>
+      <div class="field"><label>IMEI برای آزمایش اتصال</label><input class="control ltr" name="imei_test_value" inputmode="numeric" maxlength="15" placeholder="۱۵ رقم معتبر"></div>
+    </div>
+    <div class="savebar"><button class="sa-btn" type="submit" name="action" value="test_imei_provider"><i data-lucide="plug-zap"></i>ذخیره و آزمایش Alpha</button><button class="sa-btn primary" type="submit" name="action" value="save_imei_provider"><i data-lucide="save"></i>ذخیره تنظیمات Alpha</button></div>
+  </form>
+</div>
+<script nonce="{{ request.csp_nonce }}">
+const providerDefaults=JSON.parse('{{ provider_defaults_json|escapejs }}');
+const provider=document.getElementById('aiProvider');
+const modelInput=document.querySelector('[name="model"]');
+provider?.addEventListener('change',()=>{
+  if(!modelInput.value.trim() || Object.values(providerDefaults).includes(modelInput.value.trim())){
+    modelInput.value=providerDefaults[provider.value]||'';
+  }
+});
+</script>
+{% endblock %}

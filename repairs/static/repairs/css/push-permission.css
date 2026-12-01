@@ -1,0 +1,86 @@
+.ifx-push-help {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483200;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, .68);
+  backdrop-filter: blur(8px);
+}
+
+.ifx-push-help-card {
+  width: min(460px, 100%);
+  padding: 22px;
+  color: var(--text, #172033);
+  text-align: right;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #dfe7f2);
+  border-radius: 18px;
+  box-shadow: 0 34px 100px rgba(2, 6, 23, .34);
+}
+
+.ifx-push-help-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  color: #2563eb;
+  font-size: 22px;
+  font-weight: 950;
+  background: #eff6ff;
+  border-radius: 12px;
+}
+
+.ifx-push-help-card h2 {
+  margin: 12px 0 0;
+  font-size: 18px;
+}
+
+.ifx-push-help-card p {
+  margin: 8px 0 16px;
+  color: var(--muted, #64748b);
+  line-height: 1.9;
+}
+
+.ifx-push-help-card small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted, #64748b);
+  line-height: 1.8;
+}
+
+.ifx-push-help-actions {
+  display: flex;
+  gap: 9px;
+  justify-content: flex-end;
+}
+
+.ifx-push-help-actions button {
+  min-height: 42px;
+  padding: 8px 16px;
+  color: var(--text, #172033);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  background: var(--surface-2, #f8fafc);
+  border: 1px solid var(--line, #dfe7f2);
+  border-radius: 10px;
+}
+
+.ifx-push-help-actions .primary {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+@media (max-width: 640px) {
+  .ifx-push-help-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ifx-push-help-actions button {
+    width: 100%;
+  }
+}

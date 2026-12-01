@@ -1,0 +1,3 @@
+/* IranFixit 3.2.0 — extracted from templates/auth/forgot_password.html (block 1). */
+function togglePassword(id){const input=document.getElementById(id);input.type=input.type==='password'?'text':'password';}
+(()=>{const el=document.getElementById('forgotOtpCountdown');if(!el)return;let left=parseInt(el.dataset.seconds||'120',10)||120;const render=()=>{if(left<=0){el.textContent='اعتبار کد پایان یافته است؛ برای دریافت کد جدید به مرحله قبل برگردید.';clearInterval(timer);return;}el.textContent=`اعتبار کد: ${left.toLocaleString('fa-IR')} ثانیه`;left-=1;};const timer=setInterval(render,1000);render();})();

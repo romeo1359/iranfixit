@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.edit-page{display:grid;gap:14px}.edit-hero,.edit-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px}.edit-hero{display:flex;justify-content:space-between;gap:12px;align-items:center}.edit-hero h1{margin:0;font-size:22px;font-weight:950}.edit-hero p{margin:5px 0 0;color:var(--muted)}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:950}.control{height:42px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:9px 11px}.textarea{height:auto;min-height:88px}.span-2{grid-column:span 2}.span-3{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{height:40px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:950;padding:0 15px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn.ghost{background:var(--surface-2);border:1px solid var(--line);color:var(--text)}.btn.danger{background:var(--danger)}.ltr{direction:ltr;text-align:right}@media(max-width:720px){.edit-hero{flex-direction:column;align-items:stretch}.form-grid{grid-template-columns:1fr}.span-2,.span-3{grid-column:1/-1}.btn{width:100%}}
+</style>
+<div class="edit-page">
+    <section class="edit-hero">
+        <div><h1>ویرایش همکار</h1><p>ویرایش اطلاعات ثبت‌شده در مدیریت همکاران.</p></div>
+        <a class="btn ghost" href="{% url 'repairs:people' %}">بازگشت به لیست</a>
+    </section>
+    <section class="edit-panel">
+        <form method="post" enctype="multipart/form-data" class="form-grid">{% csrf_token %}
+            {% if source == 'customer' %}
+                <div class="field"><label>نام مشتری</label><input class="control" name="name" value="{{ object.name }}" required></div>
+                <div class="field"><label>موبایل</label><input class="control ltr" name="phone" value="{{ object.phone }}" required></div>
+                <div class="field"><label>جنسیت/نوع</label><select class="control" name="gender">{% for value,label in customer_gender_choices %}<option value="{{ value }}" {% if object.gender == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>نام فروشگاه/همکار</label><input class="control" name="shop_name" value="{{ object.shop_name }}"></div>
+                <div class="field"><label>تلفن ثابت</label><input class="control ltr" name="landline" value="{{ object.landline }}"></div>
+                <div class="field"><label>شماره دوم</label><input class="control ltr" name="second_phone" value="{{ object.second_phone }}"></div>
+                <div class="field"><label>کد پستی</label><input class="control ltr" name="postal_code" value="{{ object.postal_code }}"></div>
+                <div class="field"><label>کد ملی</label><input class="control ltr digits-only" name="national_id" maxlength="10" value="{{ object.national_id }}"></div>
+                <div class="field"><label>ایمیل</label><input class="control ltr" name="email" value="{{ object.email }}"></div>
+                <div class="field"><label>تاریخ تولد</label><input class="control ltr" name="birth_date" value="{{ object.birth_date }}" placeholder="۱۴۰۰/۰۱/۰۱"></div>
+                <div class="field"><label>وضعیت</label><select class="control" name="status">{% for value,label in customer_status_choices %}<option value="{{ value }}" {% if object.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>منبع جذب</label><select class="control" name="source">{% for value,label in customer_source_choices %}<option value="{{ value }}" {% if object.source == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>سقف اعتبار</label><input class="control money-input" name="credit_limit" value="{{ object.credit_limit|floatformat:0 }}"></div>
+                <div class="field"><label>امتیاز اعتبار از ۱۰</label><input class="control" type="number" min="1" max="10" name="credit_score" value="{{ object.credit_score }}"></div>
+                <div class="field"><label>فاصله یادآوری بدهی</label><input class="control" type="number" min="2" max="90" name="debt_reminder_interval_days" value="{{ object.debt_reminder_interval_days }}"></div>
+                <label style="display:flex;gap:8px;align-items:center;font-weight:950"><input type="checkbox" name="debt_reminder_enabled" {% if object.debt_reminder_enabled %}checked{% endif %}> یادآوری خودکار بدهی فعال باشد</label>
+                <label style="display:flex;gap:8px;align-items:center;font-weight:950"><input type="checkbox" name="is_colleague" {% if object.is_colleague %}checked{% endif %}> مشتری همکار است</label>
+                {% if opening_balance_editable %}<div class="field"><label>وضعیت مانده اول دوره (فقط همین بار)</label><select class="control" name="opening_balance_status"><option value="settled" selected>تسویه</option><option value="debtor">بدهکار</option><option value="creditor">بستانکار</option></select></div>
+                <div class="field"><label>مبلغ مانده اول دوره / تومان</label><input class="control money-input" name="opening_balance_amount" value="0"></div>{% else %}<div class="field span-2"><label>مانده اول دوره</label><div class="control" style="height:auto;min-height:42px">{{ opening_balance_amount|money_fa }} تومان · {% if opening_balance_status == 'debtor' %}بدهکار{% elif opening_balance_status == 'creditor' %}بستانکار{% else %}تسویه{% endif %}<small style="display:block;color:var(--muted)">مانده اول دوره فقط یک‌بار ثبت می‌شود؛ اصلاح بعدی باید با سند مالی انجام شود.</small></div></div>{% endif %}
+                <div class="field span-3"><label>برچسب‌ها</label><input class="control" name="tags" value="{{ object.tags }}" placeholder="VIP، سازمانی، بدهکار خوش‌حساب"></div>
+                {% include 'repairs/partials/person_location_fields.html' with location_object=object %}
+                <div class="field span-3"><small style="color:var(--muted)">آدرس، شهر، استان و مختصات به‌صورت یک موقعیت واحد نگهداری می‌شوند.</small></div>
+                <div class="field span-3"><label>یادداشت داخلی</label><textarea class="control textarea" name="note">{{ object.note }}</textarea></div>
+            {% elif source == 'person' %}
+                <div class="field"><label>نام</label><input class="control" name="name" value="{{ object.name }}" required></div>
+                <div class="field"><label>نام خانوادگی</label><input class="control" name="family_name" value="{{ object.family_name }}"></div>
+                <div class="field"><label>نوع/نقش</label><select class="control" name="kind">{% for value,label in role_choices %}<option value="{{ value }}" {% if logical_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>سمت</label><input class="control" name="role_title" value="{{ object.role_title }}"></div>
+                <div class="field"><label>کد ملی</label><input class="control ltr digits-only" name="national_id" maxlength="10" value="{{ object.national_id }}"></div>
+                <div class="field"><label>موبایل</label><input class="control ltr" name="phone" value="{{ object.phone }}"></div>
+                <div class="field"><label>شماره دوم</label><input class="control ltr" name="second_phone" value="{{ object.second_phone }}"></div>
+                <div class="field"><label>ایمیل</label><input class="control ltr" name="email" value="{{ object.email }}"></div>
+                <div class="field"><label>شماره کارت</label><input class="control ltr" name="bank_card" value="{{ object.bank_card }}"></div>
+                <div class="field"><label>سطح دسترسی</label><select class="control" name="access_level"><option value="none" {% if object.access_level == 'none' %}selected{% endif %}>بدون دسترسی</option><option value="operator" {% if object.access_level == 'operator' %}selected{% endif %}>اپراتور</option><option value="finance" {% if object.access_level == 'finance' %}selected{% endif %}>مالی</option><option value="manager" {% if object.access_level == 'manager' %}selected{% endif %}>مدیر</option><option value="admin" {% if object.access_level == 'admin' %}selected{% endif %}>مدیر کل</option></select></div>
+                <label style="display:flex;gap:8px;align-items:center;font-weight:950"><input type="checkbox" name="is_active" {% if object.is_active %}checked{% endif %}> فعال</label>
+                {% include 'repairs/partials/person_location_fields.html' with location_object=object %}
+                <div class="field span-3"><label>یادداشت</label><input class="control" name="note" value="{{ object.note }}"></div>
+            {% elif source == 'technician' %}
+                <div class="field"><label>عکس پروفایل</label><input class="control" type="file" name="profile_image" accept="image/*"></div>
+                <div class="field"><label>نام تعمیرکار</label><input class="control" name="name" value="{{ object.name }}" required></div>
+                <div class="field span-2"><label>مهارت‌ها</label><input class="control" name="skills" value="{{ object.skills }}"></div>
+                <div class="field"><label>موبایل</label><input class="control ltr" name="phone" value="{{ object.phone }}"></div>
+                <div class="field"><label>شماره دوم</label><input class="control ltr" name="second_phone" value="{{ object.second_phone }}"></div>
+                <div class="field"><label>کد ملی</label><input class="control ltr digits-only" name="national_id" maxlength="10" value="{{ object.national_id }}"></div>
+                <div class="field"><label>ایمیل</label><input class="control ltr" name="email" value="{{ object.email }}"></div>
+                <div class="field"><label>وضعیت</label><select class="control" name="status">{% for value,label in technician_status_choices %}<option value="{{ value }}" {% if object.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>نوع همکاری</label><select class="control" name="employment_type">{% for value,label in technician_employment_type_choices %}<option value="{{ value }}" {% if object.employment_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>روش تسویه</label><select class="control" name="settlement_method">{% for value,label in technician_settlement_method_choices %}<option value="{{ value }}" {% if object.settlement_method == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>درصد پورسانت</label><input class="control money-input" name="commission_percent" value="{{ object.commission_percent|floatformat:0 }}"></div>
+                <div class="field"><label>اجرت پیش‌فرض موردی</label><input class="control money-input" name="default_fee" value="{{ object.default_fee|floatformat:0 }}"></div>
+                <div class="field"><label>حقوق ثابت ماهانه</label><input class="control money-input" name="monthly_salary" value="{{ object.monthly_salary|floatformat:0 }}"></div>
+                <div class="field"><label>شماره کارت</label><input class="control ltr" name="bank_card" value="{{ object.bank_card }}"></div>
+                {% include 'repairs/partials/person_location_fields.html' with location_object=object %}
+                <div class="field span-3"><label>قواعد اختصاصی تسویه</label><textarea class="control textarea" name="settlement_note">{{ object.settlement_note }}</textarea></div>
+                <div class="field span-3"><label>یادداشت</label><textarea class="control textarea" name="note">{{ object.note }}</textarea></div>
+            {% elif source == 'party' %}
+                <div class="field"><label>نام طرف حساب</label><input class="control" name="name" value="{{ object.name }}" required></div>
+                <div class="field"><label>تلفن</label><input class="control ltr" name="phone" value="{{ object.phone }}"></div>
+                <div class="field"><label>نوع</label><select class="control" name="kind">{% for value,label in party_kind_choices %}<option value="{{ value }}" {% if object.kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field span-3"><label>یادداشت</label><input class="control" name="note" value="{{ object.note }}"></div>
+            {% endif %}
+            {% if source != 'customer' %}
+                {% if opening_balance_editable %}<div class="field"><label>وضعیت مانده اول دوره (فقط همین بار)</label><select class="control" name="opening_balance_status"><option value="settled" selected>تسویه</option><option value="debtor">بدهکار</option><option value="creditor">بستانکار</option></select></div>
+                <div class="field"><label>مبلغ مانده اول دوره / تومان</label><input class="control money-input" name="opening_balance_amount" value="0"></div>{% else %}<div class="field span-2"><label>مانده اول دوره</label><div class="control" style="height:auto;min-height:42px">{{ opening_balance_amount|money_fa }} تومان · {% if opening_balance_status == 'debtor' %}بدهکار{% elif opening_balance_status == 'creditor' %}بستانکار{% else %}تسویه{% endif %}<small style="display:block;color:var(--muted)">ثبت شده و از این صفحه قابل بازنویسی نیست.</small></div></div>{% endif %}
+                <div class="field"><label>سقف اعتبار</label><input class="control money-input" name="credit_limit" value="{{ credit_profile.credit_limit|default:0|floatformat:0 }}"></div>
+                <div class="field"><label>امتیاز اعتبار از ۱۰</label><input class="control" type="number" min="1" max="10" name="credit_score" value="{{ credit_profile.credit_score|default:5 }}"></div>
+                <div class="field"><label>فاصله یادآوری بدهی</label><input class="control" type="number" min="2" max="90" name="debt_reminder_interval_days" value="{{ credit_profile.debt_reminder_interval_days|default:7 }}"></div>
+                <label style="display:flex;gap:8px;align-items:center;font-weight:950"><input type="checkbox" name="debt_reminder_enabled" {% if not credit_profile or credit_profile.debt_reminder_enabled %}checked{% endif %}> یادآوری خودکار بدهی فعال باشد</label>
+            {% endif %}
+            <div class="actions span-3">
+                <button class="btn" type="submit"><i data-lucide="save"></i> ذخیره تغییرات</button>
+                <a class="btn ghost" href="{% url 'repairs:people' %}">انصراف</a>
+            </div>
+        </form>
+        <form method="post" action="{% url 'repairs:people_delete' source object.id %}" data-confirm="حذف انجام شود؟ این عملیات را فقط وقتی مطمئن هستید انجام دهید." class="actions">{% csrf_token %}<button class="btn danger" type="submit"><i data-lucide="trash-2"></i> حذف</button></form>
+    </section>
+</div>
+{% endblock %}
+
+{% block js %}{{ iran_city_map|json_script:"editPersonCityMap" }}<script nonce="{{ request.csp_nonce }}">
+(()=>{const node=document.getElementById('editPersonCityMap');if(!node)return;const map=JSON.parse(node.textContent||'{}');document.querySelectorAll('[data-person-province]').forEach(province=>{const city=province.closest('form')?.querySelector('[data-person-city]');if(!city)return;const fill=()=>{const current=city.dataset.currentCity||city.value||'';city.innerHTML='<option value="">انتخاب شهر</option>';for(const name of (map[province.value]||[])){const option=document.createElement('option');option.value=name;option.textContent=name;if(name===current)option.selected=true;city.appendChild(option)}city.dataset.currentCity=''};province.addEventListener('change',()=>{city.dataset.currentCity='';fill()});fill()})})();
+</script>{% endblock %}

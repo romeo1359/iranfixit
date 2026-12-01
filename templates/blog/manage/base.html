@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{% block title %}مدیریت وبلاگ{% endblock %} | ایران فیکسیت</title>
+  {% include 'partials/favicon.html' %}
+  {% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'4.0.0' }}">
+  <link rel="stylesheet" href="{% static 'blog/blog.css' %}?v={{ app_version|default:'4.0.0' }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="blog-shell blog-admin">
+  <div class="blog-admin-layout">
+    <aside class="blog-admin-side" aria-label="ناوبری مدیریت وبلاگ">
+      <a class="blog-admin-brand" href="{% url 'blog:manage_dashboard' %}">
+        <span class="blog-admin-brand-mark">IF</span>
+        <span><b>ایران فیکسیت</b><small>استودیوی محتوا</small></span>
+      </a>
+      <div class="blog-admin-nav-label">مدیریت محتوا</div>
+      <a href="{% url 'blog:manage_dashboard' %}" class="{% if manage_section == 'dashboard' %}active{% endif %}"><span class="blog-nav-icon">⌂</span>داشبورد</a>
+      <a href="{% url 'blog:manage_articles' %}" class="{% if manage_section == 'articles' %}active{% endif %}"><span class="blog-nav-icon">▤</span>مقاله‌ها</a>
+      <a href="{% url 'blog:manage_categories' %}" class="{% if manage_section == 'categories' %}active{% endif %}"><span class="blog-nav-icon">▦</span>دسته‌بندی‌ها</a>
+      <a href="{% url 'blog:manage_authors' %}" class="{% if manage_section == 'authors' %}active{% endif %}"><span class="blog-nav-icon">✎</span>نویسندگان</a>
+      <div class="blog-admin-nav-label">تعامل و ارتباط</div>
+      <a href="{% url 'blog:manage_comments' %}" class="{% if manage_section == 'comments' %}active{% endif %}"><span class="blog-nav-icon">◌</span>دیدگاه‌ها</a>
+      <a href="{% url 'blog:manage_experience_questions' %}" class="{% if manage_section == 'experience_questions' %}active{% endif %}"><span class="blog-nav-icon">☷</span>پرسش‌نامه تجربه تعمیر</a>
+      <a href="{% url 'blog:manage_experiences' %}" class="{% if manage_section == 'experiences' %}active{% endif %}"><span class="blog-nav-icon">✓</span>تجربه‌های تعمیر</a>
+      <a href="{% url 'blog:manage_subscribers' %}" class="{% if manage_section == 'subscribers' %}active{% endif %}"><span class="blog-nav-icon">✉</span>خبرنامه</a>
+      <div class="blog-admin-side-spacer"></div>
+      <div class="blog-admin-user"><span class="blog-admin-avatar">{{ request.user.get_username|slice:':1' }}</span><span><b>{{ request.user.get_username }}</b><small>مدیر پلتفرم</small></span></div>
+      <a href="{% url 'saas:dashboard' %}" class="blog-admin-back"><span class="blog-nav-icon">←</span>بازگشت به سوپرادمین</a>
+      <a href="{% url 'blog:index' %}" target="_blank" rel="noopener" class="blog-admin-public"><span class="blog-nav-icon">↗</span>نمایش وبلاگ عمومی</a>
+    </aside>
+    <main class="blog-admin-main">
+      <header class="blog-admin-header">
+        <div><span class="blog-admin-eyebrow">محتوا و ارتباطات / وبلاگ</span><h1>{% block heading %}مدیریت وبلاگ{% endblock %}</h1></div>
+        <div class="blog-admin-header-actions"><a class="blog-btn-soft" href="{% url 'blog:index' %}" target="_blank" rel="noopener">مشاهده وبلاگ <span aria-hidden="true">↗</span></a><span class="blog-admin-status"><i></i>پنل محتوا فعال</span></div>
+      </header>
+      {% if messages %}{% for message in messages %}<div class="blog-alert {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% endif %}
+      <div class="blog-admin-content">{% block content %}{% endblock %}</div>
+    </main>
+  </div>
+</body>
+</html>

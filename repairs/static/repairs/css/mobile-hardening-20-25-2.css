@@ -1,0 +1,31 @@
+/* IranFixit 20.25.4 mobile interaction hardening */
+html,body{max-width:100%;overflow-x:hidden}
+.main,.content-shell,.card,.panel,form{min-width:0}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%;touch-action:manipulation}
+.sidebar{z-index:90000!important}
+.app-backdrop{z-index:89990!important;background:rgba(2,6,23,.72)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.modal-backdrop,.modal-layer,.acceptance-confirm-backdrop{z-index:120000!important}
+.modal-backdrop .modal-card,.modal-layer>*,.acceptance-confirm-card{z-index:120001!important}
+@media(max-width:920px){
+  body.sidebar-open{overflow:hidden!important;overscroll-behavior:none}
+  .sidebar{display:flex!important;visibility:hidden;pointer-events:none;transform:translate3d(105%,0,0)!important;width:min(90vw,340px)!important;height:100dvh!important;max-height:100dvh!important;top:0!important;right:0!important;bottom:0!important;will-change:transform;transition:transform .22s ease,visibility 0s linear .22s!important;background:var(--surface)!important}
+  body.sidebar-open .sidebar{visibility:visible;pointer-events:auto;transform:translate3d(0,0,0)!important;transition:transform .22s ease,visibility 0s!important}
+  .app-backdrop{display:block!important;visibility:hidden}
+  body.sidebar-open .app-backdrop{visibility:visible}
+  .nav-scroll{flex:1 1 auto;min-height:0;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding-bottom:24px!important}
+  .nav-toggle,.nav-link,.nav-arrow,.sidebar-close{cursor:pointer!important;pointer-events:auto!important}
+  .nav-submenu-wrap{display:grid!important;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .2s ease,opacity .2s ease!important}
+  .nav-group.open>.nav-submenu-wrap{grid-template-rows:1fr;opacity:1}
+  .nav-submenu{min-height:0;overflow:hidden}
+  .main{width:100%!important;margin:0!important;overflow-x:hidden!important}
+  .topbar{z-index:1000!important}
+  .table-shell{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .grid,.form-grid,.summary-grid{min-width:0}
+  .floating-chat,.chat-fab{max-width:calc(100vw - 20px)}
+}
+@media(max-width:520px){
+  .main{padding-inline:8px!important}
+  .topbar,.card,.panel,.form-card{max-width:100%}
+  .btn,.primary-btn,.secondary-btn{min-height:44px}
+}

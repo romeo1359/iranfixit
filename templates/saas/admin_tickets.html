@@ -1,0 +1,42 @@
+{% extends 'saas/base.html' %}
+{% load jalali billing_extras %}
+{% block title %}تیکت‌های پشتیبانی{% endblock %}
+{% block page_title %}تیکت‌های پشتیبانی{% endblock %}
+{% block eyebrow %}گزارشات / ارتباط با کاربران{% endblock %}
+{% block content %}
+<style>
+.admin-ticket-page{display:grid;gap:14px}.hero,.panel,.stat,.ticket-row{background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:20px;box-shadow:var(--sa-shadow-sm);padding:15px}.hero{display:flex;justify-content:space-between;gap:12px;align-items:center}.hero h2{margin:0}.muted{color:var(--sa-muted);line-height:1.8}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat small{display:block;color:var(--sa-muted);font-weight:900}.stat b{font-size:24px}.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:grid;gap:6px;min-width:220px}.field label{font-size:12px;color:var(--sa-muted);font-weight:900}.control{min-height:42px;border:1px solid var(--sa-line);border-radius:12px;background:var(--sa-field);color:var(--sa-text);padding:9px 10px}.btn{border:1px solid var(--sa-line);border-radius:12px;min-height:40px;background:var(--sa-surface-2);color:var(--sa-text);font-weight:950;text-decoration:none;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px}.tickets{display:grid;gap:10px}.ticket-row{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(120px,.6fr)) auto;gap:10px;align-items:center}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950;background:var(--sa-surface-2);color:var(--sa-muted)}.pill.wait{background:#fff7ed;color:#c2410c}.pill.ok{background:#dcfce7;color:#166534}.pill.hot{background:#fee2e2;color:#991b1b}@media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}.ticket-row{grid-template-columns:1fr}.field{min-width:100%}.filters .btn{flex:1}}@media(max-width:560px){.stats{grid-template-columns:1fr}.hero{flex-direction:column;align-items:flex-start}}
+</style>
+<div class="admin-ticket-page">
+  <section class="hero"><div><h2>مرکز تیکت‌ها</h2><p class="muted">تمام پیام‌های پشتیبانی پنل‌ها اینجا مدیریت می‌شود؛ تیکت‌های فوری و منتظر پاسخ در اولویت نمایش هستند.</p></div><a class="btn" href="{% url 'saas:dashboard' %}"><i data-lucide="layout-dashboard"></i>داشبورد</a></section>
+  <section class="stats">
+    <div class="stat"><small>منتظر سوپرادمین</small><b>{{ stats.waiting_admin|digits_fa }}</b></div>
+    <div class="stat"><small>منتظر کاربر</small><b>{{ stats.waiting_user|digits_fa }}</b></div>
+    <div class="stat"><small>حل‌شده</small><b>{{ stats.resolved|digits_fa }}</b></div>
+    <div class="stat"><small>فوری باز</small><b>{{ stats.urgent|digits_fa }}</b></div>
+  </section>
+  <section class="panel">
+    <form method="get" class="filters">
+      <div class="field"><label>جستجو</label><input class="control" name="q" value="{{ filters.q }}" placeholder="عنوان، کاربر یا نام پنل"></div>
+      <div class="field"><label>وضعیت</label><select class="control" name="status"><option value="">همه وضعیت‌ها</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <button class="btn" type="submit"><i data-lucide="search"></i>فیلتر</button>
+      {% if filters.q or filters.status %}<a class="btn" href="{% url 'saas:admin_tickets' %}">پاک‌کردن</a>{% endif %}
+    </form>
+  </section>
+  <section class="tickets">
+    {% for ticket in tickets %}
+      <article class="ticket-row">
+        <div><b>{{ ticket.title }}</b><div class="muted">{{ ticket.get_category_display }} | {{ ticket.panel_label }}</div></div>
+        <span class="pill {% if ticket.status == 'open' or ticket.status == 'pending_admin' %}wait{% elif ticket.status == 'resolved' or ticket.status == 'closed' %}ok{% endif %}">{{ ticket.get_status_display }}</span>
+        <span class="pill {% if ticket.priority == 'urgent' %}hot{% endif %}">اولویت {{ ticket.get_priority_display }}</span>
+        <span class="muted">{{ ticket.creator_label }}</span>
+        <span class="muted">{{ ticket.last_message_at|jalali_datetime }}</span>
+        <a class="btn" href="{% url 'saas:admin_ticket_detail' ticket.public_id %}"><i data-lucide="messages-square"></i>گفتگو</a>
+      </article>
+    {% empty %}
+      <section class="panel muted">تیکتی ثبت نشده است.</section>
+    {% endfor %}
+  </section>
+  {% if page_obj.paginator.num_pages > 1 %}<nav style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap">{% if page_obj.has_previous %}<a class="btn" href="?page={{ page_obj.previous_page_number }}{% if filters.status %}&status={{ filters.status|urlencode }}{% endif %}{% if filters.q %}&q={{ filters.q|urlencode }}{% endif %}">قبلی</a>{% endif %}{% for number in page_obj.paginator.page_range %}{% if number == page_obj.number %}<span class="btn" style="background:var(--sa-brand);color:#fff">{{ number|digits_fa }}</span>{% elif number >= page_obj.number|add:'-2' and number <= page_obj.number|add:'2' %}<a class="btn" href="?page={{ number }}{% if filters.status %}&status={{ filters.status|urlencode }}{% endif %}{% if filters.q %}&q={{ filters.q|urlencode }}{% endif %}">{{ number|digits_fa }}</a>{% endif %}{% endfor %}{% if page_obj.has_next %}<a class="btn" href="?page={{ page_obj.next_page_number }}{% if filters.status %}&status={{ filters.status|urlencode }}{% endif %}{% if filters.q %}&q={{ filters.q|urlencode }}{% endif %}">بعدی</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

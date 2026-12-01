@@ -1,0 +1,5 @@
+IranFixit 27.0.93
+Build: production-backup-aligned-20260830
+Source schema target: latest migrations shipped in 27.0.93
+Bundled backup: iranfixit-production-20260830-135824.original.dump
+Backup is preserved byte-for-byte and upgraded only during restore_and_align_backup.sh.

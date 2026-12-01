@@ -1,0 +1,9 @@
+{% if jobs_page.paginator.num_pages > 1 %}
+<nav class="out-pagination" aria-label="صفحه‌های فهرست واسپاری">
+  <span>صفحه {{ jobs_page.number|digits_fa }} از {{ jobs_page.paginator.num_pages|digits_fa }}</span>
+  <div class="actions">
+    {% if jobs_page.has_previous %}<a class="btn" href="?tab={{ tab }}&amp;q={{ query|urlencode }}&amp;status={{ status_filter }}&amp;page={{ jobs_page.previous_page_number }}">قبلی</a>{% endif %}
+    {% if jobs_page.has_next %}<a class="btn primary" href="?tab={{ tab }}&amp;q={{ query|urlencode }}&amp;status={{ status_filter }}&amp;page={{ jobs_page.next_page_number }}">بعدی</a>{% endif %}
+  </div>
+</nav>
+{% endif %}

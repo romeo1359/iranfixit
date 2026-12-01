@@ -1,0 +1,211 @@
+x-default-logging: &default_logging
+  driver: json-file
+  options:
+    max-size: "${DOCKER_LOG_MAX_SIZE:-10m}"
+    max-file: "${DOCKER_LOG_MAX_FILES:-3}"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # Preserve the database under host memory pressure. Disposable background
+    # workers carry a higher OOM score below and are reclaimed first.
+    oom_score_adj: -800
+    # IranFixit keeps one schema per tenant. Schema-wide migrations and backups
+    # therefore need a larger PostgreSQL lock table than the upstream default.
+    command:
+      - postgres
+      - -c
+      - max_connections=${POSTGRES_MAX_CONNECTIONS:-24}
+      - -c
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-96MB}
+      - -c
+      - effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-256MB}
+      - -c
+      - work_mem=${POSTGRES_WORK_MEM:-2MB}
+      - -c
+      - maintenance_work_mem=${POSTGRES_MAINTENANCE_WORK_MEM:-48MB}
+      - -c
+      - max_locks_per_transaction=${POSTGRES_MAX_LOCKS_PER_TRANSACTION:-2048}
+      # Django runs with CONN_MAX_AGE=0, so a backend that remains idle beyond
+      # this generous request window is leaked. Five minutes still reaps the
+      # observed stale pool without terminating a slow in-flight page between
+      # two database queries.
+      - -c
+      - idle_session_timeout=${POSTGRES_IDLE_SESSION_TIMEOUT:-5min}
+      - -c
+      - idle_in_transaction_session_timeout=${POSTGRES_IDLE_IN_TRANSACTION_TIMEOUT:-5min}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mobile_repair}
+      POSTGRES_USER: ${POSTGRES_USER:-iranfixit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    logging: *default_logging
+    networks: [backend]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    oom_score_adj: -600
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-96mb}
+      - --maxmemory-policy
+      - allkeys-lru
+    mem_limit: 128m
+    memswap_limit: 192m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    logging: *default_logging
+    networks: [backend]
+
+  migrate:
+    build: .
+    profiles: ["tools"]
+    env_file: .env
+    environment: &app_environment
+      DJANGO_ENV: production
+      DJANGO_DEBUG: "False"
+      DB_ENGINE: postgres
+      ENABLE_DJANGO_TENANTS: "true"
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/1
+      ASGI_THREADS: ${ASGI_THREADS:-4}
+      CHANNEL_CAPACITY: ${CHANNEL_CAPACITY:-500}
+      POSTGRES_CONN_MAX_AGE: ${POSTGRES_CONN_MAX_AGE:-0}
+    command: >
+      sh -c "python manage.py migrate_tenant_schemas --shared
+      && python manage.py bootstrap_tenant_schemas
+      && python manage.py migrate_tenant_schemas --existing-only --executor standard
+      && python manage.py verify_tenant_schema_health
+      && python manage.py import_bundled_device_catalog --replace-source
+      && python manage.py sync_workshop_owner_technicians
+      && python manage.py collectstatic --noinput
+      && python manage.py refresh_platform_dashboard_cache
+      && python manage.py check --deploy --fail-level WARNING"
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+      - migration_data:/app/imports
+      - ./vapid:/app/vapid:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    logging: *default_logging
+    networks: [backend]
+
+  web:
+    build: .
+    restart: unless-stopped
+    oom_score_adj: -500
+    env_file: .env
+    environment: *app_environment
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8008", "config.asgi:application"]
+    mem_limit: 320m
+    memswap_limit: 448m
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+      - migration_data:/app/imports
+      - ./vapid:/app/vapid:ro
+    ports:
+      - "127.0.0.1:8008:8008"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import http.client, os;
+          host=os.environ['DJANGO_ALLOWED_HOSTS'].split(',')[0].strip();
+          connection=http.client.HTTPConnection('127.0.0.1', 8008, timeout=5);
+          connection.request('GET', '/health/', headers={'Host': host, 'X-Forwarded-Proto': 'https'});
+          response=connection.getresponse();
+          raise SystemExit(0 if response.status == 200 else 1)"
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+    logging: *default_logging
+    networks: [backend]
+
+  sms-worker:
+    build: .
+    restart: unless-stopped
+    oom_score_adj: 500
+    mem_limit: 180m
+    memswap_limit: 384m
+    env_file: .env
+    environment: *app_environment
+    command:
+      - python
+      - manage.py
+      - run_background_worker
+      - --interval
+      - ${BACKGROUND_WORKER_INTERVAL:-30}
+      - --sms-limit
+      - ${SMS_WORKER_LIMIT:-100}
+    volumes:
+      - media_data:/app/media
+      - ./vapid:/app/vapid:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    logging: *default_logging
+    networks: [backend]
+
+  analytics-worker:
+    build: .
+    restart: unless-stopped
+    oom_score_adj: 800
+    mem_limit: 192m
+    memswap_limit: 256m
+    env_file: .env
+    environment: *app_environment
+    command: >
+      sh -c "sleep 10800; while true; do nice -n 19 python manage.py refresh_platform_dashboard_cache; sleep 86400; done"
+    volumes:
+      - media_data:/app/media
+      - ./vapid:/app/vapid:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    logging: *default_logging
+    networks: [backend]
+
+volumes:
+  postgres_data:
+    name: iranfixit_postgres_data
+  media_data:
+    name: iranfixit_media_data
+  static_data:
+    name: iranfixit_static_data
+  migration_data:
+    name: iranfixit_migration_data
+
+networks:
+  backend:
+    driver: bridge

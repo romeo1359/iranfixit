@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+.page{display:grid;gap:14px;font-family:Tahoma,"Segoe UI",Arial,sans-serif}.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}.title{font-size:20px;font-weight:900;color:var(--text)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.item{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px}.item small{display:block;color:var(--muted)}.item b{display:block;margin-top:4px}.form-grid{display:grid;gap:12px}.control{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);padding:8px 10px}.check{display:flex;gap:8px;align-items:center;font-weight:800;color:var(--text)}.actions{display:flex;gap:8px;justify-content:flex-end}.btn{height:40px;border-radius:10px;border:1px solid var(--line);padding:0 14px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.secondary{background:var(--surface-2);color:var(--text)}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+
+<div class="page">
+    <section class="box">
+        <div class="title">ثبت منتظر هماهنگی</div>
+        <div class="grid">
+            <div class="item"><small>قبض</small><b dir="ltr">{{ repair.code }}</b></div>
+            <div class="item"><small>مشتری</small><b>{{ repair.device.customer.name }}</b></div>
+            <div class="item"><small>دستگاه</small><b>{{ repair.device }}</b></div>
+            <div class="item"><small>موبایل</small><b dir="ltr">{{ repair.device.customer.phone }}</b></div>
+        </div>
+    </section>
+    <form method="post" class="box form-grid">
+        {% csrf_token %}
+        <label>علت انتظار هماهنگی</label>
+        <select class="control" name="reason" required>
+            {% for reason in reason_choices %}<option>{{ reason }}</option>{% endfor %}
+        </select>
+        <label>توضیحات</label>
+        <textarea class="control" name="note" rows="4" placeholder="شرایط جدید، مبلغ جدید، زمان تامین یا تصمیم مورد نیاز مشتری"></textarea>
+        {% include 'repairs/partials/status_sms_toggle.html' %}
+        <div class="actions">
+            <a class="btn secondary" href="{% url 'repairs:change_flow' repair.id %}">بازگشت</a>
+            <button class="btn primary" type="submit">ثبت در منتظر هماهنگی</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

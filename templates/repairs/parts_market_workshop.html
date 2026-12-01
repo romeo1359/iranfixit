@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load billing_extras jalali %}
+{% block title %}درخواست‌های قطعه | ایران فیکسیت{% endblock %}
+{% block extra_head %}
+<style>
+.pm-page{direction:rtl;display:grid;gap:14px;color:var(--text)}.pm-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow-sm)}.pm-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.pm-head h1{font-size:22px;margin:0}.pm-head p{color:var(--muted);margin:6px 0 0;line-height:1.8}.pm-actions,.pm-row-actions,.pm-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pm-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:800;text-decoration:none;cursor:pointer}.pm-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.pm-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}.pm-notice{border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));background:var(--brand-weak);border-radius:14px;padding:12px 14px;line-height:1.9}.pm-steps,.pm-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.pm-step,.pm-kpi{border:1px solid var(--line);background:var(--surface-2);border-radius:13px;padding:11px}.pm-step b,.pm-kpi b{display:block}.pm-step small,.pm-kpi small{color:var(--muted)}.pm-kpi b{font-size:20px;margin-top:4px}.pm-toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 190px auto;gap:8px}.pm-control{width:100%;min-height:40px;border:1px solid var(--line);border-radius:11px;background:var(--field);color:var(--text);padding:8px 10px;font:inherit}.pm-list{display:grid;gap:10px}.pm-request{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--surface)}.pm-request summary{cursor:pointer;list-style:none;padding:13px;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(100px,.7fr)) auto;gap:10px;align-items:center}.pm-request summary::-webkit-details-marker{display:none}.pm-title b,.pm-cell b{display:block}.pm-title small,.pm-cell small{display:block;color:var(--muted);margin-top:3px}.pm-price{color:var(--brand);font-weight:900}.pm-detail{border-top:1px solid var(--line);padding:14px;display:grid;gap:12px;background:var(--surface-2)}.pm-offers{display:grid;gap:9px}.pm-offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:12px}.pm-offer.selected{border-color:var(--success);background:color-mix(in srgb,var(--success-weak) 60%,var(--surface))}.pm-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.pm-chip{border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--muted);font-size:12px}.pm-contact{margin-top:8px;padding:9px;border-radius:10px;background:var(--success-weak);line-height:1.8}.pm-filter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.pm-filter label{font-size:12px;color:var(--muted)}.pm-empty{padding:24px;text-align:center;color:var(--muted)}@media(max-width:850px){.pm-request summary{grid-template-columns:1fr 1fr}.pm-title{grid-column:1/-1}.pm-filter{grid-template-columns:1fr 1fr}}@media(max-width:560px){.pm-toolbar,.pm-steps,.pm-kpis{grid-template-columns:1fr}.pm-offer{grid-template-columns:1fr}.pm-request summary{grid-template-columns:1fr 1fr}.pm-row-actions>*{flex:1}}
+</style>
+{% endblock %}
+{% block content %}
+<main class="pm-page ifx-page" dir="rtl">
+  <section class="pm-card pm-head">
+    <div><h1>درخواست قطعه و پیشنهاد تأمین‌کنندگان</h1><p>این بخش برای مقایسهٔ قیمت‌های اعلامی و برقراری ارتباط مستقیم است؛ خرید، پرداخت و تحویل قطعه در سامانه ثبت یا مدیریت نمی‌شود.</p></div>
+    <nav class="pm-actions"><a class="pm-btn" href="{% url 'repairs:list' %}">پذیرش‌ها</a><a class="pm-btn primary" href="{% url 'repairs:create' %}">پذیرش جدید</a></nav>
+  </section>
+  <section class="pm-notice"><b>حدود مسئولیت و کاربرد قیمت:</b> قیمت، موجودی، کیفیت و زمان ارسال را تأمین‌کننده اعلام می‌کند و سامانه آن‌ها را تضمین یا راستی‌آزمایی نمی‌کند. با «انتخاب برای ارتباط» فقط اطلاعات تماس دو طرف باز می‌شود؛ مذاکره و هر توافق تجاری بیرون از سامانه است. قیمت‌ها برای مقایسه و تحلیل پیشنهادها نگهداری می‌شوند، نه به‌عنوان رسید یا سابقهٔ پرداخت.</section>
+  <section class="pm-steps" aria-label="مراحل">
+    <div class="pm-step"><b>۱. ثبت درخواست</b><small>قطعه، تعداد و مشخصات لازم</small></div>
+    <div class="pm-step"><b>۲. دریافت و مقایسهٔ قیمت</b><small>پیشنهادهای تأمین‌کنندگان</small></div>
+    <div class="pm-step"><b>۳. انتخاب برای ارتباط</b><small>بازشدن اطلاعات تماس دو طرف</small></div>
+  </section>
+  <section class="pm-kpis">
+    <div class="pm-kpi"><small>درخواست‌های باز</small><b>{{ open_count|digits_fa }}</b></div>
+    <div class="pm-kpi"><small>دارای پیشنهاد</small><b>{{ quoted_count|digits_fa }}</b></div>
+    <div class="pm-kpi"><small>تأمین‌کنندگان فعال</small><b>{{ seller_count|digits_fa }}</b></div>
+  </section>
+  <section class="pm-card">
+    <form method="get" class="pm-toolbar">
+      <input class="pm-control" name="q" value="{{ filters.q }}" placeholder="جستجوی قطعه، مدل، تأمین‌کننده یا شماره قبض">
+      {% if filters.repair_id %}<input type="hidden" name="repair_id" value="{{ filters.repair_id }}">{% endif %}
+      <select class="pm-control" name="status"><option value="">همهٔ وضعیت‌ها</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <button class="pm-btn primary" type="submit">جستجو</button>
+    </form>
+  </section>
+  <section class="pm-list" aria-label="درخواست‌های قطعه">
+  {% for item in part_requests %}
+    <details class="pm-request" {% if item.status == 'quoted' or item.status == 'accepted' %}open{% endif %}>
+      <summary>
+        <span class="pm-title"><b>{{ item.part_name }} · تعداد {{ item.quantity|digits_fa }}</b><small>قبض {{ item.repair.code }} · {{ item.device_brand }} {{ item.device_model }}</small></span>
+        <span class="pm-cell"><small>وضعیت</small><b>{{ item.get_status_display }}</b></span>
+        <span class="pm-cell"><small>پیشنهادها</small><b>{{ item.available_count|digits_fa }}</b></span>
+        <span class="pm-cell"><small>بازهٔ قیمت</small><b class="pm-price">{{ item.price_range_display }}</b></span>
+        <span class="pm-btn">جزئیات و مقایسه</span>
+      </summary>
+      <div class="pm-detail">
+        <div class="pm-pills"><span class="pm-chip">کیفیت: {{ item.get_quality_display }}</span><span class="pm-chip">فوریت: {{ item.get_urgency_display }}</span><span class="pm-chip">رنگ: {{ item.color|default:'فرقی ندارد' }}</span><span class="pm-chip">بودجه: {% if item.max_budget %}{{ item.max_budget|money_fa }} تومان{% else %}توافقی{% endif %}</span><span class="pm-chip">ثبت: {{ item.created_at|jalali_datetime }}</span><a class="pm-btn" href="{% url 'repairs:detail' item.repair.id %}">پروندهٔ تعمیر</a></div>
+        {% if item.note %}<div class="pm-notice">توضیح درخواست: {{ item.note }}</div>{% endif %}
+        <div class="pm-offers">
+          <div><b>پیشنهادهای قیمت اعلام‌شده</b> <small>جمع برآوردی فقط برای مقایسه است و پرداخت انجام‌شده محسوب نمی‌شود.</small></div>
+          <div class="pm-filter" data-offer-filters>
+            <label>از تاریخ<input class="pm-control" type="date" data-filter="from"></label><label>تا تاریخ<input class="pm-control" type="date" data-filter="to"></label>
+            <label>حداقل جمع<input class="pm-control" inputmode="numeric" data-filter="min" placeholder="تومان"></label><label>حداکثر جمع<input class="pm-control" inputmode="numeric" data-filter="max" placeholder="تومان"></label>
+            <label>شهر/استان تأمین‌کننده<input class="pm-control" type="search" data-filter="place" placeholder="مثلاً تهران"></label>
+          </div>
+          {% for offer in item.active_offers %}
+            {% if offer.status != 'withdrawn' and offer.status != 'rejected' %}
+            <article class="pm-offer {% if item.selected_offer_id == offer.id %}selected{% endif %}" data-offer data-date="{{ offer.created_at|date:'Y-m-d' }}" data-total="{{ offer.total_price|floatformat:0 }}" data-place="{{ offer.seller.city }} {{ offer.seller.province }}">
+              <div>
+                <b>{% if item.selected_offer_id == offer.id %}{{ offer.seller.name }}{% else %}تأمین‌کنندهٔ ثبت‌شده{% endif %}</b>
+                <div class="pm-meta"><span class="pm-chip">کیفیت: {{ offer.get_quality_display }}</span><span class="pm-chip">موجودی اعلامی: {{ offer.quantity_available|digits_fa }}</span><span class="pm-chip">ارسال: {{ offer.get_shipping_method_display }}</span><span class="pm-chip">هزینه ارسال: {{ offer.shipping_cost|money_fa }} تومان</span><span class="pm-chip">اعتبار قیمت تا: {{ offer.price_valid_until|jalali_datetime }}</span>{% if offer.warranty_days %}<span class="pm-chip">ضمانت اعلامی: {{ offer.warranty_days|digits_fa }} روز</span>{% endif %}</div>
+                {% if offer.warranty_terms %}<div class="pm-contact"><b>شرایط ضمانت ثبت‌شده</b><p>{{ offer.warranty_terms|linebreaksbr }}</p></div>{% endif %}
+                {% if offer.note %}<p>{{ offer.note }}</p>{% endif %}
+                {% if item.selected_offer_id == offer.id %}<div class="pm-contact"><b>ارتباط باز شده</b><br>{{ offer.seller.name }} · {{ offer.seller.phone }}{% if offer.seller.city %}<br>{{ offer.seller.city }}{% if offer.seller.province %}، {{ offer.seller.province }}{% endif %}{% endif %}{% if offer.seller.address %}<br>{{ offer.seller.address }}{% endif %}</div>{% endif %}
+              </div>
+              <div class="pm-row-actions"><strong>{{ offer.unit_price|money_fa }} تومان / واحد</strong><button class="pm-btn" type="button" data-part-chat="{{ item.id }}" data-chat-seller="{{ offer.seller_id }}" data-chat-seller-name="{{ offer.seller.name }}" data-chat-title="{{ item.part_name }}" data-chat-code="{{ item.repair.code|default:item.id }}" data-chat-model="{{ item.device_brand }} {{ item.device_model }}">گفتگو</button>
+                {% if is_workshop_owner and item.is_open_for_offers and offer.status == 'pending' %}
+                <form method="post">{% csrf_token %}<input type="hidden" name="action" value="accept_offer"><input type="hidden" name="offer_id" value="{{ offer.id }}"><label><input type="checkbox" name="accept_terms" required> انتخاب فقط برای بازشدن تماس است؛ خرید یا پرداخت در سامانه ثبت نمی‌شود.</label>{% if part_market_fee_setting.part_market_fee_enabled and part_market_fee_setting.part_market_fee_toman > 0 %}<small>کارمزد اتصال سامانه: {{ part_market_fee_setting.part_market_fee_toman|money_fa }} تومان</small>{% endif %}<button class="pm-btn primary" type="submit">انتخاب برای ارتباط</button></form>
+                {% endif %}
+              </div>
+            </article>
+            {% endif %}
+          {% empty %}<div class="pm-empty">هنوز پیشنهادی ثبت نشده است.</div>{% endfor %}
+        </div>
+        {% if item.status != 'cancelled' and item.status != 'fulfilled' and is_workshop_owner %}<form method="post" class="pm-row-actions" data-confirm="درخواست بازار بسته شود؟ این کار وضعیت خرید یا پرداخت را ثبت نمی‌کند.">{% csrf_token %}<input type="hidden" name="action" value="request_cancel"><input type="hidden" name="part_request_id" value="{{ item.id }}"><button class="pm-btn danger" type="submit">بستن درخواست بازار</button></form>{% endif %}
+        {% if item.status == 'fulfilled' %}<div class="pm-notice">این رکورد از روند قدیمی است؛ وضعیت پرداخت/معاملهٔ آن دیگر در بازار قطعه مدیریت نمی‌شود.</div>{% endif %}
+      </div>
+    </details>
+  {% empty %}<div class="pm-card pm-empty">درخواستی مطابق فیلترها پیدا نشد.</div>{% endfor %}
+  </section>
+</main>
+{% if platform_part_chat_enabled %}{% include 'repairs/partials/part_chat_drawer.html' %}{% endif %}
+<script nonce="{{ request.csp_nonce }}">
+document.addEventListener('input',function(e){if(!e.target.matches('[data-filter]'))return;const box=e.target.closest('.pm-detail');if(!box)return;const val=(name)=>box.querySelector(`[data-filter="${name}"]`)?.value||'';const min=Number((val('min')||'').replace(/[^0-9]/g,''))||0,max=Number((val('max')||'').replace(/[^0-9]/g,''))||Infinity,from=val('from'),to=val('to'),place=val('place').trim().toLowerCase();box.querySelectorAll('[data-offer]').forEach(card=>{const p=Number(card.dataset.total)||0,d=card.dataset.date||'',a=(card.dataset.place||'').toLowerCase();card.hidden=p<min||p>max||(from&&d<from)||(to&&d>to)||(place&&!a.includes(place));});});
+</script>
+{% endblock %}

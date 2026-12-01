@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.tech-page{display:grid;gap:14px}.hero,.panel,.stat{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:15px}.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--danger) 9%,var(--surface)),var(--surface))}.hero h1{margin:0;font-size:23px;font-weight:950}.hero p{margin:6px 0 0;color:var(--muted);line-height:1.8}.btn{height:40px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:950;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;cursor:pointer}.btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat small{display:block;color:var(--muted);font-weight:900}.stat b{display:block;margin-top:7px;font-size:20px}.filters,.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}.field{display:grid;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:950}.control{height:40px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 10px}.textarea{height:auto;min-height:76px}.span-2{grid-column:span 2}.span-4{grid-column:1/-1}.create-panel{display:none}.create-panel.show{display:block}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px}.chips{display:flex;gap:7px;flex-wrap:wrap}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;background:var(--brand-weak);color:var(--brand);font-size:11px;font-weight:950}.pill.active{background:var(--success-weak);color:var(--success)}.pill.inactive{background:var(--surface-2);color:var(--muted)}.pill.suspended{background:var(--danger-weak);color:var(--danger)}.table-shell{overflow:auto;border:1px solid var(--line);border-radius:16px}.data-table{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0}.data-table th,.data-table td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.data-table th{background:var(--surface-2);font-size:12px;color:var(--muted)}.technician-cell{display:grid;grid-template-columns:42px minmax(0,1fr);gap:9px;align-items:center}.technician-photo{width:42px;height:42px;border-radius:13px;object-fit:cover;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-weight:950}.person-name{font-weight:950}.status-badge{display:inline-flex;margin-inline-start:5px;border-radius:999px;padding:3px 7px;font-size:9px;font-weight:950;vertical-align:middle}.status-badge.warn{background:#fef3c7;color:#92400e}.status-badge.danger{background:#fee2e2;color:#b91c1c}.sub{font-size:11px;color:var(--muted);margin-top:3px}.ltr{direction:ltr;text-align:right}.actions{display:flex;gap:6px;flex-wrap:wrap}.empty{text-align:center;color:var(--muted);padding:24px}@media(max-width:900px){.hero{flex-direction:column;align-items:stretch}.stats,.filters,.form-grid{grid-template-columns:1fr}.span-2,.span-4{grid-column:1/-1}.btn{width:100%}}
+</style>
+<div class="tech-page">
+    <section class="hero">
+        <div><h1>تکنسین‌های داخلی و سوابق تعمیرکار</h1><p>این صفحه برای نیروهای داخلی و سوابق قبلی تعمیرکاران است. همکاری با تعمیرگاه دیگر از مسیر امن «واسپاری بین تعمیرگاه‌ها» انجام می‌شود.</p></div>
+        <div class="chips"><a class="btn" href="{% url 'repairs:outsource_hub' %}?tab=partners"><i data-lucide="handshake"></i>تعمیرگاه‌های همکار / واسپاری</a></div>
+    </section>
+
+    {% if relationship_alerts %}
+    <section class="panel" style="border-color:color-mix(in srgb,var(--warning) 35%,var(--line));background:var(--warning-weak)">
+        <div class="toolbar" style="margin-bottom:10px"><strong>اعلان‌های همکاری تعمیرکاران</strong><span class="pill">{{ relationship_alerts|length|digits_fa }} رویداد جدید</span></div>
+        <div style="display:grid;gap:8px">{% for alert in relationship_alerts %}<div style="padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);line-height:1.8"><b>{{ alert.message }}</b><div class="sub">{{ alert.created_at }}</div></div>{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section class="stats">
+        <div class="stat"><small>کل تعمیرکارها</small><b>{{ technicians_count|digits_fa }}</b></div>
+        <div class="stat"><small>فعال</small><b>{{ active_count|digits_fa }}</b></div>
+        <div class="stat"><small>کارهای باز</small><b>{{ total_open|digits_fa }}</b></div>
+        <div class="stat"><small>اجرت این ماه</small><b>{{ total_month_fee|money_fa }} تومان</b></div>
+    </section>
+
+
+
+
+
+    <section class="panel">
+        <form method="get" class="filters">
+            <div class="field"><label>جستجو</label><input class="control" name="q" value="{{ filters.q }}" placeholder="نام، موبایل، مهارت، کد ملی"></div>
+            <div class="field"><label>وضعیت</label><select class="control" name="status"><option value="">همه</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="field"><label>روش تسویه</label><select class="control" name="settlement"><option value="">همه</option>{% for value,label in settlement_method_choices %}<option value="{{ value }}" {% if filters.settlement == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="field"><label>مرتب‌سازی</label><select class="control" name="sort"><option value="updated" {% if filters.sort == 'updated' %}selected{% endif %}>آخرین تغییر</option><option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>جدیدترین ثبت</option><option value="name" {% if filters.sort == 'name' %}selected{% endif %}>نام تعمیرکار</option><option value="status" {% if filters.sort == 'status' %}selected{% endif %}>وضعیت</option><option value="settlement" {% if filters.sort == 'settlement' %}selected{% endif %}>روش تسویه</option></select></div>
+            <button class="btn" type="submit">فیلتر</button>
+            <a class="btn ghost" href="{% url 'repairs:technicians' %}">پاک کردن</a>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="toolbar" style="margin-bottom:10px"><strong>لیست تکنسین‌ها</strong><span class="sub">آمار از آیتم‌های هزینه تعمیر خوانده می‌شود.</span></div>
+        <div class="table-shell"><table class="data-table"><thead><tr><th>تعمیرکار</th><th>وضعیت</th><th>مهارت‌ها</th><th>تماس</th><th>روش تسویه</th><th>کار باز</th><th>انجام‌شده</th><th>قابل تسویه کل</th><th>قابل تسویه این ماه</th><th>عملیات</th></tr></thead><tbody>
+        {% for row in rows %}
+            <tr>
+                <td><div class="technician-cell">{% if row.public_profile_image_url %}<img class="technician-photo" src="{{ row.public_profile_image_url }}" alt="{{ row.technician.name }}">{% else %}<span class="technician-photo">{{ row.technician.name|first }}</span>{% endif %}<div><div class="person-name">{{ row.technician.name }}{% if row.membership_state == "owner" %} <span class="status-badge warn">مالک / تعمیرکار پیش‌فرض</span>{% elif row.membership_state == "removed" %} <span class="status-badge danger">عضویت حذف‌شده؛ پرونده حفظ شده</span>{% elif row.membership_state == "pending" %} <span class="status-badge warn">دعوت در انتظار</span>{% elif row.membership_state == "missing" %} <span class="status-badge warn">بدون عضویت عمومی</span>{% endif %}</div><div class="sub">{% if row.technician.username %}@{{ row.technician.username }} · {% endif %}{{ row.technician.get_employment_type_display }}</div></div></div></td>
+                <td><span class="pill {{ row.technician.status }}">{{ row.technician.get_status_display }}</span></td>
+                <td>{{ row.technician.skills|default:"-" }}{% if row.technician.user_id %}<div class="sub">حساب ثبت‌شده سامانه</div>{% endif %}</td>
+                <td class="ltr">{{ row.technician.phone|default:"-" }}</td>
+                <td>{{ row.technician.get_settlement_method_display }}{% if row.technician.commission_percent %}<div class="sub">{{ row.technician.commission_percent|floatformat:0|digits_fa }}٪</div>{% endif %}</td>
+                <td>{{ row.finance.open_count|digits_fa }}</td>
+                <td>{{ row.finance.done_count|digits_fa }}</td>
+                <td>{{ row.finance.total_payable|money_fa }} تومان</td>
+                <td>{{ row.finance.month_settlement_total|money_fa }} تومان</td>
+                <td><div class="actions"><a class="btn ghost" href="{% url 'repairs:technician_profile' row.technician.id %}">پرونده</a><a class="btn ghost" href="{% url 'repairs:people_edit' 'technician' row.technician.id %}">ویرایش سریع</a></div></td>
+            </tr>
+        {% empty %}<tr><td colspan="10"><div class="empty">تعمیرکاری با این فیلتر پیدا نشد.</div></td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+</div>
+{% endblock %}
+{% block js %}<script nonce="{{ request.csp_nonce }}">if(window.lucide){lucide.createIcons();}</script>{% endblock %}

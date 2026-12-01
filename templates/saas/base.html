@@ -1,0 +1,239 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-sa-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}مدیریت پلتفرم{% endblock %} | ایران فیکسیت</title>
+  <script nonce="{{ request.csp_nonce }}">try{document.documentElement.dataset.saTheme=localStorage.getItem('iranfixit-sa-theme')||'light'}catch(e){}</script>
+{% include 'partials/favicon.html' %}
+  {% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/design-system.css' %}?v={{ app_version|default:'dev' }}">
+  <link rel="stylesheet" href="{% static 'repairs/css/saas-admin.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/responsive-20-3.css' %}?v={{ app_version|default:'dev' }}">
+  <link rel="stylesheet" href="{% static 'repairs/css/toastr.css' %}?v={{ app_version|default:'dev' }}">
+  <link rel="stylesheet" href="{% static 'repairs/css/glass-controls-20-25-4.css' %}?v={{ app_version|default:'dev' }}">
+  <link rel="stylesheet" href="{% static 'repairs/css/design-polish-20-25-10.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/form-responsive-27-0-80.css' %}?v={{ app_version|default:'dev' }}">
+  <script src="{% static 'repairs/js/toastr.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+  {% block extra_head %}{% endblock %}
+<style id="ifx-sa-font-scale-2022">body{font-size:.875rem}.sa-nav-toggle,.sa-nav-panel a{font-size:.875rem}.sa-page-heading h1{font-size:1.5rem}.sa-content input,.sa-content select,.sa-content textarea,.sa-content button{font-size:.875rem}@media(max-width:900px){body{font-size:.85rem}.sa-content input,.sa-content select,.sa-content textarea{font-size:16px}}</style>
+</head>
+<body data-realtime-auth="{% if request.user.is_authenticated %}1{% else %}0{% endif %}" data-realtime-user-id="{{ request.user.pk|default:'' }}">
+<div class="sa-app">
+  <aside class="sa-sidebar" id="saSidebar">
+    <a class="sa-brand" href="{% url 'saas:dashboard' %}">
+      <span class="sa-brand-mark">{% if platform_branding.logo %}<img src="{{ platform_branding.logo.url }}?v={{ platform_branding.updated_at|date:'U' }}" alt="لوگوی سامانه">{% else %}IF{% endif %}</span>
+      <span class="sa-brand-copy"><b>ایران فیکسیت</b><small>کنسول سوپرادمین</small></span>
+    </a>
+    <button class="sa-sidebar-close" id="saSidebarClose" type="button" aria-label="بستن منوی سوپرادمین"><i data-lucide="x"></i></button>
+    <div class="sa-nav-search"><i data-lucide="search"></i><input id="saNavSearch" type="search" placeholder="جستجو در منو…" autocomplete="off" aria-label="جستجو در منوی سوپرادمین"></div>
+
+    <nav class="sa-nav-accordion" aria-label="منوی سوپرادمین">
+      <a class="sa-nav-direct {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'saas:dashboard' %}"><i data-lucide="layout-dashboard"></i><span>داشبورد</span></a>
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'registrations' or request.resolver_match.url_name == 'admin_tickets' or request.resolver_match.url_name == 'admin_ticket_detail' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="inbox"></i>عملیات و پشتیبانی</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'registrations' %}active{% endif %}" href="{% url 'saas:registrations' %}"><i data-lucide="user-cog"></i>درخواست‌های عضویت{% if saas_pending_count %}<span class="sa-nav-badge">{{ saas_pending_count|digits_fa }}</span>{% endif %}</a>
+          <a class="{% if request.resolver_match.url_name == 'admin_tickets' or request.resolver_match.url_name == 'admin_ticket_detail' %}active{% endif %}" href="{% url 'saas:admin_tickets' %}"><i data-lucide="life-buoy"></i>تیکت‌های پشتیبانی{% if saas_pending_ticket_count %}<span class="sa-nav-badge">{{ saas_pending_ticket_count|digits_fa }}</span>{% endif %}</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'organizations' or request.resolver_match.url_name == 'plans' or request.resolver_match.url_name == 'subscriptions' or request.resolver_match.url_name == 'advertisements' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="package-check"></i>کسب‌وکار و اشتراک</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'organizations' %}active{% endif %}" href="{% url 'saas:organizations' %}"><i data-lucide="briefcase-business"></i>حساب‌های کسب‌وکار</a>
+          <a class="{% if request.resolver_match.url_name == 'plans' %}active{% endif %}" href="{% url 'saas:plans' %}"><i data-lucide="package-check"></i>محصول، پلن و ماژول‌ها</a>
+          <a class="{% if request.resolver_match.url_name == 'subscriptions' %}active{% endif %}" href="{% url 'saas:subscriptions' %}"><i data-lucide="credit-card"></i>اشتراک‌ها</a>
+          <a class="{% if request.resolver_match.url_name == 'advertisements' %}active{% endif %}" href="{% url 'saas:advertisements' %}"><i data-lucide="megaphone"></i>تبلیغات پنل</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'platform_news' or request.resolver_match.url_name == 'platform_announcements' or request.resolver_match.url_name == 'ai_reports' or request.resolver_match.namespace == 'blog' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="radio"></i>محتوا و ارتباطات</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'platform_news' %}active{% endif %}" href="{% url 'saas:platform_news' %}"><i data-lucide="newspaper"></i>اخبار و چت</a>
+          <a class="{% if request.resolver_match.url_name == 'platform_announcements' %}active{% endif %}" href="{% url 'saas:platform_announcements' %}"><i data-lucide="megaphone"></i>اطلاع‌رسانی عمومی</a>
+          <a class="{% if request.resolver_match.url_name == 'ai_reports' %}active{% endif %}" href="{% url 'saas:ai_reports' %}"><i data-lucide="bot-message-square"></i>گزارش‌های هوش مصنوعی</a>
+          <a class="{% if request.resolver_match.namespace == 'blog' %}active{% endif %}" href="{% url 'blog:manage_dashboard' %}"><i data-lucide="book-open-text"></i>مدیریت وبلاگ</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'users' or request.resolver_match.url_name == 'user_detail' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="user-cog"></i>کاربران</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'users' and not request.GET.role %}active{% endif %}" href="{% url 'saas:users' %}"><i data-lucide="user-cog"></i>مرکز کاربران</a>
+          <a class="{% if request.resolver_match.url_name == 'users' and request.GET.role == 'workshop_owner' %}active{% endif %}" href="{% url 'saas:users' %}?role=workshop_owner"><i data-lucide="store"></i>تعمیرگاه‌ها</a>
+          <a class="{% if request.resolver_match.url_name == 'users' and request.GET.role == 'courier' %}active{% endif %}" href="{% url 'saas:users' %}?role=courier"><i data-lucide="locate-fixed"></i>پیک‌ها</a>
+          <a class="{% if request.resolver_match.url_name == 'users' and request.GET.role == 'warranty_company' %}active{% endif %}" href="{% url 'saas:users' %}?role=warranty_company"><i data-lucide="shield-check"></i>شرکت‌ها</a>
+          <a class="{% if request.resolver_match.url_name == 'users' and request.GET.role == 'individual' %}active{% endif %}" href="{% url 'saas:users' %}?role=individual"><i data-lucide="user-round-phone"></i>کاربران عادی</a>
+          <a class="{% if request.resolver_match.url_name == 'users' and request.GET.role == 'supplier' %}active{% endif %}" href="{% url 'saas:users' %}?role=supplier"><i data-lucide="package-search"></i>تأمین‌کنندگان</a>
+        </div>
+      </section>
+
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'auction_center' or request.resolver_match.url_name == 'auction_pending' or request.resolver_match.url_name == 'auction_live' or request.resolver_match.url_name == 'auction_ended' or request.resolver_match.url_name == 'auction_reviews' or request.resolver_match.url_name == 'auction_valuation_tracking' or request.resolver_match.url_name == 'online_repair_reports' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="gavel"></i>مرکز مزایده</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'auction_center' %}active{% endif %}" href="{% url 'saas:auction_center' %}"><i data-lucide="layout-dashboard"></i>داشبورد مزایده</a>
+          <a class="{% if request.resolver_match.url_name == 'auction_pending' or request.resolver_match.url_name == 'auction_reviews' %}active{% endif %}" href="{% url 'saas:auction_pending' %}"><i data-lucide="badge-help"></i>منتظر تأیید</a>
+          <a class="{% if request.resolver_match.url_name == 'auction_live' %}active{% endif %}" href="{% url 'saas:auction_live' %}"><i data-lucide="radio-tower"></i>مزایده‌های زنده</a>
+          <a class="{% if request.resolver_match.url_name == 'auction_ended' %}active{% endif %}" href="{% url 'saas:auction_ended' %}"><i data-lucide="circle-stop"></i>پایان‌یافته</a>
+          <a class="{% if request.resolver_match.url_name == 'auction_valuation_tracking' %}active{% endif %}" href="{% url 'saas:auction_valuation_tracking' %}"><i data-lucide="route"></i>رهگیری کارشناسی</a>
+          <a class="{% if request.resolver_match.url_name == 'online_repair_reports' %}active{% endif %}" href="{% url 'saas:online_repair_reports' %}"><i data-lucide="clipboard-list"></i>گزارش استعلام آنلاین</a>
+          <a href="{% url 'public_auctions' %}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>صفحه عمومی مزایده</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'system_repair_reports' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="chart-no-axes-combined"></i>گزارشات سامانه</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'system_repair_reports' %}active{% endif %}" href="{% url 'saas:system_repair_reports' %}"><i data-lucide="archive"></i>گزارش پذیرش‌ها</a>
+          <a class="{% if request.resolver_match.url_name == 'system_customer_reports' %}active{% endif %}" href="{% url 'saas:system_customer_reports' %}"><i data-lucide="contact-round"></i>گزارش مشتریان</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'stolen_phones' or request.resolver_match.url_name == 'theft_report_settings' or request.resolver_match.url_name == 'platform_payments' and request.GET.type == 'theft' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="shield-alert"></i>سرقت و گزارش‌ها</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'stolen_phones' %}active{% endif %}" href="{% url 'saas:stolen_phones' %}"><i data-lucide="list-checks"></i>گزارش‌ها و مشاهده‌ها{% if saas_active_stolen_count %}<span class="sa-nav-badge">{{ saas_active_stolen_count|digits_fa }}</span>{% endif %}</a>
+          <a class="{% if request.resolver_match.url_name == 'platform_payments' and request.GET.type == 'theft' %}active{% endif %}" href="{% url 'saas:platform_payments' %}?type=theft"><i data-lucide="wallet-cards"></i>مالی و پرداخت‌های سرقت</a>
+          <a class="{% if request.resolver_match.url_name == 'theft_report_settings' %}active{% endif %}" href="{% url 'saas:theft_report_settings' %}"><i data-lucide="settings-2"></i>تعرفه، اعتبار و قوانین</a>
+          <a href="{% url 'public_theft_found' %}" target="_blank" rel="noopener"><i data-lucide="search-check"></i>فرم عمومی گزارش پیدا شدن</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'catalog_controls' or request.resolver_match.url_name == 'catalog_control_page' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="database"></i>داده‌های پایه سامانه</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.kwargs.control_key == 'imei' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'imei' %}"><i data-lucide="scan-line"></i>بانک IMEI / TAC</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'device_brand' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'device_brand' %}"><i data-lucide="monitor-smartphone"></i>برندها</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'device_model' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'device_model' %}"><i data-lucide="smartphone"></i>مدل‌ها</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'device_type' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'device_type' %}"><i data-lucide="monitor-smartphone"></i>نوع دستگاه</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'part_category' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'part_category' %}"><i data-lucide="folder-plus"></i>دسته قطعات</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'part_item' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'part_item' %}"><i data-lucide="package-search"></i>لیست قطعات</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'part_quality' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'part_quality' %}"><i data-lucide="badge-check"></i>کیفیت قطعه</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'device_color' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'device_color' %}"><i data-lucide="palette"></i>رنگ‌ها</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'customer_issue' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'customer_issue' %}"><i data-lucide="clipboard-list"></i>عیوب</a>
+          <a class="{% if request.resolver_match.kwargs.control_key == 'accessory' %}active{% endif %}" href="{% url 'saas:catalog_control_page' 'accessory' %}"><i data-lucide="headphones"></i>لوازم همراه پذیرش</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'platform_sms_settings' or request.resolver_match.url_name == 'platform_sms_patterns' or request.resolver_match.url_name == 'platform_sms_reports' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="messages-square"></i>سامانه پیامکی</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'platform_sms_settings' or request.resolver_match.url_name == 'platform_sms_patterns' %}active{% endif %}" href="{% url 'saas:platform_sms_settings' %}"><i data-lucide="settings-2"></i>تنظیمات</a>
+          <a class="{% if request.resolver_match.url_name == 'platform_sms_reports' %}active{% endif %}" href="{% url 'saas:platform_sms_reports' %}"><i data-lucide="chart-no-axes-combined"></i>گزارشات</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'platform_payments' and request.GET.type != 'theft' or request.resolver_match.url_name == 'part_market_fee_reports' or request.resolver_match.url_name == 'invoices' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="badge-dollar-sign"></i>مالی</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'platform_payments' and request.GET.type != 'theft' %}active{% endif %}" href="{% url 'saas:platform_payments' %}"><i data-lucide="wallet-cards"></i>مرکز پرداخت‌ها</a>
+          <a class="{% if request.resolver_match.url_name == 'invoices' and not request.GET.status %}active{% endif %}" href="{% url 'saas:invoices' %}"><i data-lucide="receipt-text"></i>همه فاکتورها</a>
+          <a class="{% if request.resolver_match.url_name == 'invoices' and request.GET.status == 'draft' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=draft"><i data-lucide="calendar-clock"></i>فاکتورهای باز</a>
+          <a class="{% if request.resolver_match.url_name == 'invoices' and request.GET.status == 'pending_payment' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=pending_payment"><i data-lucide="wallet-cards"></i>فاکتورهای پرداخت‌نشده{% if saas_pending_invoice_count %}<span class="sa-nav-badge">{{ saas_pending_invoice_count|digits_fa }}</span>{% endif %}</a>
+          <a class="{% if request.resolver_match.url_name == 'invoices' and request.GET.status == 'cancelled' %}active{% endif %}" href="{% url 'saas:invoices' %}?status=cancelled"><i data-lucide="minus-circle"></i>فاکتورهای لغوشده</a>
+          <a class="{% if request.resolver_match.url_name == 'part_market_fee_reports' %}active{% endif %}" href="{% url 'saas:part_market_fee_reports' %}"><i data-lucide="receipt"></i>کارمزد سامانه</a>
+          <a class="{% if request.resolver_match.url_name == 'platform_payment_settings' %}active{% endif %}" href="{% url 'saas:platform_payment_settings' %}"><i data-lucide="credit-card"></i>درگاه‌های پرداخت</a>
+          <a class="{% if request.resolver_match.url_name == 'tax_management' %}active{% endif %}" href="{% url 'saas:tax_management' %}"><i data-lucide="badge-percent"></i>مالیات</a>
+        </div>
+      </section>
+
+      <section class="sa-nav-section {% if request.resolver_match.url_name == 'platform_settings' or request.resolver_match.url_name == 'platform_site_status_settings' or request.resolver_match.url_name == 'platform_payment_settings' or request.resolver_match.url_name == 'platform_ai_settings' or request.resolver_match.url_name == 'platform_help_settings' or request.resolver_match.url_name == 'migration' or request.resolver_match.url_name == 'database_backup' %}open{% endif %}" data-nav-section>
+        <button type="button" class="sa-nav-toggle"><span><i data-lucide="settings-2"></i>تنظیمات و امنیت</span><i data-lucide="chevron-down"></i></button>
+        <div class="sa-nav-panel">
+          <a class="{% if request.resolver_match.url_name == 'platform_settings' %}active{% endif %}" href="{% url 'saas:platform_settings' %}"><i data-lucide="image"></i>هویت سایت و فاوآیکون</a>
+          <a class="{% if request.resolver_match.url_name == 'platform_site_status_settings' %}active{% endif %}" href="{% url 'saas:platform_site_status_settings' %}"><i data-lucide="construction"></i>دسترسی سایت و پیام مهم</a>
+          <a class="{% if request.resolver_match.url_name == 'migration' %}active{% endif %}" href="{% url 'saas:migration' %}"><i data-lucide="database-zap"></i>مهاجرت به ایران فیکسیت</a>
+          <a class="{% if request.resolver_match.url_name == 'database_backup' %}active{% endif %}" href="{% url 'saas:database_backup' %}"><i data-lucide="database-backup"></i>بکاپ کامل دیتابیس</a>
+          <a class="{% if request.resolver_match.url_name == 'platform_ai_settings' %}active{% endif %}" href="{% url 'saas:platform_ai_settings' %}"><i data-lucide="bot"></i>هوش مصنوعی</a>
+          <a class="{% if request.resolver_match.url_name == 'platform_help_settings' %}active{% endif %}" href="{% url 'saas:platform_help_settings' %}"><i data-lucide="book-open-check"></i>تنظیمات راهنما</a>
+          <a href="/admin/"><i data-lucide="settings-2"></i>تنظیمات فنی</a>
+        </div>
+      </section>
+    </nav>
+
+    <div class="sa-sidebar-footer">
+      <small>حساب سوپرادمین</small>
+      <b>{{ panel_owner_name|default:request.user.username }}</b>
+      {% if app_version %}<small>نسخه سامانه {{ app_version }}{% if current_panel_type %} | {{ current_panel_type }}{% endif %}</small>{% endif %}
+      <div class="sa-sidebar-actions"><a href="/">صفحه نخست</a><a class="sa-help-pulse" href="{% url 'repairs:help_center' %}">راهنما</a><a href="/logout/">خروج امن</a></div>
+    </div>
+  </aside>
+
+  <div class="sa-overlay" id="saOverlay"></div>
+
+  <main class="sa-main">
+    <header class="sa-topbar">
+      <div class="sa-topbar-start">
+        <button class="sa-menu-toggle" id="saMenuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false"><span aria-hidden="true" style="font-size:1.45rem;line-height:1">&#9776;</span></button>
+        <a class="sa-top-logo" href="{% url 'saas:dashboard' %}" aria-label="داشبورد سوپرادمین">{% if platform_branding.logo %}<img src="{{ platform_branding.logo.url }}?v={{ platform_branding.updated_at|date:'U' }}" alt="لوگوی سایت">{% else %}<span>IF</span>{% endif %}</a>
+        <div class="sa-page-heading"><small>{% block eyebrow %}مدیریت پلتفرم{% endblock %}</small><h1>{% block page_title %}داشبورد{% endblock %}</h1></div>
+      </div>
+      <div class="sa-top-actions">
+        <div class="sa-context-actions">{% block top_actions %}{% endblock %}</div>
+        {% if platform_sms_balance %}
+        <a class="sa-btn" href="{% url 'saas:platform_sms_settings' %}" title="موجودی پنل پیامکی">
+          <i data-lucide="wallet-cards"></i>
+          <span class="label">شارژ پنل پیامک: {{ platform_sms_balance.balance|money_fa }} {{ platform_sms_balance.unit }}</span>
+        </a>
+        {% endif %}
+        <a class="sa-btn primary sa-create-user" href="{% url 'saas:users' %}?create=1" title="ساخت حساب جدید"><i data-lucide="user-round-plus"></i><span class="label">ساخت کاربر</span></a>
+        <button class="sa-icon-action sa-theme-toggle" id="saThemeToggle" type="button" title="تغییر تم روشن و تیره" aria-label="تغییر تم روشن و تیره">
+          <svg class="sa-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="sa-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+        </button>
+        <button class="sa-icon-action" type="button" data-web-push-toggle title="فعال‌سازی اعلان در حالت آماده‌به‌کار" aria-label="فعال‌سازی اعلان پس‌زمینه" aria-pressed="false"><i data-lucide="smartphone" data-push-icon></i></button>
+        <div class="sa-notify-menu">
+          <button class="sa-icon-action" type="button" data-saas-notify-toggle title="اعلان‌های سوپرادمین" aria-label="اعلان‌های سوپرادمین" aria-expanded="false"><i data-lucide="bell-ring"></i><span class="sa-top-badge" data-realtime-badge {% if not saas_notification_count %}hidden{% endif %}>{{ saas_notification_count|default:0|digits_fa }}</span></button>
+          <div class="sa-notify-dropdown" data-saas-notify-panel>
+            <div class="sa-notify-head"><b>اعلان‌ها</b><small>{{ saas_notification_count|default:0|digits_fa }} مورد فعال</small></div>
+            {% for item in saas_notification_items %}
+              <a class="sa-notify-item" href="{{ item.href }}"><i data-lucide="{{ item.icon }}"></i><span><b>{{ item.title }}</b><small>{{ item.hint }}</small></span><strong>{{ item.count|digits_fa }}</strong></a>
+            {% empty %}
+              <div class="sa-notify-empty">اعلان فعالی ثبت نشده است.</div>
+            {% endfor %}
+          </div>
+        </div>
+        <a class="sa-icon-action" href="/" target="_blank" rel="noopener" title="مشاهده سایت" aria-label="مشاهده سایت"><i data-lucide="external-link"></i></a>
+        <div class="sa-user-chip">
+          <span class="sa-avatar"><i data-lucide="crown"></i></span>
+          <span class="sa-user-copy"><b>{{ panel_owner_name|default:request.user.username }}</b><small>سوپرادمین</small></span>
+          <a class="sa-user-logout" href="/logout/" title="خروج امن" aria-label="خروج امن"><i data-lucide="log-out"></i></a>
+        </div>
+      </div>
+    </header>
+
+    <section class="sa-content">
+      {% include 'partials/toastr_messages.html' %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</div>
+<button class="sa-back-to-top" type="button" aria-label="رفتن به ابتدای صفحه" title="رفتن به بالا"><i data-lucide="arrow-up"></i></button>
+<script src="{% static 'repairs/js/local-icons.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+{% include 'partials/platform_announcement_popup.html' %}
+<script src="{% static 'repairs/js/saas-admin.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/jalali-datepicker.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/suggestion-select.js' %}?v={{ app_version|default:'dev' }}"></script>
+<script src="{% static 'repairs/js/imei-input.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/password-toggle.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/maps.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/realtime-notifications.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/web-push.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script nonce="{{ request.csp_nonce }}">
+(()=>{
+ const root=document.documentElement,button=document.getElementById('saThemeToggle');
+ const apply=theme=>{root.dataset.saTheme=theme;button?.setAttribute('aria-pressed',theme==='dark'?'true':'false');};
+ apply(root.dataset.saTheme||'light');
+ button?.addEventListener('click',()=>{const next=root.dataset.saTheme==='dark'?'light':'dark';apply(next);try{localStorage.setItem('iranfixit-sa-theme',next)}catch(e){}});
+})();
+(()=>{const button=document.querySelector('.sa-back-to-top');const sync=()=>button?.classList.toggle('show',scrollY>700);addEventListener('scroll',sync,{passive:true});button?.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));sync();})();
+</script>
+{% block extra_scripts %}{% endblock %}
+{% include 'partials/idle_logout.html' %}
+</body>
+</html>

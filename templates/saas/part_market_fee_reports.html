@@ -1,0 +1,28 @@
+{% extends 'saas/base.html' %}
+{% load billing_extras %}
+{% block content %}
+<style>
+.pmf-page{display:grid;gap:16px;direction:rtl}.pmf-hero,.pmf-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm)}.pmf-hero{padding:20px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(130deg,var(--surface),var(--brand-weak))}.pmf-hero h1{margin:0;font-size:22px}.pmf-hero p{margin:7px 0 0;color:var(--muted);line-height:1.8}.pmf-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pmf-kpi{padding:16px}.pmf-kpi small{display:block;color:var(--muted);font-weight:900}.pmf-kpi b{display:block;margin-top:5px;font-size:23px}.pmf-filters{padding:14px;display:grid;grid-template-columns:minmax(200px,1fr) 200px 160px 160px auto;gap:9px;align-items:end}.pmf-filters label{display:grid;gap:5px;font-size:12px;font-weight:900;color:var(--muted)}.pmf-control{min-height:42px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 10px;font:inherit}.pmf-btn{min-height:42px;padding:0 14px;border:1px solid var(--brand);border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;cursor:pointer}.pmf-table-wrap{overflow:auto}.pmf-table{width:100%;border-collapse:collapse;min-width:1000px}.pmf-table th,.pmf-table td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}.pmf-table th{background:var(--surface-2);font-size:12px;color:var(--muted)}.pmf-table td{font-size:13px}.pmf-table code{direction:ltr;display:block;max-width:220px;overflow-wrap:anywhere;font-size:10px;color:var(--muted)}.pmf-muted{color:var(--muted);font-size:11px}.pmf-balance{white-space:nowrap;font-weight:900}.pmf-empty{padding:30px;text-align:center;color:var(--muted)}.pmf-pagination{padding:12px;display:flex;gap:8px;align-items:center;justify-content:center}.pmf-page-link{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);text-decoration:none;font-weight:900}@media(max-width:1000px){.pmf-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.pmf-hero{align-items:flex-start;flex-direction:column}.pmf-kpis{grid-template-columns:1fr 1fr}.pmf-kpi{padding:12px}.pmf-kpi b{font-size:18px}.pmf-filters{grid-template-columns:1fr}.pmf-page{gap:10px}}
+</style>
+<style>.pmf-page{--surface:var(--sa-surface);--surface-2:var(--sa-surface-2);--line:var(--sa-line);--shadow-sm:var(--sa-shadow);--brand-weak:var(--sa-surface-2);--muted:var(--sa-muted);--field:var(--sa-surface);--text:var(--sa-text);--brand:var(--sa-brand)}</style>
+<div class="pmf-page">
+  <header class="pmf-hero"><div><h1>گزارش کارمزد سامانه</h1><p>گزارش فقط‌خواندنی از اعتبار کسرشده برای اتصال دو طرف در بازار قطعه؛ این کارمزد، مبلغ فاکتور خریدوفروش نیست. مبلغ، تعمیرگاه، عامل و شناسهٔ درخواست برای پیگیری ثبت شده‌اند.</p></div></header>
+  <section class="pmf-kpis">
+    <article class="pmf-card pmf-kpi"><small>تعداد برداشت‌ها در فیلتر فعلی</small><b>{{ summary.count|digits_fa }}</b></article>
+    <article class="pmf-card pmf-kpi"><small>جمع کارمزد سامانه در فیلتر فعلی</small><b>{{ summary.total|money_fa }} تومان</b></article>
+  </section>
+  <form method="get" class="pmf-card pmf-filters">
+    <label>جستجو<input class="pmf-control" name="q" value="{{ filters.q }}" placeholder="تعمیرگاه، فضای کاری، شناسهٔ عملیات یا کاربر"></label>
+    <label>تعمیرگاه<select class="pmf-control" name="organization"><option value="">همهٔ تعمیرگاه‌ها</option>{% for org in organizations %}<option value="{{ org.id }}" {% if filters.organization|stringformat:'s' == org.id|stringformat:'s' %}selected{% endif %}>{{ org.name }}</option>{% endfor %}</select></label>
+    <label>از تاریخ<input class="pmf-control" type="date" name="from" value="{{ filters.from }}"></label>
+    <label>تا تاریخ<input class="pmf-control" type="date" name="to" value="{{ filters.to }}"></label>
+    <button class="pmf-btn" type="submit"><i data-lucide="filter"></i>اعمال فیلتر</button>
+  </form>
+  <section class="pmf-card pmf-table-wrap">
+    <table class="pmf-table"><thead><tr><th>زمان</th><th>تعمیرگاه</th><th>مبلغ کسرشده</th><th>اعتبار قبل ← بعد</th><th>درخواست / پیشنهاد</th><th>عامل</th><th>مرجع یکتا</th></tr></thead><tbody>
+      {% for row in rows %}<tr><td>{{ row.created_at|date:'Y-m-d H:i' }}</td><td><b>{{ row.organization.name }}</b><div class="pmf-muted">{{ row.source_schema_name }}</div></td><td><b>{{ row.amount_toman|money_fa }} تومان</b></td><td class="pmf-balance">{{ row.balance_before_toman|money_fa }} ← {{ row.balance_after_toman|money_fa }}</td><td>#{{ row.part_request_id|digits_fa }} / #{{ row.part_offer_id|digits_fa }}</td><td>{% if row.charged_by %}{{ row.charged_by.get_full_name|default:row.charged_by.username }}{% else %}کاربر حذف‌شده{% endif %}</td><td><code>{{ row.idempotency_key }}</code></td></tr>{% empty %}<tr><td colspan="7" class="pmf-empty">برداشتی با این فیلترها پیدا نشد.</td></tr>{% endfor %}
+    </tbody></table>
+    {% if page_count > 1 %}<nav class="pmf-pagination" aria-label="صفحه‌بندی">{% if page_number > 1 %}<a class="pmf-page-link" href="?{{ pagination_query }}&page={{ page_number|add:'-1' }}">قبلی</a>{% endif %}<span>{{ page_number|digits_fa }} از {{ page_count|digits_fa }}</span>{% if page_number < page_count %}<a class="pmf-page-link" href="?{{ pagination_query }}&page={{ page_number|add:'1' }}">بعدی</a>{% endif %}</nav>{% endif %}
+  </section>
+</div>
+{% endblock %}

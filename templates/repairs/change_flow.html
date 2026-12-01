@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load jalali %}
+{% load billing_extras %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'repairs/css/pages/repairs_change_flow.css' %}?v={{ app_version|default:'dev' }}">
+
+<div class="flow-page">
+    <section class="flow-head">
+        <div>
+            <div class="flow-title">جزئیات پذیرش و تغییر وضعیت تعمیر</div>
+            <div class="flow-sub">ابتدا خلاصه قبض را بررسی کنید؛ سپس فقط از لیست وضعیت بعدی را انتخاب و تایید کنید.</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap"><a class="back" href="{% url 'repairs:outsource_hub' %}?tab=incoming" title="واسپاری‌های دریافتی"><i data-lucide="inbox"></i>ورودی واسپاری</a><a class="back" href="{% url 'repairs:outsource_hub' %}?tab=outgoing" title="واسپاری‌های ارسالی"><i data-lucide="send"></i>ارسالی واسپاری</a><a class="back" href="/repairs/"><i data-lucide="arrow-right"></i>بازگشت به لیست</a></div>
+    </section>
+
+    <div class="flow-layout">
+        <aside class="panel">
+            <div class="panel-title">انتخاب وضعیت بعدی</div>
+            <form method="post" class="status-form">
+                {% csrf_token %}
+                <div class="status-options" role="radiogroup" aria-label="انتخاب وضعیت بعدی">
+                    <label class="status-option"><input type="radio" name="next_status" value="success" required><span class="status-radio-mark" aria-hidden="true"></span><span>موفق - ثبت هزینه‌ها و آماده تحویل</span></label>
+                    <label class="status-option"><input type="radio" name="next_status" value="outsourced"><span class="status-radio-mark" aria-hidden="true"></span><span>واسپاری به تعمیرگاه همکار</span></label>
+                    <label class="status-option"><input type="radio" name="next_status" value="waiting_part"><span class="status-radio-mark" aria-hidden="true"></span><span>منتظر قطعه</span></label>
+                    <label class="status-option"><input type="radio" name="next_status" value="waiting_coordination"><span class="status-radio-mark" aria-hidden="true"></span><span>منتظر هماهنگی</span></label>
+                    <label class="status-option"><input type="radio" name="next_status" value="failed"><span class="status-radio-mark" aria-hidden="true"></span><span>ناموفق</span></label>
+                    <label class="status-option"><input type="radio" name="next_status" value="no_action"><span class="status-radio-mark" aria-hidden="true"></span><span>بدون اقدام</span></label>
+                    <label class="status-option"><input type="radio" name="next_status" value="returned"><span class="status-radio-mark" aria-hidden="true"></span><span>برگشت به تعمیر / مرجوع</span></label>
+                </div>
+                <div class="status-help" id="statusHelp">با انتخاب وضعیت، مسیر بعدی نمایش داده می‌شود.</div>
+                <button class="btn btn-primary" type="submit"><i data-lucide="arrow-left"></i> تایید و ادامه</button>
+            </form>
+        </aside>
+
+        <section class="panel">
+            <div class="panel-title">خلاصه پذیرش</div>
+            <div class="summary-grid">
+                <div class="summary-item"><small>شماره قبض</small><b class="ltr">{{ repair.code }}</b></div>
+                <div class="summary-item"><small>وضعیت فعلی</small><b>{% if repair.status == "received" %}پذیرش اولیه{% elif repair.status == "waiting_coordination" %}منتظر هماهنگی{% elif repair.status == "waiting_part" %}منتظر قطعه{% elif repair.status == "checking" %}در حال بررسی{% elif repair.status == "repairing" %}در حال تعمیر{% elif repair.status == "outsourced" %}واسپاری به تعمیرگاه همکار{% elif repair.status == "done" %}آماده تحویل{% elif repair.status == "returned" %}مرجوع تعمیر{% elif repair.status == "delivered" %}بایگانی{% else %}{{ repair.status }}{% endif %}</b></div>
+                <div class="summary-item estimate-summary"><small>برآورد اولیهٔ هزینه تعمیر هنگام پذیرش</small><b>{{ repair.estimated_customer_cost|money_fa }} تومان</b></div>
+                <div class="summary-item"><small>نتیجه تعمیر</small><b>{{ repair.get_repair_result_display }}</b></div>
+                <div class="summary-item"><small>مشتری</small><b>{{ repair.device.customer.name }}</b></div>
+                <div class="summary-item"><small>موبایل</small><b class="ltr">{{ repair.device.customer.phone }}</b></div>
+                <div class="summary-item"><small>دستگاه</small><b>{{ repair.device.brand }} {{ repair.device.model }}</b></div>
+                <div class="summary-item"><small>شناسه دستگاه</small><b class="ltr">{% if repair.device.serial_number %}SN: {{ repair.device.serial_number }}{% else %}IMEI: {{ repair.device.imei|default:"000000000000000" }}{% endif %}</b></div>
+                <div class="summary-item"><small>تاریخ پذیرش</small><b>{{ repair.created_at|jalali_datetime }}</b></div>
+                <div class="summary-item"><small>لینک بررسی آنلاین</small><b class="no-fa-digits ltr" style="font-size:11px;word-break:break-all">{{ online_link }}</b></div>
+                {% if repair.result_note %}
+                <div class="summary-item span-3"><small>آخرین توضیح وضعیت</small><b>{{ repair.result_note }}</b></div>
+                {% endif %}
+            </div>
+
+            <div style="height:14px"></div>
+            <div class="panel-title">عیوب ثبت شده</div>
+            <div class="issue-list">
+                {% for item in items %}
+                <div class="issue-line"><b>{{ item.title }}</b><span>{{ item.repair_cost|floatformat:0 }} تومان</span></div>
+                {% empty %}
+                <div class="issue-line"><b>عیبی برای این قبض تفکیک نشده است.</b><span>-</span></div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script nonce="{{ request.csp_nonce }}">
+const descriptions={
+    success:'به صفحه ثبت هزینه‌ها می‌روید. برای هر عیب، قیمت خرید قطعه، سود قطعه، اجرت تعمیرکار، سود تعمیرگاه و هزینه‌ها ثبت می‌شود و پس از تایید، قبض آماده تحویل خواهد شد.',
+    outsourced:'به صفحه واسپاری می‌روید؛ تعمیرگاه مقصد فقط اطلاعات ضروری همین پرونده را می‌بیند و بعد از تکمیل، هزینه خود را برای شما ثبت می‌کند.',
+    waiting_part:'به فرم منتظر قطعه می‌روید. نوع قطعه ثبت می‌شود و امکان ثبت اعلان برای مشتری و تامین‌کنندگان وجود دارد.',
+    waiting_coordination:'به فرم منتظر هماهنگی می‌روید. علت هماهنگی انتخاب می‌شود و اعلان مشتری ثبت می‌گردد.',
+    failed:'به فرم تعمیر ناموفق می‌روید. پس از انتخاب علت، قبض آماده تحویل می‌شود.',
+    no_action:'به فرم بدون اقدام می‌روید. پس از انتخاب علت، قبض آماده تحویل می‌شود.',
+    returned:'به فرم برگشت به تعمیر می‌روید. علت مرجوع شدن ثبت می‌شود و پرونده دوباره برای بررسی باز می‌ماند.'
+};
+const help=document.getElementById('statusHelp');
+document.querySelectorAll('input[name="next_status"]').forEach((radio)=>radio.addEventListener('change',()=>{help.textContent=descriptions[radio.value]||'با انتخاب وضعیت، مسیر بعدی نمایش داده می‌شود.';}));
+if(window.lucide){lucide.createIcons();}
+</script>
+{% endblock %}

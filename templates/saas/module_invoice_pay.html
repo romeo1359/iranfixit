@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static billing_extras jalali %}
+{% block title %}پرداخت فاکتور سامانه{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'repairs/css/saas-invoice-pay.css' %}?v={{ app_version|default:'dev' }}">
+{% endblock %}
+{% block content %}
+<main class="saas-pay" dir="rtl">
+  <header class="pay-hero">
+    <div class="pay-hero__main">
+      <span class="pay-eyebrow"><i data-lucide="shield-check"></i> پرداخت امن و پیگیری‌پذیر</span>
+      <h1>پرداخت فاکتور</h1>
+      <p>روش پرداخت را انتخاب کنید. در پرداخت آنلاین، فاکتور پس از تأیید درگاه فعال می‌شود؛ رسید کارت‌به‌کارت پس از بررسی سوپرادمین تأیید خواهد شد.</p>
+      <div class="pay-steps" aria-label="مراحل پرداخت">
+        <span class="is-current"><b>۱</b> بررسی فاکتور</span><i data-lucide="chevron-left"></i>
+        <span><b>۲</b> پرداخت</span><i data-lucide="chevron-left"></i>
+        <span class="{% if invoice.is_settled %}is-done{% endif %}"><b>۳</b> فعال‌سازی</span>
+      </div>
+    </div>
+    <aside class="pay-amount-card">
+      <span>مبلغ نهایی</span>
+      <strong>{{ invoice.amount_toman|money_fa }} <small>تومان</small></strong>
+      <span class="pay-status"><i data-lucide="circle-dot"></i>{{ invoice.get_status_display }}</span>
+    </aside>
+  </header>
+
+  <div class="pay-layout">
+    <section class="pay-main-column">
+      <section class="pay-panel pay-invoice">
+        <header class="pay-panel__head"><span class="pay-icon"><i data-lucide="receipt-text"></i></span><div><h2>جزئیات فاکتور</h2><p>پیش از پرداخت، اطلاعات را بررسی کنید.</p></div></header>
+        <div class="pay-facts">
+          <div><span>شرح</span><b>{{ invoice.title }}</b></div>
+          <div><span>کسب‌وکار</span><b>{{ invoice.organization.name }}</b></div>
+          <div><span>نوع خرید</span><b>{% if invoice.kind == 'module' %}ماژول: {{ invoice.module.name }}{% elif invoice.kind == 'module_bundle' %}بستهٔ چندماژولی{% elif invoice.kind == 'sms_topup' %}شارژ پیامک{% else %}پلن: {{ invoice.plan.name }}{% endif %}</b></div>
+          <div><span>شناسه فاکتور</span><b class="pay-ltr">#{{ invoice.id }}</b></div>
+          {% if invoice.tracking_code %}<div><span>کد پیگیری</span><b class="pay-ltr">{{ invoice.tracking_code }}</b></div>{% endif %}
+        </div>
+        {% if invoice.items.all %}
+        <div class="pay-items"><h3>اقلام فاکتور</h3>{% for item in invoice.items.all %}<div class="pay-item"><span>{{ item.title }}</span><b>{{ item.amount_toman|money_fa }} تومان</b></div>{% endfor %}</div>
+        {% endif %}
+      </section>
+
+      <section class="pay-panel pay-methods">
+        <header class="pay-panel__head"><span class="pay-icon"><i data-lucide="wallet-cards"></i></span><div><h2>روش پرداخت</h2><p>پرداخت آنلاین یا ثبت واریز دستی را انتخاب کنید.</p></div></header>
+        {% if invoice.is_settled %}
+          <div class="pay-notice pay-notice--success"><i data-lucide="circle-check"></i><div><b>این فاکتور تسویه شده است</b><span>دسترسی یا اعتبار مربوط به فاکتور فعال شده است.</span></div></div>
+        {% elif card_transfer_proof and card_transfer_proof.status == 'submitted' %}
+          <div class="pay-notice pay-notice--pending"><i data-lucide="clock-3"></i><div><b>رسید کارت‌به‌کارت در انتظار بررسی است</b><span>کد پیگیری {{ card_transfer_proof.reference_code }} ثبت شده؛ برای جلوگیری از پرداخت تکراری، تا اعلام نتیجه روش دیگری انتخاب نکنید.</span></div></div>
+        {% else %}
+          <div class="pay-choice-grid">
+            <article class="pay-choice">
+              <div class="pay-choice__title"><span class="pay-choice__number">۱</span><div><h3>پرداخت آنلاین</h3><p>یکی از درگاه‌های فعال را انتخاب کنید.</p></div></div>
+              {% if gateways %}
+              <form method="post" class="pay-form" data-payment-form="online">
+                {% csrf_token %}<input type="hidden" name="payment_method" value="online">
+                <fieldset class="gateway-list"><legend class="sr-only">انتخاب درگاه پرداخت آنلاین</legend>
+                  {% for gateway in gateways %}
+                  <label class="gateway-option">
+                    <input type="radio" name="gateway" value="{{ gateway.gateway }}" {% if gateway.is_default or default_gateway.gateway == gateway.gateway %}checked{% endif %} required>
+                    <span class="gateway-option__mark"><i data-lucide="credit-card"></i></span>
+                    <span class="gateway-option__copy"><b>{{ gateway.get_gateway_display }}</b><small>اتصال امن به درگاه بانکی</small></span>
+                    {% if gateway.is_default %}<span class="gateway-default">پیشنهادی</span>{% endif %}
+                    <i class="gateway-check" data-lucide="circle-check"></i>
+                  </label>
+                  {% endfor %}
+                </fieldset>
+                <button class="pay-button pay-button--primary" type="submit"><i data-lucide="arrow-left"></i>ادامه به پرداخت آنلاین</button>
+              </form>
+              {% else %}
+              <div class="pay-empty"><i data-lucide="circle-alert"></i><span>درگاه آنلاین فعالی در دسترس نیست. در صورت نمایش، می‌توانید از کارت‌به‌کارت استفاده کنید.</span></div>
+              {% endif %}
+            </article>
+
+            {% if card_transfer.is_configured %}
+            <article class="pay-choice pay-choice--manual">
+              <div class="pay-choice__title"><span class="pay-choice__number">۲</span><div><h3>کارت‌به‌کارت</h3><p>واریز را انجام دهید و مشخصات تراکنش را ثبت کنید.</p></div></div>
+              <div class="transfer-card"><div><span>شماره کارت مقصد</span><b class="pay-ltr">{{ card_transfer.card_number }}</b></div><div><span>به نام</span><b>{{ card_transfer.account_holder }}</b></div>{% if card_transfer.bank_name %}<div><span>بانک</span><b>{{ card_transfer.bank_name }}</b></div>{% endif %}</div>
+              {% if card_transfer_proof and card_transfer_proof.status == 'rejected' %}<div class="pay-notice pay-notice--rejected"><i data-lucide="triangle-alert"></i><div><b>رسید قبلی تأیید نشد</b><span>{{ card_transfer_proof.review_note|default:'مشخصات را بررسی و رسید صحیح را دوباره ثبت کنید.' }}</span></div></div>{% endif %}
+              <form method="post" class="pay-form pay-transfer-form" data-payment-form="card-transfer">
+                {% csrf_token %}<input type="hidden" name="payment_method" value="card_transfer">
+                <div class="pay-notice pay-notice--rejected" role="alert"><i data-lucide="triangle-alert"></i><div><b>توجه: مبلغ باید دقیقاً مطابق فاکتور باشد</b><span>در صورت مغایرت مبلغ واریزی با مبلغ نهایی فاکتور، رسید تأیید نمی‌شود و دسترسی فعال نخواهد شد.</span></div></div>
+                <label class="pay-field"><span>مبلغی که واریز کرده‌اید <small>(تومان)</small></span><input class="pay-input pay-ltr money-input" name="amount_toman" data-money-input="true" inputmode="numeric" autocomplete="off" placeholder="{{ invoice.amount_toman|money_fa }}" required><small>مبلغ مورد انتظار: {{ invoice.amount_toman|money_fa }} تومان</small></label>
+                <div class="pay-field-row">
+                  <label class="pay-field"><span>تاریخ واریز <small>(شمسی)</small></span><input class="pay-input pay-ltr" name="transferred_date" data-jalali-datepicker placeholder="انتخاب از تقویم شمسی" autocomplete="off" required></label>
+                  <label class="pay-field"><span>ساعت واریز</span><input class="pay-input pay-ltr" name="transferred_time" type="time" required></label>
+                </div>
+                <label class="pay-field"><span>شماره پیگیری تراکنش</span><input class="pay-input pay-ltr" name="reference_code" maxlength="100" autocomplete="off" placeholder="شماره درج‌شده در رسید بانکی" required></label>
+                <button class="pay-button pay-button--manual" type="submit"><i data-lucide="send"></i>ثبت اطلاعات واریز برای بررسی</button>
+                <small class="pay-footnote"><i data-lucide="shield-check"></i>پس از ثبت رسید، فعال‌سازی فقط با بررسی و تأیید سوپرادمین انجام می‌شود.</small>
+              </form>
+            </article>
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
+    </section>
+
+    <aside class="pay-side-column">
+      <section class="pay-panel pay-summary">
+        <header class="pay-panel__head"><span class="pay-icon"><i data-lucide="list-checks"></i></span><div><h2>خلاصه مبلغ</h2><p>ریز محاسبه فاکتور</p></div></header>
+        <div class="pay-summary__rows"><div><span>جمع اقلام</span><b>{{ invoice.subtotal_toman|money_fa }} تومان</b></div>{% if invoice.discount_amount_toman %}<div class="is-discount"><span>تخفیف{% if invoice.discount_code %} · {{ invoice.discount_code.code }}{% endif %}</span><b>− {{ invoice.discount_amount_toman|money_fa }} تومان</b></div>{% endif %}{% if invoice.tax_amount_toman %}<div><span>مالیات و عوارض</span><b>{{ invoice.tax_amount_toman|money_fa }} تومان</b></div>{% endif %}<div class="pay-summary__total"><span>قابل پرداخت</span><b>{{ invoice.amount_toman|money_fa }} تومان</b></div></div>
+        <div class="pay-secure-note"><i data-lucide="lock-keyhole"></i><span>اطلاعات کارت بانکی شما در این سامانه ذخیره نمی‌شود.</span></div>
+      </section>
+      {% if invoice.paid_at %}<section class="pay-panel pay-settled"><i data-lucide="circle-check"></i><div><b>تسویه انجام شده</b><span>{{ invoice.paid_at|jalali_datetime }}</span></div></section>{% endif %}
+    </aside>
+  </div>
+</main>
+{% endblock %}

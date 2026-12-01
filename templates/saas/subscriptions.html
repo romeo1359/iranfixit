@@ -1,0 +1,32 @@
+{% extends 'saas/base.html' %}
+{% load billing_extras jalali %}
+{% block title %}اشتراک‌ها{% endblock %}
+{% block eyebrow %}درآمد و تمدید{% endblock %}
+{% block page_title %}مدیریت اشتراک حساب‌ها{% endblock %}
+{% block content %}
+<section class="sa-panel">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>ثبت یا تمدید اشتراک</h2><p>پلن، بازه استفاده و مبلغ قطعی قرارداد را برای هر حساب کسب‌وکار ثبت کنید.</p></div></div>
+  <form method="post" class="sa-form-grid">{% csrf_token %}
+    <input type="hidden" name="action" value="create">
+    <div class="sa-field"><label>حساب کسب‌وکار</label><select class="sa-control" name="organization_id" required>{% for org in organizations %}<option value="{{ org.id }}">{{ org.name }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>پلن محصول</label><select class="sa-control" name="plan_id" required>{% for plan in plans %}<option value="{{ plan.id }}">{{ plan.name }} — {{ plan.price_toman|money_fa }} تومان</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>وضعیت</label><select class="sa-control" name="status"><option value="active">فعال</option><option value="trial">آزمایشی</option></select></div>
+    <div class="sa-field"><label>مدت به روز</label><input class="sa-control" name="days" value="30" inputmode="numeric"></div>
+    <div class="sa-field"><label>مبلغ نهایی تومان</label><input class="sa-control sa-ltr" name="amount_toman" data-money-input="true" value="0" inputmode="numeric"></div>
+    <div class="sa-field sa-span-2"><label>یادداشت قرارداد</label><input class="sa-control" name="note"></div>
+    <div class="sa-field"><label>&nbsp;</label><button class="sa-btn primary">ثبت اشتراک</button></div>
+  </form>
+</section>
+<section class="sa-panel" style="margin-top:14px">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>تاریخچه و ویرایش دستی انقضای پنل</h2><p>تاریخ و وضعیت هر اشتراک را مستقیم اصلاح کنید.</p></div></div>
+  <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>حساب</th><th>پلن</th><th>وضعیت</th><th>شروع</th><th>پایان</th><th>مبلغ</th><th>ویرایش</th></tr></thead><tbody>
+  {% for sub in subscriptions %}<tr><td class="sa-primary-cell"><b>{{ sub.organization }}</b></td><td>{{ sub.plan }}</td><td>{{ sub.get_status_display }}</td><td>{{ sub.starts_at|jalali_date }}</td><td>{{ sub.ends_at|jalali_datetime }}</td><td>{{ sub.amount_toman|money_fa }}</td><td><form method="post" class="sa-inline-form">{% csrf_token %}<input type="hidden" name="action" value="edit_subscription"><input type="hidden" name="subscription_id" value="{{ sub.id }}"><input class="sa-control" type="datetime-local" name="ends_at" value="{{ sub.ends_at|date:'Y-m-d\TH:i' }}" required><select class="sa-control" name="status"><option value="active" {% if sub.status == 'active' %}selected{% endif %}>فعال</option><option value="trial" {% if sub.status == 'trial' %}selected{% endif %}>آزمایشی</option><option value="expired" {% if sub.status == 'expired' %}selected{% endif %}>منقضی</option><option value="cancelled" {% if sub.status == 'cancelled' %}selected{% endif %}>لغو</option></select><button class="sa-btn">ذخیره</button></form></td></tr>
+  {% empty %}<tr><td colspan="7" class="sa-empty">اشتراکی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="sa-panel" style="margin-top:14px">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>ویرایش دستی انقضای ماژول‌ها</h2><p>تاریخ و وضعیت هر ماژول را مستقل از پنل اصلاح کنید.</p></div></div>
+  <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>حساب</th><th>ماژول</th><th>وضعیت</th><th>انقضا</th><th>ویرایش</th></tr></thead><tbody>
+  {% for item in module_subscriptions %}<tr><td>{{ item.organization }}</td><td>{{ item.module }}</td><td>{{ item.get_status_display }}</td><td>{{ item.ends_at|jalali_datetime|default:'بدون انقضا' }}</td><td><form method="post" class="sa-inline-form">{% csrf_token %}<input type="hidden" name="action" value="edit_module"><input type="hidden" name="module_subscription_id" value="{{ item.id }}"><input class="sa-control" type="datetime-local" name="ends_at" value="{{ item.ends_at|date:'Y-m-d\TH:i' }}"><select class="sa-control" name="status"><option value="active" {% if item.status == 'active' %}selected{% endif %}>فعال</option><option value="expired" {% if item.status == 'expired' %}selected{% endif %}>منقضی</option><option value="cancelled" {% if item.status == 'cancelled' %}selected{% endif %}>لغو</option></select><button class="sa-btn">ذخیره</button></form></td></tr>
+  {% empty %}<tr><td colspan="5" class="sa-empty">ماژولی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+FROM iranfixit-202523-web
+
+USER root
+COPY --chown=django:django templates/public_home.html /app/templates/public_home.html
+COPY --chown=django:django repairs/static/repairs/css/public-home-cinematic.css /app/repairs/static/repairs/css/public-home-cinematic.css
+COPY --chown=django:django repairs/static/repairs/js/public-home-cinematic.js /app/repairs/static/repairs/js/public-home-cinematic.js
+COPY --chown=django:django repairs/static/vendor/gsap/gsap.min.js /app/repairs/static/vendor/gsap/gsap.min.js
+COPY --chown=django:django repairs/static/vendor/gsap/ScrollTrigger.min.js /app/repairs/static/vendor/gsap/ScrollTrigger.min.js
+COPY --chown=django:django repairs/static/repairs/js/pages/public_home.js /app/repairs/static/repairs/js/pages/public_home.js
+COPY --chown=django:django repairs/static/repairs/js/pages/public_home.2.js /app/repairs/static/repairs/js/pages/public_home.2.js
+COPY --chown=django:django blog/services.py /app/blog/services.py
+
+USER django
+EXPOSE 8008
+CMD ["daphne", "-b", "0.0.0.0", "-p", "8008", "config.asgi:application"]

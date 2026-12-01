@@ -1,0 +1,37 @@
+{% with public_brand=branding|default:platform_branding %}
+<a class="public-skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+<header class="public-header" id="top">
+  <div class="public-header-inner">
+    <a class="public-brand" href="/" aria-label="{{ public_brand.site_name|default:'ایران فیکسیت' }}، صفحهٔ نخست">
+      <span class="public-brand-mark">
+        {% if public_brand.logo %}
+          <img src="{{ public_brand.logo.url }}?v={{ public_brand.updated_at|date:'U' }}" alt="" width="44" height="44" fetchpriority="high">
+        {% else %}<span aria-hidden="true">IF</span>{% endif %}
+      </span>
+      <span class="public-brand-copy"><strong>{{ public_brand.site_name|default:'ایران فیکسیت' }}</strong><small>سامانهٔ یکپارچهٔ تعمیرات موبایل</small></span>
+    </a>
+
+    <button class="public-nav-toggle" type="button" aria-expanded="false" aria-controls="public-primary-nav" aria-label="باز کردن منوی سایت">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="public-nav" id="public-primary-nav" aria-label="ناوبری اصلی" data-public-nav>
+      <a href="{% url 'public_home' %}"{% if request.resolver_match.url_name == 'public_home' %} aria-current="page"{% endif %}>خانه</a>
+      <a href="{% url 'online_repair_request' %}"{% if request.resolver_match.url_name == 'online_repair_request' %} aria-current="page"{% endif %}>استعلام هزینه تعمیر</a>
+      <a href="{% url 'public_theft_report' %}"{% if 'theft' in request.resolver_match.url_name %} aria-current="page"{% endif %}>ثبت گوشی سرقتی</a>
+      <a href="{% url 'public_tracking_hub' %}"{% if 'tracking' in request.resolver_match.url_name %} aria-current="page"{% endif %}>پیگیری درخواست</a>
+      <a href="{% url 'public_auctions' %}"{% if 'auction' in request.resolver_match.url_name %} aria-current="page"{% endif %}>مزایده</a>
+      <a href="{% url 'public_workshop_search' %}"{% if 'workshop' in request.resolver_match.url_name or request.resolver_match.url_name == 'public_technician_search' %} aria-current="page"{% endif %}>تعمیرگاه‌ها</a>
+      <a href="/blog/"{% if request.resolver_match.namespace == 'blog' %} aria-current="page"{% endif %}>وبلاگ</a>
+      <div class="public-nav-actions">
+        {% if request.user.is_authenticated %}
+          <a class="public-button public-button--quiet" href="{{ public_account_url|default:'/account/' }}">پنل کاربری</a>
+        {% else %}
+          <a class="public-nav-login" href="{% url 'public_login' %}">ورود</a>
+          <a class="public-button public-button--primary" href="{% url 'public_register' %}">ساخت حساب</a>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
+</header>
+{% endwith %}

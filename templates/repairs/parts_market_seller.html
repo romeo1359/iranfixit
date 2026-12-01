@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static billing_extras jalali %}
+{% block title %}{% if supplier_archive_mode %}بایگانی درخواست‌های قطعه{% else %}نیازمندی‌های قطعه{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'repairs/css/supplier-parts-market.css' %}?v={{ app_version|default:'dev' }}"><style>.supplier-page label:has(>input[data-free-shipping]){grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer}.supplier-page label:has(>input[data-free-shipping]) input{width:18px;height:18px;accent-color:var(--brand)}.supplier-page label:has(>input[data-free-shipping]) small{margin-inline-start:auto;color:var(--muted)}</style>{% endblock %}
+{% block content %}
+<div class="supplier-page ifx-page" dir="rtl">
+  <section class="supplier-commandbar" aria-label="نیازمندی‌های تأمین‌کننده">
+    <div class="supplier-command-title">
+      <span class="supplier-command-icon"><i data-lucide="package-search"></i></span>
+      <div>
+        <h1>{% if supplier_archive_mode %}بایگانی درخواست‌های قطعه{% else %}نیازمندی‌های قطعه{% endif %}</h1>
+        <p><b>{{ seller.name|default:supplier_org.name|default:'تأمین‌کننده' }}</b><span><i data-lucide="map-pin"></i>{{ seller_location.city|default:'شهر ثبت نشده' }}{% if seller_location.province %}، {{ seller_location.province }}{% endif %}</span></p>
+      </div>
+    </div>
+    <div class="supplier-command-actions">
+      <a class="ifx-btn" href="{% url 'repairs:supplier_dashboard' %}"><i data-lucide="layout-dashboard"></i><span>داشبورد</span></a>
+      <a class="ifx-btn" href="{% url 'repairs:supplier_store_profile' %}"><i data-lucide="store"></i><span>پروفایل</span></a>
+      <a class="ifx-btn" href="{% url 'repairs:supplier_settings' %}"><i data-lucide="settings-2"></i><span>تنظیمات</span></a>
+      {% if supplier_archive_mode %}<a class="ifx-btn" href="{% url 'repairs:parts_market' %}"><i data-lucide="arrow-right"></i><span>بازگشت به درخواست‌های فعال</span></a>{% else %}<a class="ifx-btn" href="{% url 'repairs:parts_market' %}?archive=1"><i data-lucide="archive"></i><span>بایگانی درخواست‌ها</span></a>{% endif %}
+      <span class="supplier-live" {% if supplier_archive_mode %}hidden{% endif %}><i></i> بازار زنده</span>
+      <a class="ifx-btn" href="{% url 'repairs:parts_market' %}" title="تازه‌سازی درخواست‌ها"><i data-lucide="refresh-cw"></i><span>تازه‌سازی</span></a>
+      <a class="ifx-btn" href="{% url 'saas:supplier_module_catalog' %}"><i data-lucide="blocks"></i><span>ماژول‌ها</span></a>
+    </div>
+  </section>
+
+  <section class="supplier-store-summary ifx-card" hidden>
+    <div class="supplier-report-head"><div><b>پروفایل فروشگاه</b><small>{{ seller.city|default:'شهر ثبت نشده' }}{% if seller.province %}، {{ seller.province }}{% endif %} · {{ seller.working_hours|default:'زمان پاسخ‌گویی ثبت نشده' }}</small></div><i data-lucide="store"></i></div>
+    <div class="supplier-hero-actions" style="margin-top:10px"><a class="ifx-btn ifx-btn-primary" href="{% url 'repairs:supplier_store_profile' %}"><i data-lucide="pen-line"></i><span>پروفایل</span></a></div>
+  </section>
+
+  <section class="supplier-store ifx-card" id="supplierStore" aria-label="فروشگاه من" hidden>
+    <div class="supplier-report-head"><div><b>فروشگاه من</b><small>اطلاعات تماس، زمان پاسخ‌گویی و وضعیت مراجعه حضوری که تعمیرگاه‌ها هنگام هماهنگی می‌بینند.</small></div><i data-lucide="store"></i></div>
+    <form method="post" class="supplier-search" style="grid-template-columns:repeat(4,minmax(0,1fr));align-items:end">
+      {% csrf_token %}<input type="hidden" name="action" value="seller_profile_save">
+      <label class="ifx-field"><span>نام فروشگاه</span><input class="ifx-control" name="name" value="{{ seller.name }}" required></label>
+      <label class="ifx-field"><span>موبایل/تماس</span><input class="ifx-control ltr" name="phone" value="{{ seller.phone }}"></label>
+      <label class="ifx-field"><span>ایمیل</span><input class="ifx-control ltr" name="email" value="{{ seller.email }}"></label>
+      <label class="ifx-field"><span>زمان پاسخ‌گویی</span><input class="ifx-control" name="working_hours" value="{{ seller.working_hours }}" placeholder="مثلاً شنبه تا پنجشنبه ۱۰ تا ۲۰"></label>
+      <label class="ifx-field"><span>استان</span><select class="ifx-control" name="province" data-seller-province><option value="">انتخاب استان</option>{% for province in iran_provinces %}<option value="{{ province.name }}" {% if seller.province == province.name %}selected{% endif %}>{{ province.name }}</option>{% endfor %}</select></label>
+      <label class="ifx-field"><span>شهر</span><select class="ifx-control" name="city" data-seller-city data-current-city="{{ seller.city|default:'' }}"><option value="">انتخاب شهر</option>{% if seller.city %}<option value="{{ seller.city }}" selected>{{ seller.city }}</option>{% endif %}</select></label>
+      <label class="ifx-field" style="grid-column:span 2"><span>آدرس فروشگاه</span><input class="ifx-control" name="address" value="{{ seller.address }}"></label>
+      <label class="ifx-field"><span>عرض جغرافیایی</span><input class="ifx-control ltr" name="latitude" inputmode="decimal" value="{{ seller.latitude|default_if_none:'' }}"></label>
+      <label class="ifx-field"><span>طول جغرافیایی</span><input class="ifx-control ltr" name="longitude" inputmode="decimal" value="{{ seller.longitude|default_if_none:'' }}"></label>
+      <label class="ifx-field" style="grid-column:span 2"><span>معرفی کوتاه فروشگاه</span><textarea class="ifx-control" name="store_description" rows="3" placeholder="نوع قطعات، برندهای اصلی، شرایط همکاری">{{ seller.store_description }}</textarea></label>
+      <label class="ifx-field" style="grid-column:span 2"><span>توضیحات هماهنگی</span><textarea class="ifx-control" name="note" rows="3" placeholder="مثلاً قبل از مراجعه تماس گرفته شود">{{ seller.note }}</textarea></label>
+      <label class="ifx-field" style="align-self:center"><span>مراجعه حضوری</span><span class="ifx-control" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="is_open_for_visits" {% if seller.is_open_for_visits %}checked{% endif %}> امکان مراجعه حضوری دارد</span></label>
+      <button class="ifx-btn ifx-btn-primary" type="submit"><i data-lucide="save"></i><span>ذخیره فروشگاه من</span></button>
+    </form>
+  </section>
+
+  {% if open_saas_invoices %}
+  <section class="ifx-next-action supplier-next-action invoice-alert-section">
+    <div><b>فاکتور پرداخت‌نشده دارید</b><p>فعال‌سازی ماژول یا پلن خریداری‌شده بعد از پرداخت موفق یا تأیید دستی انجام می‌شود.</p><div class="supplier-module-strip">{% for invoice in open_saas_invoices %}<span>#{{ invoice.id }} · {{ invoice.title }} · {{ invoice.amount_toman|money_fa }} تومان</span>{% endfor %}</div></div>
+    <a class="ifx-btn ifx-btn-primary" href="{% url 'saas:supplier_module_catalog' %}">مشاهده و پرداخت</a>
+  </section>
+  {% endif %}
+
+  <section class="supplier-filter ifx-card" aria-label="فیلتر درخواست‌های قطعه">
+    <form method="get" class="supplier-search">
+      {% if supplier_archive_mode %}<input type="hidden" name="archive" value="1">{% endif %}
+      <label class="ifx-field"><span>جستجوی همه درخواست‌ها</span><span class="control-icon"><i data-lucide="search"></i><input class="ifx-control" name="q" value="{{ filters.q }}" placeholder="نام قطعه، برند، مدل، شهر یا استان"></span></label>
+      <label class="ifx-field"><span>دسته قطعه</span><select class="ifx-control" name="part_category"><option value="">همه دسته‌ها</option>{% for cat in part_category_choices %}<option value="{{ cat.name }}" {% if filters.part_category == cat.name %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}</select></label>
+      <button class="ifx-btn ifx-btn-primary" type="submit"><i data-lucide="sliders-horizontal"></i><span>اعمال فیلتر</span></button>
+      {% if filters.q or filters.part_category %}<a class="ifx-btn filter-reset" href="{% url 'repairs:parts_market' %}{% if supplier_archive_mode %}?archive=1{% endif %}"><i data-lucide="x"></i><span>پاک کردن</span></a>{% endif %}
+    </form>
+    <div class="supplier-expiry-note"><i data-lucide="clock-3"></i><span>{% if supplier_archive_mode %}درخواست‌های این صفحه بیش از ۴۸ ساعت از ثبتشان گذشته است؛ برای سابقه و پیگیری نگهداری می‌شوند و پیشنهاد جدید نمی‌پذیرند.{% else %}درخواست‌ها تا ۴۸ ساعت پس از ثبت در بازار فعال هستند؛ بعد از آن به بایگانی منتقل می‌شوند.{% endif %}</span><small id="supplier-market-updated">{% if not supplier_archive_mode %}به‌روزرسانی خودکار فعال است{% endif %}</small></div>
+  </section>
+
+  <section class="supplier-lanes" id="supplierRequests" aria-label="درخواست‌های قطعه">
+    <article class="supplier-lane lane-city ifx-card" id="supplierCity" data-lane>
+      <header class="lane-head"><div class="lane-title"><span class="lane-icon"><i data-lucide="navigation"></i></span><div><h2>شهر خودم</h2><p>بهترین گزینه برای تحویل سریع</p></div></div><span class="lane-count">{{ nearby_count }} درخواست</span></header>
+      <label class="lane-search"><i data-lucide="search"></i><input type="search" data-lane-search placeholder="جستجو در شهر خودم" aria-label="جستجو در درخواست‌های شهر"></label>
+      <div class="lane-list" data-vertical-ticker>{% for row in city_rows %}{% include 'repairs/partials/part_request_seller_card.html' %}{% empty %}<div class="ifx-empty">در شهر شما درخواست باز وجود ندارد.</div>{% endfor %}<div class="lane-search-empty" hidden>درخواستی با این عبارت پیدا نشد.</div></div>
+    </article>
+    <article class="supplier-lane lane-province ifx-card" id="supplierProvince" data-lane>
+      <header class="lane-head"><div class="lane-title"><span class="lane-icon"><i data-lucide="map"></i></span><div><h2>استان خودم</h2><p>مناسب ارسال سریع بین‌شهری</p></div></div><span class="lane-count">{{ province_count }} درخواست</span></header>
+      <label class="lane-search"><i data-lucide="search"></i><input type="search" data-lane-search placeholder="جستجو در استان خودم" aria-label="جستجو در درخواست‌های استان"></label>
+      <div class="lane-list" data-vertical-ticker>{% for row in province_rows %}{% include 'repairs/partials/part_request_seller_card.html' %}{% empty %}<div class="ifx-empty">در استان شما درخواست باز وجود ندارد.</div>{% endfor %}<div class="lane-search-empty" hidden>درخواستی با این عبارت پیدا نشد.</div></div>
+    </article>
+    <article class="supplier-lane lane-country ifx-card" id="supplierCountry" data-lane>
+      <header class="lane-head"><div class="lane-title"><span class="lane-icon"><i data-lucide="globe-2"></i></span><div><h2>کل کشور</h2><p>مناسب ارسال پستی و باربری</p></div></div><span class="lane-count">{{ country_count }} درخواست</span></header>
+      <label class="lane-search"><i data-lucide="search"></i><input type="search" data-lane-search placeholder="جستجو در کل کشور" aria-label="جستجو در درخواست‌های کشور"></label>
+      <div class="lane-list" data-vertical-ticker>{% for row in country_rows %}{% include 'repairs/partials/part_request_seller_card.html' %}{% empty %}<div class="ifx-empty">درخواست سراسری بازی وجود ندارد.</div>{% endfor %}<div class="lane-search-empty" hidden>درخواستی با این عبارت پیدا نشد.</div></div>
+    </article>
+  </section>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="supplier-pagination" aria-label="صفحه‌بندی درخواست‌های قطعه">
+    {% if page_obj.has_previous %}<a class="ifx-btn" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q|urlencode }}&part_category={{ filters.part_category|urlencode }}{% if supplier_archive_mode %}&archive=1{% endif %}"><i data-lucide="chevron-right"></i><span>قبلی</span></a>{% else %}<span class="ifx-btn is-disabled">قبلی</span>{% endif %}
+    <span>صفحه <b>{{ page_obj.number|digits_fa }}</b> از {{ page_obj.paginator.num_pages|digits_fa }} · {{ supplier_report.visible_requests|digits_fa }} درخواست</span>
+    {% if page_obj.has_next %}<a class="ifx-btn" href="?page={{ page_obj.next_page_number }}&q={{ filters.q|urlencode }}&part_category={{ filters.part_category|urlencode }}{% if supplier_archive_mode %}&archive=1{% endif %}"><span>بعدی</span><i data-lucide="chevron-left"></i></a>{% else %}<span class="ifx-btn is-disabled">بعدی</span>{% endif %}
+  </nav>
+  {% endif %}
+
+  <div class="supplier-footnote"><i data-lucide="shield-check"></i><span>برای حفظ حریم خصوصی، فقط اطلاعات لازم برای قیمت‌دهی در اختیار تأمین‌کننده قرار می‌گیرد.</span></div>
+  {% if platform_part_chat_enabled %}{% include 'repairs/partials/part_chat_drawer.html' %}{% endif %}
+</div>
+{{ iran_city_map|json_script:"market-seller-city-map" }}
+<script nonce="{{ request.csp_nonce }}">
+(function(){
+  const province=document.querySelector('[data-seller-province]');
+  const city=document.querySelector('[data-seller-city]');
+  const source=document.getElementById('market-seller-city-map');
+  if(!province||!city||!source)return;
+  const cityMap=JSON.parse(source.textContent||'{}');
+  function fill(){const current=city.dataset.currentCity||city.value||'';city.innerHTML='<option value="">انتخاب شهر</option>';(cityMap[province.value]||[]).forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;if(name===current)o.selected=true;city.appendChild(o);});if(current&&!Array.from(city.options).some(o=>o.value===current)){const o=document.createElement('option');o.value=current;o.textContent=current;o.selected=true;city.appendChild(o);}city.dataset.currentCity='';}
+  province.addEventListener('change',()=>{city.dataset.currentCity='';fill();});fill();
+})();
+</script>
+<script nonce="{{ request.csp_nonce }}">
+function normalizeDigitsFa(v){return (v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
+function formatMoneyInput(input){const raw=normalizeDigitsFa(input.value).replace(/[^0-9]/g,'');input.value=raw?Number(raw).toLocaleString('fa-IR'):'';}
+function setModal(modal,show,opener){
+  if(!modal)return;
+  modal.classList.toggle('show',show);modal.setAttribute('aria-hidden',show?'false':'true');
+  document.body.classList.toggle('supplier-modal-open',show);
+  if(show){modal._opener=opener;setTimeout(()=>modal.querySelector('[name="unit_price"]')?.focus(),100);}
+  else{modal._opener?.focus();}
+}
+document.addEventListener('input',e=>{if(e.target.matches('.money-input'))formatMoneyInput(e.target);});
+document.addEventListener('click',function(e){
+  const cardBtn=e.target.closest('[data-card-toggle]');
+  if(cardBtn){const card=cardBtn.closest('.supplier-request-card');const open=card?.classList.toggle('open');cardBtn.setAttribute('aria-expanded',open?'true':'false');}
+  const offerBtn=e.target.closest('[data-offer-toggle]');
+  if(offerBtn){setModal(document.getElementById(offerBtn.dataset.offerToggle),true,offerBtn);}
+  const close=e.target.closest('[data-offer-close]');if(close){setModal(close.closest('[data-offer-modal]'),false);}
+  if(e.target.matches('[data-offer-modal]'))setModal(e.target,false);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const modal=document.querySelector('[data-offer-modal].show');if(modal)setModal(modal,false);}});
+function syncDeliveryDate(select){const form=select.closest('form');const wrap=form?.querySelector('[data-delivery-date-wrap]');if(wrap)wrap.hidden=select.value!=='date';}
+document.addEventListener('change',e=>{if(e.target.matches('[data-delivery-speed]'))syncDeliveryDate(e.target);});
+document.querySelectorAll('[data-delivery-speed]').forEach(syncDeliveryDate);
+function syncFreeShipping(checkbox){const form=checkbox.closest('form');const cost=form?.querySelector('[data-shipping-cost]');if(!cost)return;cost.disabled=checkbox.checked;if(checkbox.checked)cost.value='0';}
+document.querySelectorAll('[data-free-shipping]').forEach(syncFreeShipping);
+document.addEventListener('change',e=>{if(e.target.matches('[data-free-shipping]'))syncFreeShipping(e.target);});
+function applyLaneFilter(lane,term){
+  if(!lane)return;let visible=0;const normalized=(term||'').trim().toLocaleLowerCase('fa-IR');
+  lane.querySelectorAll('.supplier-request-card').forEach(card=>{const match=!normalized||card.textContent.toLocaleLowerCase('fa-IR').includes(normalized);card.hidden=!match;if(match)visible++;});
+  lane.querySelectorAll('.supplier-ad').forEach(ad=>ad.hidden=Boolean(normalized));
+  const empty=lane.querySelector('.lane-search-empty');if(empty)empty.hidden=!normalized||visible>0;
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-lane-search]'))applyLaneFilter(e.target.closest('[data-lane]'),e.target.value);});
+(function initSupplierMarketLiveUpdates(){
+  if(!document.querySelector('.supplier-live:not([hidden])'))return;
+  let busy=false;
+  function updateRequestDeadlines(){
+    let expired=false;document.querySelectorAll('[data-request-expires]').forEach(el=>{const left=new Date(el.dataset.requestExpires).getTime()-Date.now();if(left<=0){el.textContent='در حال انتقال به بایگانی';el.classList.add('is-expiring');expired=true;return;}const hours=Math.floor(left/3600000),minutes=Math.floor((left%3600000)/60000);el.textContent=`${hours.toLocaleString('fa-IR')}ساعت و ${minutes.toLocaleString('fa-IR')}دقیقه`;});return expired;
+  }
+  async function refresh(){
+    if(busy||document.hidden||document.querySelector('[data-offer-modal].show'))return;
+    const focused=document.activeElement;
+    if(focused&&document.querySelector('.supplier-page')?.contains(focused)&&(/^(INPUT|SELECT|TEXTAREA)$/.test(focused.tagName)||focused.isContentEditable))return;
+    const oldLanes=document.querySelector('.supplier-lanes');if(!oldLanes)return;
+    const url=new URL(location.href);url.hash='';url.searchParams.set('fragment','market');
+    busy=true;
+    try{
+      const response=await fetch(url.toString(),{headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'},cache:'no-store'});
+      if(!response.ok)return;const data=await response.json();if(!data.ok||!data.html)return;
+      const parsed=new DOMParser().parseFromString(data.html,'text/html');
+      const nextLanes=parsed.querySelector('.supplier-lanes');
+      if(!nextLanes)return;
+      const states=[...oldLanes.querySelectorAll('[data-lane]')].map(lane=>({id:lane.id,scroll:lane.querySelector('.lane-list')?.scrollTop||0,term:lane.querySelector('[data-lane-search]')?.value||'',open:[...lane.querySelectorAll('.supplier-request-card.open')].map(card=>card.dataset.requestKey)}));
+      oldLanes.replaceWith(nextLanes);
+      states.forEach(state=>{const lane=document.getElementById(state.id);if(!lane)return;const list=lane.querySelector('.lane-list'),search=lane.querySelector('[data-lane-search]');if(list)list.scrollTop=state.scroll;if(search){search.value=state.term;applyLaneFilter(lane,state.term);}state.open.forEach(key=>lane.querySelector(`[data-request-key="${CSS.escape(key)}"]`)?.classList.add('open'));});
+      updateRequestDeadlines();
+      const updated=document.getElementById('supplier-market-updated');if(updated){const now=new Date();updated.textContent=`تازه شد: ${now.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}`;}
+      window.lucide?.createIcons?.();
+    }catch(_){const updated=document.getElementById('supplier-market-updated');if(updated)updated.textContent='به‌روزرسانی موقتاً انجام نشد';}
+    finally{busy=false;}
+  }
+  window.setInterval(refresh,45000);
+  window.setInterval(()=>{if(updateRequestDeadlines())refresh();},60000);
+  document.addEventListener('iranfixit:notification',event=>{if(['part_request','part_offer_status'].includes(event.detail?.event))refresh();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+})();
+(function initOfferTimers(){document.querySelectorAll('[data-offer-expires]').forEach(el=>{const end=new Date(el.dataset.offerExpires).getTime();const tick=()=>{const diff=end-Date.now();if(diff<=0){el.textContent='منقضی شده؛ برای تمدید ویرایش کنید';el.classList.add('expired');return;}const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);el.textContent=`اعتبار: ${h.toLocaleString('fa-IR')} ساعت و ${m.toLocaleString('fa-IR')} دقیقه`;};tick();setInterval(tick,60000);});})();
+</script>
+{% endblock %}

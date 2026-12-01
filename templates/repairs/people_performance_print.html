@@ -1,0 +1,40 @@
+{% load static jalali billing_extras %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>گزارش عملکرد {{ person_name }} | ایران فیکسیت</title>
+  {% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+  <style>
+    :root{--brand:#263c68;--brand-soft:#eef2f8;--ink:#172033;--muted:#647084;--line:#d9e0ea;--paper:#fff;--screen:#eef1f5}
+    *{box-sizing:border-box}body{margin:0;background:var(--screen);color:var(--ink);font-family:var(--iranfixit-font),Tahoma,sans-serif;font-size:12px;line-height:1.8}
+    .toolbar{width:min(210mm,calc(100% - 24px));margin:16px auto 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}.toolbar p{margin:0;color:var(--muted)}
+    .toolbar-actions{display:flex;gap:8px}.toolbar a,.toolbar button{min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:6px 13px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}.toolbar button{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .sheet{position:relative;isolation:isolate;overflow:hidden;width:min(210mm,calc(100% - 24px));min-height:297mm;margin:0 auto 20px;padding:15mm 14mm 13mm;background:var(--paper);box-shadow:0 12px 38px rgba(20,32,52,.12)}
+    .watermark{position:absolute;z-index:-1;inset:42% 0 auto;text-align:center;color:rgba(38,60,104,.035);font-size:74px;font-weight:950;transform:rotate(-28deg);pointer-events:none;white-space:nowrap}
+    .report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid var(--brand);padding-bottom:12px}.identity{display:flex;align-items:center;gap:12px}.brand-mark{width:43px;height:43px;border-radius:13px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:950;letter-spacing:-1px}.brand-name{font-size:16px;font-weight:950;color:var(--brand)}.brand-caption{font-size:10px;color:var(--muted)}
+    .report-title{text-align:left}.report-title h1{margin:0;color:var(--brand);font-size:20px}.report-title p{margin:3px 0;color:var(--muted)}.person-block{margin:14px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fafbfd;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}.person-block div{min-width:0}.person-block small{display:block;color:var(--muted);font-size:10px}.person-block b{display:block;font-size:12px;overflow-wrap:anywhere}
+    .table-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:14px 0 6px}.table-title h2{margin:0;font-size:13px}.table-title span{color:var(--muted);font-size:10px}.table-wrap{width:100%}.performance-table{width:100%;border-collapse:collapse;table-layout:fixed}.performance-table th,.performance-table td{border:1px solid var(--line);padding:7px 6px;text-align:right;vertical-align:top;overflow-wrap:anywhere}.performance-table th{background:var(--brand-soft);color:var(--brand);font-size:10px;font-weight:950}.performance-table td{font-size:10px}.performance-table tbody tr:nth-child(even){background:#fafbfd}.performance-table .number{width:7%;text-align:center}.performance-table .date{width:16%}.performance-table .kind{width:14%}.performance-table .reference{width:16%}.performance-table .amount{width:17%;white-space:nowrap;font-weight:900}.performance-empty{text-align:center!important;padding:25px!important;color:var(--muted)}
+    .report-foot{display:flex;justify-content:space-between;gap:12px;margin-top:13px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}.privacy-note{margin-top:10px;color:var(--muted);font-size:9px}
+    @page{size:A4 portrait;margin:10mm}
+    @media(max-width:680px){.toolbar{align-items:stretch;flex-direction:column}.toolbar-actions{display:grid;grid-template-columns:1fr 1fr}.sheet{width:100%;min-height:0;margin:0;padding:18px 12px;overflow-x:auto}.report-head{align-items:flex-start}.report-title h1{font-size:16px}.person-block{grid-template-columns:1fr 1fr}.table-wrap{overflow-x:auto}.performance-table{min-width:720px}}
+    @media print{html,body{width:100%;min-height:0;background:#fff!important;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none!important}.sheet{width:auto;min-height:0;margin:0;padding:0;overflow:visible;box-shadow:none}.watermark{color:rgba(38,60,104,.04)}.report-head,.person-block,.table-title,.performance-table thead{break-inside:avoid;page-break-inside:avoid}.performance-table{font-size:9pt}.performance-table thead{display:table-header-group}.performance-table tr{break-inside:avoid;page-break-inside:avoid}.performance-table th,.performance-table td{padding:5px 4px;font-size:8.5pt}.report-foot{position:fixed;bottom:-5mm;left:0;right:0}.privacy-note{font-size:8pt}a{color:inherit;text-decoration:none}}
+  </style>
+</head>
+<body>
+  <nav class="toolbar" aria-label="عملیات گزارش"><p>پیش‌نمایش چاپ A4 · گزارش مالی و عملکرد این همکار</p><div class="toolbar-actions"><a href="javascript:history.back()">بازگشت</a><button type="button" data-print-page>چاپ / ذخیره PDF</button></div></nav>
+  <main class="sheet">
+    <div class="watermark" aria-hidden="true">IRANFIXIT</div>
+    <header class="report-head"><div class="identity"><div class="brand-mark">IF</div><div><div class="brand-name">ایران فیکسیت</div><div class="brand-caption">سامانه یکپارچه تعمیرگاه موبایل</div></div></div><div class="report-title"><h1>گزارش عملکرد همکار</h1><p>رویدادهای ثبت‌شده در پرونده</p></div></header>
+    <section class="person-block" aria-label="مشخصات همکار"><div><small>نام همکار</small><b>{{ person_name }}</b></div><div><small>شماره تماس</small><b dir="ltr">{{ person_phone|default:"ثبت نشده" }}</b></div><div><small>زمان تهیه گزارش</small><b>{% now "Y/m/d H:i" %}</b></div></section>
+    <div class="table-title"><h2>گردش پذیرش‌ها، دریافت‌ها و پرداخت‌ها</h2><span>مبالغ مطابق رویداد ثبت‌شده هستند</span></div>
+    <div class="table-wrap"><table class="performance-table"><thead><tr><th class="number">ردیف</th><th class="date">تاریخ و ساعت</th><th class="kind">نوع رویداد</th><th class="reference">شماره قبض / مرجع</th><th>شرح</th><th class="amount">مبلغ</th></tr></thead><tbody>
+      {% for row in performance_rows %}<tr><td class="number">{{ forloop.counter|digits_fa }}</td><td>{% if row.at %}{{ row.at|jalali_datetime }}{% else %}—{% endif %}</td><td>{{ row.kind }}</td><td>{{ row.reference|default:"—" }}</td><td>{{ row.description }}</td><td class="amount">{% if row.has_amount %}{{ row.amount|money_fa }} تومان <small>({{ row.amount_label }})</small>{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="performance-empty">برای این همکار رویدادی ثبت نشده است.</td></tr>{% endfor %}
+    </tbody></table></div>
+    <p class="privacy-note">این گزارش بر اساس اطلاعات ثبت‌شده در سامانه تهیه شده است؛ برای تأیید مانده یا اسناد مالی، پروندهٔ حساب را بررسی کنید.</p>
+    <footer class="report-foot"><span>ایران فیکسیت · گزارش عملکرد</span><span>محرمانه — فقط برای استفادهٔ مجاز</span></footer>
+  </main>
+<script nonce="{{ request.csp_nonce }}">document.querySelector('[data-print-page]')?.addEventListener('click',()=>window.print());</script>
+</body>
+</html>

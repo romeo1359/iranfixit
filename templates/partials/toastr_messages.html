@@ -1,0 +1,1 @@
+{% if messages %}<div hidden aria-hidden="true">{% for message in messages %}<span data-toastr-message data-level="{% if 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% elif 'success' in message.tags %}success{% else %}info{% endif %}">{{ message }}</span>{% endfor %}</div>{% endif %}

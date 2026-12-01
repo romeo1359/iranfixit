@@ -1,0 +1,27 @@
+{% extends 'blog/manage/base.html' %}{% load static %}
+{% block title %}پرسش‌نامه تجربه تعمیر
+{% endblock %}
+{% block heading %}تنظیم پرسش‌نامه تجربه تعمیر{% endblock %}
+{% block content %}
+<section class="blog-admin-card">
+  <p class="blog-muted-note">تعمیرگاه‌ها برای ثبت تجربه فقط از گزینه‌های ثابت زیر انتخاب می‌کنند. پرسش‌ها و گزینه‌ها بعد از ذخیره در فرم تجربه تعمیر نمایش داده می‌شوند؛ پاسخ‌ها تا تأیید تحریریه عمومی نیستند.</p>
+</section>
+<form method="post" class="blog-questionnaire-admin">
+  {% csrf_token %}
+  {% for question, form in question_forms %}
+  <section class="blog-admin-card blog-question-card">
+    <header><span class="blog-question-number">{{ forloop.counter }}</span><div><b>پرسش {{ forloop.counter }}</b><small>پاسخ‌ها به همین ترتیب در گزارش تجربه ذخیره می‌شوند.</small></div></header>
+    {% for field in form %}{% if field.name == 'device_models' or field.name == 'customer_issues' %}
+    <div class="blog-form-field" data-catalog-picker data-type="{% if field.name == 'device_models' %}device_model{% else %}customer_issue{% endif %}" data-field-name="{{ field.html_name }}" data-endpoint="{% url 'blog:manage_catalog_search' %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.name == 'device_models' %} (انتخاب مدل؛ خالی یعنی همه مدل‌ها){% else %} (انتخاب عیب؛ خالی یعنی همه عیب‌ها){% endif %}</label>{{ field }}<input type="search" class="blog-catalog-search" data-catalog-search placeholder="جست‌وجوی نام" autocomplete="off"><div class="blog-catalog-selected" data-catalog-selected></div><div class="blog-catalog-results" data-catalog-results role="listbox"></div>{% for error in field.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+    {% else %}<div class="blog-form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>{% endif %}{% endfor %}
+    {% if form.non_field_errors %}<div class="blog-errorlist">{{ form.non_field_errors }}</div>{% endif %}
+  </section>
+  {% empty %}<section class="blog-admin-card">پرسش‌ها در پایگاه‌داده پیدا نشدند. مهاجرت‌های وبلاگ را اجرا کنید.</section>{% endfor %}
+  {% if question_forms and questionnaire_ready %}<button class="blog-button" type="submit">ذخیره پرسش‌ها و گزینه‌ها</button>{% endif %}
+</form>
+<style>
+.blog-questionnaire-admin{display:grid;gap:12px}.blog-catalog-search{width:100%;min-height:40px;border:1px solid var(--blog-line);border-radius:10px;padding:8px 11px;font:inherit}.blog-catalog-selected,.blog-catalog-results{display:flex;flex-wrap:wrap;gap:6px}.blog-catalog-chip,.blog-catalog-option{border:1px solid var(--blog-line);border-radius:999px;background:#fff;padding:6px 9px;color:var(--blog-ink);font:inherit;font-size:11px}.blog-catalog-chip{background:#f5f4ff;border-color:#d9d6fe}.blog-catalog-chip button{border:0;background:none;color:#b42318;cursor:pointer;margin-right:5px}.blog-catalog-option{cursor:pointer}.blog-question-card header{display:flex;align-items:center;gap:10px;margin-bottom:12px}.blog-question-card header>div{display:grid;gap:3px}.blog-question-card header small{color:var(--blog-muted);font-size:11px}.blog-question-number{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#eef2ff;color:#4338ca;font-weight:900}.blog-question-card .blog-form-field{display:grid;gap:6px}.blog-question-card input,.blog-question-card textarea{width:100%;border:1px solid var(--blog-line);border-radius:11px;padding:10px;background:#fff;color:var(--blog-ink);font:inherit}
+</style>
+{{ catalog_initial_by_question|json_script:"catalogPickerInitial" }}
+<script src="{% static 'blog/catalog-picker.js' %}" defer></script>
+{% endblock %}

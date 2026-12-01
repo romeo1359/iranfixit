@@ -1,0 +1,46 @@
+{% extends 'saas/base.html' %}
+{% load jalali billing_extras %}
+{% block title %}گزارشات هوش مصنوعی{% endblock %}
+{% block page_title %}گزارشات هوش مصنوعی{% endblock %}
+{% block eyebrow %}گزارشات / پرسش و پاسخ‌های ذخیره‌شده{% endblock %}
+{% block content %}
+<style>
+.ai-report{display:grid;gap:14px}.hero,.panel,.stat,.row{background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:20px;box-shadow:var(--sa-shadow-sm);padding:15px}.hero{display:flex;justify-content:space-between;gap:12px;align-items:center}.hero h2{margin:0}.muted{color:var(--sa-muted);line-height:1.8}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat small{display:block;color:var(--sa-muted);font-weight:900}.stat b{font-size:24px}.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.control{width:100%;min-height:42px;border:1px solid var(--sa-line);border-radius:12px;background:var(--sa-field);color:var(--sa-text);padding:9px 10px}.btn{border:1px solid var(--sa-line);border-radius:12px;min-height:40px;background:var(--sa-surface-2);color:var(--sa-text);font-weight:950;text-decoration:none;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}.primary{background:var(--sa-brand);border-color:var(--sa-brand);color:#fff}.rows{display:grid;gap:10px}.row{display:grid;gap:10px}.row-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950;background:var(--sa-surface-2);color:var(--sa-muted)}.pill.err{background:#fee2e2;color:#991b1b}.qa{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:10px}.answer{min-height:118px;line-height:1.9;resize:vertical}@media(max-width:900px){.stats,.qa{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.filters{display:grid}.row-head{display:grid}}
+</style>
+<div class="ai-report">
+  <section class="hero"><div><h2>دانش ذخیره‌شده هوش مصنوعی</h2><p class="muted">پرسش‌های تعمیرگاه‌ها، پاسخ‌های کش‌شده، خطاها و بازخورد کاربران از همه پنل‌ها اینجا قابل بررسی و اصلاح است.</p></div><a class="btn" href="{% url 'saas:platform_ai_settings' %}"><i data-lucide="settings-2"></i>تنظیمات AI</a></section>
+  <section class="stats">
+    <div class="stat"><small>کل پرسش‌ها</small><b>{{ stats.total|default:0|digits_fa }}</b></div>
+    <div class="stat"><small>پاسخ‌های پسندیده</small><b>{{ stats.liked|default:0|digits_fa }}</b></div>
+    <div class="stat"><small>خطاهای API</small><b>{{ stats.errors|default:0|digits_fa }}</b></div>
+    <div class="stat"><small>خطای خواندن پنل</small><b>{{ stats.tenant_errors|default:0|digits_fa }}</b></div>
+  </section>
+  <section class="panel">
+    <form method="get" class="filters">
+      <input class="control" style="max-width:520px" name="q" value="{{ q }}" placeholder="جستجو در برند، مدل، عیب یا متن پاسخ">
+      <button class="btn" type="submit"><i data-lucide="search"></i>جستجو</button>
+      {% if q %}<a class="btn" href="{% url 'saas:ai_reports' %}">پاک‌کردن</a>{% endif %}
+    </form>
+  </section>
+  <section class="rows">
+    {% for item in rows %}
+      <article class="row">
+        <div class="row-head">
+          <div><b>{{ item.device }}</b><div class="muted">{{ item.organization_name }} | {{ item.organization_type }}{% if item.repair_code %} | قبض {{ item.repair_code }}{% endif %}</div></div>
+          <div><span class="pill {% if item.last_error %}err{% endif %}">{{ item.source }}</span><span class="pill">لایک {{ item.likes|digits_fa }} / دیسلایک {{ item.dislikes|digits_fa }}</span><span class="pill">تکرار {{ item.request_count|digits_fa }}</span></div>
+        </div>
+        <div class="qa">
+          <div><b>پرسش / عیب</b><p class="muted">{{ item.issue|linebreaksbr }}</p>{% if item.last_error %}<p class="muted" style="color:#991b1b">{{ item.last_error }}</p>{% endif %}</div>
+          {% if item.id %}
+            <form method="post">{% csrf_token %}<input type="hidden" name="organization_id" value="{{ item.organization_id }}"><input type="hidden" name="guidance_id" value="{{ item.id }}"><textarea class="control answer" name="answer">{{ item.answer }}</textarea><button class="btn primary" style="margin-top:8px" type="submit"><i data-lucide="save"></i>ذخیره پاسخ اصلاح‌شده</button></form>
+          {% else %}
+            <div class="muted">این ردیف به دلیل خطای schema قابل ویرایش نیست.</div>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <section class="panel muted">هنوز گزارشی از هوش مصنوعی ثبت نشده است.</section>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

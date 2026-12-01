@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<style>
+.event-settings{max-width:1280px;margin:auto;display:grid;gap:16px}.event-hero,.event-card{background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid color-mix(in srgb,var(--line) 78%,#fff 22%);box-shadow:0 22px 65px rgba(15,23,42,.10);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%)}.event-hero{border-radius:26px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:14px}.event-hero h1{margin:0;font-size:25px}.event-hero p{margin:6px 0 0;color:var(--muted);line-height:1.9}.event-card{border-radius:24px;padding:16px}.event-grid{display:grid;gap:12px}.event-row{display:grid;grid-template-columns:minmax(260px,1.8fr) 160px 170px;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--surface-2) 84%,transparent);transition:.2s ease}.event-row:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--brand) 40%,var(--line));box-shadow:0 12px 30px rgba(15,23,42,.07)}.event-title b{display:block}.event-title small{color:var(--muted);direction:ltr;display:block;margin-top:4px}.event-field{display:grid;gap:6px}.event-field>small{color:var(--muted);font-weight:850}.event-field .ifx-glass-switch{min-height:46px;display:flex;align-items:center;gap:10px}.event-field .ifx-switch-track{width:56px;height:30px;border-radius:999px;background:#d1d5db!important;border:2px solid #9ca3af!important;box-shadow:inset 0 2px 5px rgba(15,23,42,.16)!important;position:relative;flex:0 0 auto}.event-field .ifx-switch-knob{width:22px!important;height:22px!important;top:2px!important;right:2px!important;background:#fff!important;border:1px solid rgba(15,23,42,.18)!important;box-shadow:0 2px 7px rgba(15,23,42,.24)!important}.event-field .ifx-glass-switch input:checked+.ifx-switch-track{background:#16a34a!important;border-color:#15803d!important;box-shadow:0 0 0 4px rgba(22,163,74,.14),inset 0 2px 4px rgba(0,0,0,.12)!important}.event-field .ifx-glass-switch input:checked+.ifx-switch-track .ifx-switch-knob{transform:translateX(-26px)!important}.event-field .ifx-switch-state{min-width:72px;text-align:center;border-radius:999px;padding:5px 9px;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;font-size:12px;font-weight:1000}.event-field .ifx-switch-state:before{content:attr(data-off)}.event-field .ifx-glass-switch input:checked~.ifx-switch-state{background:#dcfce7;color:#166534;border-color:#86efac}.event-field .ifx-glass-switch input:checked~.ifx-switch-state:before{content:attr(data-on)}.event-field .ifx-glass-switch input:focus-visible+.ifx-switch-track{outline:3px solid #2563eb;outline-offset:3px}.event-actions{position:sticky;bottom:12px;z-index:8;display:flex;justify-content:flex-end;padding-top:4px}.event-actions .btn{min-width:190px;box-shadow:0 15px 36px color-mix(in srgb,var(--brand) 28%,transparent)}.global-state{font-size:11px;color:var(--muted);line-height:1.7;margin-top:4px}@media(max-width:1050px){.event-row{grid-template-columns:1fr 1fr}.event-title{grid-column:1/-1}}@media(max-width:620px){.event-hero{display:grid;padding:16px}.event-hero .btn{width:100%}.event-row{grid-template-columns:1fr;padding:13px}.event-title{grid-column:auto}.event-card{padding:10px}.event-actions{bottom:8px}.event-actions .btn{width:100%}}
+</style>
+<style>.event-row{grid-template-columns:minmax(260px,1fr) 210px}@media(max-width:620px){.event-row{grid-template-columns:1fr}}</style>
+<div class="event-settings">
+  <section class="event-hero">
+    <div><h1>تنظیم ارسال پیامک هر رویداد</h1><p>فقط رویدادهایی نمایش داده می‌شوند که در مرکز کنترل «اختیار با تعمیرگاه» و فعال هستند. متن و روش ارسال همیشه از تنظیمات سوپرادمین تبعیت می‌کند.</p></div>
+    <div class="hero-actions"><a class="btn" href="{% url 'repairs:notifications' %}"><i data-lucide="arrow-right"></i>بازگشت به گزارش پیامک</a></div>
+  </section>
+  <form method="post" class="event-card">{% csrf_token %}
+    <div class="event-grid">
+      {% for row in sms_preference_rows %}
+      <article class="event-row">
+        <div class="event-title"><b>{{ row.label }}</b><small>{{ row.code }}</small><div class="global-state">فعال در مرکز کنترل · روش ارسال: {{ row.template.get_send_mode_display }} · اختیار روشن/خاموش با تعمیرگاه</div></div>
+        <div class="event-field"><small>ارسال در این رویداد</small><label class="ifx-glass-switch"><input type="checkbox" role="switch" aria-label="ارسال پیامک {{ row.label }}" name="enabled_{{ row.code }}" {% if row.enabled %}checked{% endif %} {% if row.platform_controlled %}disabled{% endif %}><span class="ifx-switch-track"><span class="ifx-switch-knob"></span></span><b class="ifx-switch-state" data-on="ارسال شود" data-off="ارسال نشود" aria-live="polite"></b></label></div>
+      </article>
+      {% empty %}<div class="event-row">رویدادی برای تنظیم وجود ندارد.</div>{% endfor %}
+    </div>
+    <div class="event-actions"><button class="btn primary" type="submit"><i data-lucide="save"></i>ذخیره همه تنظیمات</button></div>
+  </form>
+</div>
+{% endblock %}

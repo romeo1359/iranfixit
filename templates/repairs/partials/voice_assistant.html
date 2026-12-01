@@ -1,0 +1,45 @@
+<section
+  class="ifx-voice-assistant"
+  id="iranfixitVoiceAssistant"
+  data-route-dashboard="/panel/"
+  data-route-repairs="{% url 'repairs:list' %}"
+  data-route-create="{% url 'repairs:create' %}"
+  data-route-inventory="{% url 'repairs:inventory' %}"
+  data-route-parts="{% url 'repairs:parts_market' %}"
+  data-route-warranties="{% url 'repairs:warranties' %}"
+  data-route-help="{% url 'repairs:help_center' %}"
+>
+  <button class="ifx-voice-toggle" type="button" data-voice-toggle aria-expanded="false" aria-controls="iranfixitVoicePanel">
+    <i data-lucide="mic"></i><span>دستیار صوتی</span>
+  </button>
+  <div class="ifx-voice-panel" id="iranfixitVoicePanel" role="dialog" aria-modal="false" aria-labelledby="iranfixitVoiceTitle" hidden>
+    <header class="ifx-voice-head">
+      <div><b id="iranfixitVoiceTitle">دستیار صوتی تعمیرکار</b><small>فرمان فارسی؛ عملیات حساس فقط با تأیید</small></div>
+      <button type="button" data-voice-close aria-label="بستن دستیار"><i data-lucide="x"></i></button>
+    </header>
+    <div class="ifx-voice-status" data-voice-status role="status" aria-live="polite">برای شروع دکمه میکروفن را بزنید.</div>
+    <div class="ifx-voice-transcript" data-voice-transcript aria-live="polite">هنوز فرمانی دریافت نشده است.</div>
+    <div class="ifx-voice-controls">
+      <button class="ifx-voice-mic" type="button" data-voice-mic><i data-lucide="mic"></i><span>شروع شنیدن</span></button>
+      <button class="ifx-voice-stop" type="button" data-voice-stop disabled><i data-lucide="square"></i><span>توقف</span></button>
+    </div>
+    <form class="ifx-voice-text" data-voice-text-form>
+      <label for="iranfixitVoiceText">فرمان متنی جایگزین</label>
+      <div><input id="iranfixitVoiceText" data-voice-text autocomplete="off" placeholder="مثلاً: پذیرش جدید"><button type="submit">اجرا</button></div>
+    </form>
+    <div class="ifx-voice-confirm" data-voice-confirm hidden>
+      <p data-voice-confirm-text></p>
+      <div><button type="button" class="confirm" data-voice-confirm-yes>تأیید عملیات</button><button type="button" data-voice-confirm-no>لغو</button></div>
+    </div>
+    <details class="ifx-voice-help">
+      <summary>نمونه فرمان‌ها</summary>
+      <ul>
+        <li>«پذیرش جدید»، «لیست تعمیرات»، «انبار» یا «قطعات»</li>
+        <li>«جستجو قبض ۱۲۳۴» یا «جستجو IMEI ...»</li>
+        <li>روی یک فیلد بزنید و بگویید «بنویس تعویض ال‌سی‌دی»</li>
+        <li>«ثبت فرم»؛ سپس دکمه تأیید عملیات را بزنید</li>
+      </ul>
+    </details>
+    <p class="ifx-voice-privacy"><i data-lucide="shield-check"></i> صدا در برنامه ذخیره نمی‌شود. تبدیل گفتار تابع سرویس داخلی مرورگر است.</p>
+  </div>
+</section>

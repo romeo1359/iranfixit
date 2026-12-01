@@ -1,0 +1,31 @@
+{% extends 'saas/base.html' %}
+{% block title %}درخواست‌های عضویت{% endblock %}
+{% block eyebrow %}فعال‌سازی مشتریان{% endblock %}
+{% block page_title %}بررسی ثبت‌نام‌های حرفه‌ای{% endblock %}
+{% block content %}
+<section class="sa-panel">
+  <form method="get" class="sa-toolbar">
+    <div class="sa-field grow"><label>جستجو</label><input class="sa-control" name="q" value="{{ q }}" placeholder="نام، موبایل یا نام مجموعه"></div>
+    <div class="sa-field"><label>نقش</label><select class="sa-control" name="role"><option value="">همه نقش‌ها</option>{% for value,label in role_choices %}<option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>وضعیت</label><select class="sa-control" name="status"><option value="">همه وضعیت‌ها</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="sa-btn primary"><i data-lucide="list-filter"></i>فیلتر</button>
+  </form>
+</section>
+<section class="sa-panel" style="margin-top:14px">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>صف بررسی</h2><p>قبل از فعال‌سازی، هویت، نقش، نشانی و مدارک کسب‌وکار را کنترل کنید.</p></div></div>
+  <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>متقاضی</th><th>نقش</th><th>اطلاعات کسب‌وکار</th><th>نشانی</th><th>وضعیت</th><th>تصمیم</th></tr></thead><tbody>
+  {% for p in profiles %}<tr>
+    <td class="sa-primary-cell"><b>{{ p.full_name }}</b><small class="sa-ltr">{{ p.phone }}{% if p.national_code %} · {{ p.national_code }}{% endif %}</small></td>
+    <td>{{ p.get_public_role_display }}</td>
+    <td class="sa-primary-cell"><b>{{ p.organization_name|default:p.expertise|default:'حساب شخصی' }}</b><small>{% if p.license_number %}مجوز: {{ p.license_number }}{% else %}بدون شماره مجوز{% endif %}</small></td>
+    <td class="sa-primary-cell"><b>{{ p.province }}{% if p.city %}، {{ p.city }}{% endif %}</b><small>{{ p.address|default:'نشانی ثبت نشده'|truncatechars:70 }}</small></td>
+    <td><span class="sa-badge {{ p.status }}">{{ p.get_status_display }}</span>{% if p.verification_note %}<div class="sa-muted" style="font-size:9px">{{ p.verification_note }}</div>{% endif %}</td>
+    <td><div class="sa-actions">
+      {% if p.status != 'active' %}<form method="post">{% csrf_token %}<input type="hidden" name="profile_id" value="{{ p.id }}"><input type="hidden" name="action" value="approve"><button class="sa-btn small success" data-confirm="این حساب و فضای کاری مرتبط فعال شود؟">تأیید</button></form>{% endif %}
+      {% if p.status != 'rejected' %}<form method="post">{% csrf_token %}<input type="hidden" name="profile_id" value="{{ p.id }}"><input type="hidden" name="action" value="reject"><input type="hidden" name="note" value="مدارک یا اطلاعات ثبت‌نام نیازمند اصلاح است."><button class="sa-btn small danger" data-confirm="این درخواست رد شود؟">رد</button></form>{% endif %}
+      {% if p.status == 'active' %}<form method="post">{% csrf_token %}<input type="hidden" name="profile_id" value="{{ p.id }}"><input type="hidden" name="action" value="suspend"><button class="sa-btn small warning" data-confirm="دسترسی این حساب تعلیق شود؟">تعلیق</button></form>{% endif %}
+    </div></td>
+  </tr>{% empty %}<tr><td colspan="6" class="sa-empty">درخواستی با این فیلتر وجود ندارد.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

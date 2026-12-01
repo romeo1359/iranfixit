@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.ticket-page{display:grid;gap:14px}.ticket-hero,.ticket-panel,.ticket-stat,.ticket-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:15px}.ticket-hero{display:flex;justify-content:space-between;gap:12px;align-items:center}.ticket-hero h1{margin:0;font-size:22px;font-weight:950}.muted{color:var(--muted);line-height:1.8}.ticket-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ticket-stat small{display:block;color:var(--muted);font-weight:900}.ticket-stat b{font-size:22px}.ticket-grid{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:14px;align-items:start}.form-grid{display:grid;gap:10px}.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:900;color:var(--muted)}.control{width:100%;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:9px 10px}.textarea{min-height:120px;resize:vertical;line-height:1.9}.btn{border:1px solid var(--line);border-radius:12px;min-height:40px;background:var(--surface-2);color:var(--text);font-weight:950;text-decoration:none;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.tickets-list{display:grid;gap:9px}.ticket-card{text-decoration:none;color:inherit;display:grid;gap:8px;box-shadow:none}.ticket-card:hover{border-color:var(--accent)}.ticket-card-head{display:flex;justify-content:space-between;gap:8px}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950;background:var(--surface-2);color:var(--muted)}.pill.wait{background:var(--warning-weak);color:var(--warning)}.pill.ok{background:var(--success-weak);color:var(--success)}.pill.hot{background:var(--danger-weak);color:var(--danger)}@media(max-width:900px){.ticket-grid,.ticket-stats{grid-template-columns:1fr}.ticket-hero{align-items:flex-start;flex-direction:column}.ticket-card-head{align-items:flex-start;flex-direction:column}}
+</style>
+<style>.tickets-list{gap:6px}.ticket-card{padding:10px 12px;border-radius:12px;gap:5px}.ticket-pager{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}.ticket-pager a,.ticket-pager span{min-width:36px;height:36px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;text-decoration:none;color:var(--text);font-weight:900}.ticket-pager .current{background:var(--accent);color:#fff;border-color:var(--accent)}</style>
+<div class="ticket-page">
+  <section class="ticket-hero">
+    <div>
+      <h1>تیکت پشتیبانی</h1>
+      <p class="muted">گفتگوی مستقیم با سوپرادمین برای خطاهای دسترسی، مالی، پیامک، قطعات، گارانتی و پیشنهادهای محصول.</p>
+    </div>
+    {% if support_organization %}<span class="pill">{{ support_organization.name }}</span>{% endif %}
+  </section>
+  <section class="ticket-stats">
+    <div class="ticket-stat"><small>تیکت باز</small><b>{{ stats.open|digits_fa }}</b></div>
+    <div class="ticket-stat"><small>منتظر پاسخ شما</small><b>{{ stats.waiting|digits_fa }}</b></div>
+    <div class="ticket-stat"><small>حل‌شده</small><b>{{ stats.resolved|digits_fa }}</b></div>
+  </section>
+  <section class="ticket-grid">
+    <form class="ticket-panel form-grid" id="new-ticket" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <h3 style="margin:0">ثبت تیکت جدید</h3>
+      <div class="field"><label>عنوان</label><input class="control" name="title" maxlength="180" required placeholder="مثلاً مشکل دسترسی به پروفایل فروشگاه"></div>
+      <div class="field"><label>موضوع</label><select class="control" name="category">{% for value,label in category_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>اولویت</label><select class="control" name="priority">{% for value,label in priority_choices %}<option value="{{ value }}" {% if value == 'normal' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>شرح کامل</label><textarea class="control textarea" name="body" required placeholder="مسیر صفحه، متن خطا و کاری که انجام دادید را بنویسید."></textarea></div>
+      <div class="field"><label>اسکرین‌شات اختیاری</label><input class="control" type="file" name="attachment" accept="image/*"></div>
+      <button class="btn primary" type="submit"><i data-lucide="send"></i>ارسال تیکت</button>
+    </form>
+    <div class="ticket-panel">
+      <h3 style="margin-top:0">گفتگوهای من</h3>
+      <div class="tickets-list">
+        {% for ticket in tickets %}
+          <a class="ticket-card" href="{% url 'saas:support_ticket_detail' ticket.public_id %}">
+            <div class="ticket-card-head"><b>{{ ticket.title }}</b><span class="pill {% if ticket.status == 'pending_user' %}wait{% elif ticket.status == 'resolved' or ticket.status == 'closed' %}ok{% endif %}">{{ ticket.get_status_display }}</span></div>
+            <div class="muted">{{ ticket.get_category_display }} | {{ ticket.last_message_at|jalali_datetime }}</div>
+            <div><span class="pill {% if ticket.priority == 'urgent' %}hot{% endif %}">اولویت {{ ticket.get_priority_display }}</span> <span class="pill">{{ ticket.message_count|digits_fa }} پیام</span></div>
+          </a>
+        {% empty %}
+          <p class="muted">هنوز تیکتی ثبت نشده است.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% if page_obj.paginator.num_pages > 1 %}<nav class="ticket-pager" aria-label="صفحه‌بندی تیکت‌ها">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">‹</a>{% endif %}{% for number in page_obj.paginator.page_range %}{% if number == page_obj.number %}<span class="current">{{ number|digits_fa }}</span>{% elif number >= page_obj.number|add:'-2' and number <= page_obj.number|add:'2' %}<a href="?page={{ number }}">{{ number|digits_fa }}</a>{% endif %}{% endfor %}{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">›</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

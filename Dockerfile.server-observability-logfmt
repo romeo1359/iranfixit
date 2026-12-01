@@ -1,0 +1,4 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+COPY --chown=django:django saas/services.provision-logfmt.py /app/saas/services.py

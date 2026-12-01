@@ -1,0 +1,1 @@
+{% load static %}{% if request.user.is_authenticated %}<script nonce="{{ request.csp_nonce }}">window.IRANFIXIT_IDLE_TIMEOUT_SECONDS={{ idle_logout_seconds|default:3600 }};</script><script src="{% static 'repairs/js/idle-session.js' %}?v={{ app_version|default:'dev' }}" defer></script>{% endif %}

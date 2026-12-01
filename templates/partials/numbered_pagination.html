@@ -1,0 +1,12 @@
+{% load billing_extras %}
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+<nav class="ifx-numbered-pagination" aria-label="صفحه‌بندی">
+  {% for number in page_obj|elided_pages %}
+    {% if number == '…' %}<span class="ifx-page-gap">…</span>
+    {% elif number == page_obj.number %}<span class="ifx-page-number active" aria-current="page">{{ number|digits_fa }}</span>
+    {% else %}<a class="ifx-page-number" href="?{% if query %}{{ query }}&{% endif %}{{ page_param|default:'page' }}={{ number }}">{{ number|digits_fa }}</a>{% endif %}
+  {% endfor %}
+  <small>{{ page_obj.paginator.count|digits_fa }} مورد · {{ page_obj.paginator.num_pages|digits_fa }} صفحه</small>
+</nav>
+<style>.ifx-numbered-pagination{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:13px;flex-wrap:wrap}.ifx-page-number,.ifx-page-gap{min-width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line,var(--sa-line));border-radius:10px;background:var(--surface,var(--sa-surface));color:var(--text,var(--sa-text));text-decoration:none;font-weight:950}.ifx-page-number.active{background:var(--accent,var(--sa-brand));border-color:var(--accent,var(--sa-brand));color:#fff}.ifx-page-gap{border-color:transparent;background:transparent}.ifx-numbered-pagination small{color:var(--muted,var(--sa-muted));font-weight:850;margin-inline-start:5px}</style>
+{% endif %}

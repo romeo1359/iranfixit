@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load billing_extras jalali %}
+{% block content %}
+<style>
+.parts-invoice-page{display:grid;gap:14px;max-width:1280px;margin:0 auto}.hero,.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-sm)}.hero{padding:18px;background:linear-gradient(135deg,var(--surface),var(--accent-weak));display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.hero h1{margin:0;font-size:25px;font-weight:950}.hero p{margin:7px 0 0;color:var(--muted);line-height:1.9}.repair-chip{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:11px 14px;font-weight:950}.form-card{padding:16px;display:grid;gap:12px}.field{display:grid;gap:6px}.field label{font-weight:900;font-size:12px;color:var(--muted)}.control{width:100%;min-height:44px;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:14px;padding:8px 11px}.line-list{display:grid;gap:10px}.line-row{display:grid;grid-template-columns:2fr .7fr 1fr 1fr 1fr 1.6fr auto;gap:8px;align-items:end;background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:10px}.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:14px;min-height:42px;padding:0 14px;font-weight:950;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.success{background:var(--success);border-color:var(--success);color:#fff}.btn.danger{background:var(--danger-weak);border-color:color-mix(in srgb,var(--danger) 25%,var(--line));color:var(--danger)}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}.recent{padding:16px}.batch{border:1px solid var(--line);background:var(--surface-2);border-radius:18px;padding:12px;margin-top:10px}.batch h3{margin:0;font-size:16px}.batch ul{margin:10px 0 0;padding:0 18px;color:var(--muted);line-height:2}.hint{font-size:12px;color:var(--muted);line-height:1.9}.ltr{direction:ltr;text-align:left}@media(max-width:1050px){.line-row{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr}.actions{align-items:stretch;flex-direction:column}.btn{width:100%}}@media(max-width:650px){.line-row{grid-template-columns:1fr}}
+.part-ajax-field{position:relative}.part-ajax-results{position:absolute;z-index:80;top:calc(100% + 4px);right:0;left:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow-lg);padding:5px}.part-ajax-results button{width:100%;display:grid;gap:2px;text-align:right;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:9px;cursor:pointer}.part-ajax-results button:last-child{border:0}.part-ajax-results small{color:var(--muted)}</style>
+<div class="parts-invoice-page">
+  <section class="hero">
+    <div>
+      <h1>درخواست / فاکتور قطعه</h1>
+      <p>چند قلم قطعه موردنیاز همین قبض را یک‌جا برای تأمین‌کنندگان ارسال کن. فروشنده‌ها هر قلم را می‌بینند و قیمت می‌دهند.</p>
+    </div>
+    <div class="repair-chip">قبض {{ repair.code }}<br><small>{{ repair.device.brand }} {{ repair.device.marketing_name|default:repair.device.model }}</small></div>
+  </section>
+  <form method="post" class="card form-card" id="partsInvoiceForm">{% csrf_token %}
+    <div class="field"><label>عنوان فاکتور قطعه</label><input class="control" name="batch_title" value="فاکتور قطعه قبض {{ repair.code }}" placeholder="مثلاً قطعات موردنیاز آیفون ۱۳"></div>
+    <div class="field" style="max-width:260px"><label>فوریت کل درخواست</label><select class="control" name="urgency">{% for value,label in urgency_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="line-list" id="partLines">
+      <div class="line-row">
+        <div class="field part-ajax-field"><label>قطعه از مخزن واحد</label><input type="hidden" name="master_item_id" class="master-item-id"><input class="control part-ajax-search" placeholder="نام یا دسته قطعه را جستجو کنید" autocomplete="off" required><small class="selected-part-meta">ابتدا قطعه سازگار با همین برند و مدل را انتخاب کنید.</small><div class="part-ajax-results" hidden></div></div>
+        <div class="field"><label>تعداد</label><input class="control ltr" name="quantity" value="1" inputmode="numeric" pattern="[0-9۰-۹٠-٩]*" step="1" min="1"></div>
+        <div class="field"><label>کیفیت</label><select class="control" name="quality">{% for value,label in quality_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+        <div class="field"><label>رنگ</label><select class="control" name="color"><option value="">اختیاری</option>{% for color in platform_part_colors %}<option value="{{ color.name }}">{{ color.name }}</option>{% endfor %}</select></div>
+        <div class="field"><label>حداکثر بودجه</label><input class="control ltr money-input" name="max_budget" inputmode="numeric" placeholder="اختیاری"></div>
+        <div class="field"><label>توضیح</label><input class="control" name="note" placeholder="کد فنی، مدل دقیق، توضیح سازگاری"></div>
+        <button class="btn danger" type="button" data-remove-line title="حذف ردیف"><i data-lucide="trash-2"></i></button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="addPartLine"><i data-lucide="plus"></i> افزودن ردیف قطعه</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{% url 'repairs:list' %}?status=waiting_part">بازگشت</a><button class="btn success" type="submit"><i data-lucide="send"></i> ارسال فاکتور به تأمین‌کنندگان</button></div>
+    </div>
+    <div class="hint">بعد از ارسال، پرونده به وضعیت «منتظر قطعه» می‌رود و هر ردیف در پنل تأمین‌کننده‌ها براساس شهر، استان و سپس کشور نمایش داده می‌شود.</div>
+  </form>
+  {% if recent_batches %}
+  <section class="card recent"><h2 style="margin:0;font-size:18px">فاکتورهای قطعه قبلی همین قبض</h2>
+    {% for batch in recent_batches %}<div class="batch"><h3>{{ batch.title }} <small class="ltr">{{ batch.code }}</small></h3><div class="hint">{{ batch.count }} قلم · {{ batch.created_at|jalali_datetime }}</div><ul>{% for item in batch.items %}<li>{{ item.part_name }} — {{ item.quantity }} عدد — {{ item.price_range_display }}</li>{% endfor %}</ul></div>{% endfor %}
+  </section>
+  {% endif %}
+</div>
+<script nonce="{{ request.csp_nonce }}">
+function normalizeMoneyInput(input){const raw=input.value.replace(/[^0-9۰-۹٠-٩]/g,'');const en=raw.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));input.value=en?Number(en).toLocaleString('fa-IR'):'';}
+document.addEventListener('input',e=>{if(e.target.matches('.money-input'))normalizeMoneyInput(e.target);});
+const list=document.getElementById('partLines');
+const first=list.querySelector('.line-row');
+function bindPartAjax(row){
+  const input=row.querySelector('.part-ajax-search'),box=row.querySelector('.part-ajax-results');
+  const hidden=row.querySelector('.master-item-id'),meta=row.querySelector('.selected-part-meta');
+  if(!input||!box||!hidden||input.dataset.bound)return; input.dataset.bound='1'; let timer;
+  const endpoint='{% url "repairs:part_catalog_search" %}?brand='+encodeURIComponent('{{ repair.device.brand|escapejs }}')+'&model='+encodeURIComponent('{{ repair.device.marketing_name|default:repair.device.model|escapejs }}');
+  input.addEventListener('input',()=>{
+    hidden.value=''; meta.textContent='هنوز قطعه‌ای از مخزن واحد انتخاب نشده است.';
+    clearTimeout(timer);const q=input.value.trim();if(q.length<2){box.hidden=true;box.innerHTML='';return;}
+    timer=setTimeout(()=>fetch(endpoint+'&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(data=>{
+      box.innerHTML=(data.results||[]).map(item=>`<button type="button" data-part-id="${item.id}" data-part-name="${String(item.text).replace(/"/g,'&quot;')}" data-part-category="${String(item.category||'').replace(/"/g,'&quot;')}"><b>${item.text}</b><small>${item.category||''}${item.sku?' · '+item.sku:''}</small></button>`).join('') || '<div class="hint">قطعه سازگار پیدا نشد؛ ابتدا آن را در مرکز کنترل ثبت کنید.</div>';
+      box.hidden=false;
+      box.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{hidden.value=btn.dataset.partId;input.value=btn.dataset.partName;meta.textContent='دسته: '+(btn.dataset.partCategory||'قطعه');box.hidden=true;});
+    }).catch(()=>{box.innerHTML='<div class="hint">خواندن مخزن قطعات ناموفق بود.</div>';box.hidden=false;}),250);
+  });
+}
+document.querySelectorAll('.line-row').forEach(bindPartAjax);
+
+document.getElementById('addPartLine').addEventListener('click',()=>{const row=first.cloneNode(true);row.querySelectorAll('input').forEach(i=>{if(i.name==='quantity')i.value='1';else i.value='';});row.querySelectorAll('select').forEach(s=>s.selectedIndex=0);const meta=row.querySelector('.selected-part-meta');if(meta)meta.textContent='ابتدا قطعه سازگار با همین برند و مدل را انتخاب کنید.';list.appendChild(row);bindPartAjax(row);if(window.lucide)lucide.createIcons();});
+document.addEventListener('click',e=>{const btn=e.target.closest('[data-remove-line]');if(!btn)return;if(list.querySelectorAll('.line-row').length<=1){alert('حداقل یک ردیف قطعه باید باقی بماند.');return;}btn.closest('.line-row').remove();});
+document.getElementById('partsInvoiceForm').addEventListener('submit',e=>{const missing=[...document.querySelectorAll('.master-item-id')].some(field=>!field.value);if(missing){e.preventDefault();alert('همه قطعات را از نتایج مخزن واحد انتخاب کنید.');}});
+</script>
+{% endblock %}

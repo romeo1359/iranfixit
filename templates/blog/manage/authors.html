@@ -1,0 +1,18 @@
+{% extends 'blog/manage/base.html' %}{% load static %}
+{% block title %}نویسندگان{% endblock %}{% block heading %}نویسندگان وبلاگ{% endblock %}
+{% block extra_head %}<script src="{% static 'blog/editor.js' %}?v={{ app_version|default:'4.0.0' }}" defer></script>{% endblock %}
+{% block content %}
+<div class="blog-layout blog-author-layout">
+  <section class="blog-admin-card"><h2 class="blog-card-title">فهرست نویسندگان</h2><div class="blog-table-wrap"><table class="blog-table"><thead><tr><th>نام</th><th>عنوان</th><th>نامک</th><th>مقاله</th><th></th></tr></thead><tbody>
+    {% for author in authors %}<tr><td>{{ author.name }}</td><td>{{ author.title|default:'—' }}</td><td>{{ author.slug }}</td><td>{{ author.articles.count }}</td><td><a href="?edit={{ author.pk }}">ویرایش</a></td></tr>{% empty %}<tr><td colspan="5">نویسنده‌ای ثبت نشده است.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <form method="post" enctype="multipart/form-data" class="blog-admin-card blog-author-form">{% csrf_token %}<h2 class="blog-card-title">{% if editing %}ویرایش نویسنده{% else %}افزودن نویسنده{% endif %}</h2>
+    {% for field in form %}{% if field.name != 'image' %}<div class="blog-form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>{% endif %}{% endfor %}
+    <div class="blog-form-field"><label for="{{ form.image.id_for_label }}">تصویر نویسنده</label><div class="blog-author-image-picker" data-image-picker>
+      {% if editing and editing.image %}<img src="{{ editing.image.url }}" alt="پیش‌نمایش تصویر نویسنده" data-image-preview>{% else %}<img alt="" data-image-preview hidden><div data-image-placeholder>تصویر نویسنده</div>{% endif %}
+      <div>{{ form.image }}<small class="helptext" data-image-filename>با انتخاب عکس، پیش‌نمایش آن نمایش داده می‌شود.</small></div>
+    </div>{% for error in form.image.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+    <button class="blog-button" type="submit">ذخیره نویسنده</button>
+  </form>
+</div>
+{% endblock %}

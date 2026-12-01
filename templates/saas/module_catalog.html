@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static billing_extras jalali %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'repairs/css/module-catalog.css' %}?v={{ app_version|default:'dev' }}">{% endblock %}
+{% block title %}کاتالوگ امکانات سامانه{% endblock %}
+{% block content %}
+<section class="module-catalog-shell" dir="rtl">
+  <header class="sales-hero ifx-card">
+    <div class="sales-hero-copy">
+      <span class="module-kicker">فروش سوپرادمین</span>
+      <h1>{% if is_supplier_catalog %}کاتالوگ ماژول‌های تأمین‌کننده{% else %}کاتالوگ پلن‌ها و ماژول‌های تعمیرگاه{% endif %}</h1>
+      <p>پلن اصلی، سقف‌های استفاده و امکانات پایه را مشخص می‌کند. ماژول‌ها جداگانه انتخاب می‌شوند، فاکتور می‌سازند، از درگاه پرداخت می‌شوند و بعد از پرداخت موفق به‌صورت خودکار فعال می‌شوند.</p>
+      <div class="sales-flow">
+        <span>۱ انتخاب</span><i data-lucide="chevron-left"></i>
+        <span>۲ صدور فاکتور</span><i data-lucide="chevron-left"></i>
+        <span>۳ پرداخت</span><i data-lucide="chevron-left"></i>
+        <span>۴ فعال‌سازی</span>
+      </div>
+    </div>
+    <aside class="catalog-status-card">
+      <span>اشتراک فعلی</span>
+      {% if active_subscription %}
+        <b>{{ active_subscription.plan.name }}</b>
+        <small>انقضا: {{ active_subscription.ends_at|jalali_datetime }}</small>
+        <small>{% if active_subscription.plan.max_repairs_per_month %}سقف پذیرش: {{ active_subscription.plan.max_repairs_per_month|digits_fa }} در ماه{% else %}پذیرش نامحدود{% endif %}</small>
+      {% else %}
+        <b>بدون اشتراک فعال</b>
+        <small>برای استفاده پایدار، یک پلن یا ماژول را انتخاب و پرداخت کنید.</small>
+      {% endif %}
+    </aside>
+  </header>
+
+  <section class="catalog-info-grid">
+    <article class="catalog-info-card"><b>پرداخت متمرکز</b><span>درگاه‌ها در سوپرادمین مدیریت می‌شوند؛ پنل تعمیرگاه تنظیمات درگاه جداگانه ندارد.</span></article>
+    <article class="catalog-info-card"><b>فعال‌سازی خودکار</b><span>بعد از callback موفق درگاه، اشتراک یا ماژول روی همین کسب‌وکار فعال می‌شود.</span></article>
+    <article class="catalog-info-card"><b>پیگیری کامل</b><span>فاکتورها در همین صفحه و در پنل سوپرادمین از بخش «فاکتورها» قابل پیگیری هستند.</span></article>
+  </section>
+
+  <section class="catalog-invoices ifx-card" id="sms-topup">
+    {% if sms_wallet_enabled %}
+    <div class="catalog-section-head">
+      <div><h2>شارژ پیامک پنل</h2><span>هر پیامک عملیاتی بعد از ارسال موفق از شارژ همین پنل کسر می‌شود. هزینه بر اساس کاهش موجودی پنل پیامک یا قیمت پیش‌فرض تنظیم‌شده در سوپرادمین محاسبه می‌شود.</span></div>
+      <strong>{{ sms_credit_balance_toman|money_fa }} تومان</strong>
+    </div>
+    <div class="catalog-grid" aria-label="بسته‌های شارژ پیامک">
+      {% for amount in sms_topup_amounts %}
+      <article class="module-card">
+        <div class="module-head"><span class="module-icon"><i data-lucide="wallet-cards"></i></span><span class="module-badge">شارژ پولی</span></div>
+        <div class="module-body"><h3>{{ amount|money_fa }} تومان</h3><p>افزایش موجودی پیامکی قابل خرج برای ارسال‌های مشتری، اعلان‌ها و پیام‌های صف.</p></div>
+        <div class="module-foot">
+          <div class="module-price"><strong>{{ amount|money_fa }}</strong><span>تومان</span></div>
+          <form method="post" class="module-actions">{% csrf_token %}<input type="hidden" name="action" value="buy_sms_credit"><input type="hidden" name="amount_toman" value="{{ amount }}"><button class="module-btn" type="submit">صدور فاکتور شارژ</button></form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <form method="post" class="catalog-custom-topup" style="margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end">
+      {% csrf_token %}<input type="hidden" name="action" value="buy_sms_credit">
+      <label class="ifx-field" style="margin:0"><span>مبلغ دلخواه شارژ پیامک (۵۰ هزار تا ۲۰ میلیون تومان)</span><input class="ifx-control ltr js-money-format" name="amount_toman" inputmode="numeric" placeholder="750,000"></label>
+      <button class="module-btn" type="submit"><i data-lucide="receipt"></i>صدور فاکتور مبلغ دلخواه</button>
+    </form>
+    {% else %}
+    <div class="catalog-section-head"><div><h2>پیامک در پلن رایگان غیرفعال است</h2><span>پلن رایگان شارژ پیامک، خرید بسته و ارسال پیامک عملیاتی ندارد. با ارتقا به یک پلن غیررایگان این بخش فعال می‌شود.</span></div><i data-lucide="message-square-off"></i></div>
+    <div class="catalog-empty ifx-empty"><a class="module-btn" href="#plans">مشاهده پلن‌های قابل ارتقا</a></div>
+    {% endif %}
+  </section>
+
+  {% if available_plans and not is_supplier_catalog %}
+  <section class="catalog-invoices ifx-card" id="plans">
+    <div class="catalog-section-head">
+      <div><h2>پلن‌های قابل فروش</h2><span>پلن، ظرفیت پایه پنل و تاریخ انقضا را کنترل می‌کند.</span></div>
+      {% if not can_purchase_modules and annual_plan %}<a class="module-btn catalog-upgrade-cta" href="#plan-{{ annual_plan.code }}"><i data-lucide="calendar-range"></i>ارتقا به پلن سالانه</a>{% endif %}
+    </div>
+    <div class="sales-plan-grid">
+      {% for plan in available_plans %}
+      <article id="plan-{{ plan.code }}" class="sales-plan-card {% if plan.is_current %}current{% endif %}">
+        {% if plan.badge_text %}<span class="module-badge core">{{ plan.badge_text }}</span>{% endif %}
+        <h3>{{ plan.name }}</h3>
+        <p>{{ plan.tagline|default:'پلن پایه محصول برای کنترل ظرفیت، کاربران و امکانات اصلی.' }}</p>
+        <div class="sales-price"><strong>{{ plan.effective_price_toman|money_fa }}</strong><span>تومان / {{ plan.duration_months|digits_fa }} ماه</span></div>{% if plan.discount_percent %}<small><s>{{ plan.price_toman|money_fa }} تومان</s> · {{ plan.discount_percent|digits_fa }}٪ تخفیف</small>{% endif %}
+        <div class="sales-limits">
+          <span>کاربر داخلی: {{ plan.max_internal_users|digits_fa }}</span>
+          <span>تعمیرکار: {{ plan.max_technicians|digits_fa }}</span>
+          <span>{% if plan.max_repairs_per_month %}پذیرش: {{ plan.max_repairs_per_month|digits_fa }} / ماه{% else %}پذیرش نامحدود{% endif %}</span>
+          <span>{% if plan.code == 'free' %}پیامک: غیرفعال{% elif plan.code == 'test-30' %}اعتبار شروع: ۵٬۰۰۰ تومان{% else %}سهمیه پیامک: {{ plan.sms_quota|money_fa }}{% endif %}</span>
+        </div>
+        <form method="post" class="module-actions">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="buy_plan">
+          <input type="hidden" name="plan_id" value="{{ plan.id }}">
+          <input class="ifx-control ltr" name="discount_code" maxlength="40" placeholder="کد تخفیف (اختیاری)">
+          <button class="module-btn plan-purchase-btn" type="submit" {% if plan.is_current or not plan.price_toman %}disabled{% endif %}>
+            <i data-lucide="credit-card"></i>
+            {% if plan.is_current %}پلن فعلی{% elif not plan.price_toman %}رایگان{% else %}صدور فاکتور پلن و پرداخت{% endif %}
+          </button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="catalog-invoices ifx-card">
+    <div class="catalog-section-head module-catalog-heading">
+      <div><h2>انتخاب و خرید ماژول‌ها</h2><span>{% if can_purchase_modules %}برای خرید تکی روی «خرید ماژول» بزنید، یا چند ماژول را انتخاب کنید و یکجا وارد صفحه پرداخت شوید.{% elif is_test_plan %}در پلن تست همه ماژول‌ها تا پایان دوره فعال‌اند؛ خرید مستقل ماژول بعد از تبدیل به پنل سالانه باز می‌شود.{% else %}برای خرید ماژول ابتدا از بخش «پلن‌های قابل فروش» پنل سالانه را فعال کنید.{% endif %}</span></div>
+      {% if can_purchase_modules %}<div class="catalog-purchase-modes"><span><i data-lucide="mouse-pointer-click"></i>خرید تکی</span><span><i data-lucide="list-checks"></i>خرید گروهی</span></div>{% endif %}
+    </div>
+    {% if is_free_plan %}
+    <aside class="catalog-plan-lock" role="note">
+      <span class="catalog-plan-lock-icon"><i data-lucide="lock-keyhole"></i></span>
+      <div><b>پنل رایگان امکان خرید ماژول ندارد</b><p>در پلن رایگان نمی‌توانید هیچ ماژولی یا شارژ پیامک تهیه کنید. برای خرید ماژول‌ها، ابتدا پنل سالانه را فعال کنید؛ محدودیت ۴۵ پذیرش ماهانهٔ پلن رایگان نیز با ارتقا برداشته می‌شود.</p></div>
+      {% if annual_plan %}<a class="module-btn" href="#plan-{{ annual_plan.code }}"><i data-lucide="arrow-up-left"></i>مشاهده ارتقای سالانه</a>{% endif %}
+    </aside>
+    {% endif %}
+    <form method="post" id="moduleBundleForm">
+      {% csrf_token %}<input type="hidden" name="action" value="buy_modules">
+      <div class="catalog-grid" aria-label="فهرست ماژول‌ها">
+        {% for module in modules %}
+        <article class="module-card module-select-card {% if module.is_purchased %}active{% endif %}">
+          <div class="module-head">
+            <span class="module-icon"><i data-lucide="{{ module.catalog_icon|default:'blocks' }}"></i></span>
+            <span class="module-badge {% if module.is_purchased %}ok{% elif module.is_core %}core{% endif %}">{% if module.is_purchased %}فعال روی پنل{% elif module.is_core %}هسته پنل{% else %}قابل خرید{% endif %}</span>
+          </div>
+          <div class="module-body"><h3>{{ module.catalog_name|default:module.name }}</h3><p>{{ module.catalog_description|default:module.description|default:'این امکان پس از خرید و پرداخت موفق به پنل شما اضافه می‌شود.' }}</p></div>
+          <div class="module-foot module-purchase-foot">
+            <div class="module-price"><strong>{{ module.catalog_price_toman|money_fa }}</strong><span>تومان / ۱۲ ماه</span></div>
+            {% if not module.is_purchased and not module.is_core %}
+              <div class="module-purchase-actions">
+                <label class="module-select-control">
+                  <input class="module-checkbox" type="checkbox" name="module_ids" value="{{ module.id }}" data-price="{{ module.catalog_price_toman|floatformat:0 }}" aria-label="انتخاب {{ module.catalog_name|default:module.name }}" {% if not can_purchase_modules %}disabled{% endif %}>
+                  <span><i data-lucide="check"></i>انتخاب برای خرید گروهی</span>
+                </label>
+                <button class="module-btn module-buy-now" type="submit" name="single_module_id" value="{{ module.id }}" {% if not can_purchase_modules %}disabled{% endif %}><i data-lucide="shopping-cart"></i>خرید ماژول</button>
+              </div>
+            {% endif %}
+          </div>
+        </article>
+        {% empty %}<div class="catalog-empty ifx-empty">ماژول فعالی برای این نوع پنل وجود ندارد.</div>{% endfor %}
+      </div>
+      <div class="catalog-custom-topup" style="margin-top:12px;max-width:420px"><label class="ifx-field"><span>کد تخفیف</span><input class="ifx-control ltr" name="discount_code" maxlength="40" placeholder="اختیاری"></label></div>
+      <div class="module-bundle-bar {% if not can_purchase_modules %}disabled{% endif %}" id="moduleBundleBar">
+        <div><b><span id="moduleSelectedCount">۰</span> ماژول انتخاب شده</b><small>جمع: <span id="moduleSelectedTotal">۰</span> تومان · مرحله بعد: انتخاب درگاه و پرداخت</small></div>
+        <button class="module-btn module-bundle-submit" id="moduleBundleSubmit" type="submit" disabled><i data-lucide="credit-card"></i>خرید ماژول‌های انتخابی</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="catalog-invoices ifx-card" id="purchase-history">
+    <div class="catalog-section-head history-heading">
+      <div><span class="module-kicker"><i data-lucide="receipt-text"></i>سوابق مالی پنل</span><h2>تاریخچهٔ خرید و پرداخت</h2><span>فاکتورهای پلن، ماژول‌ها و شارژ پیامک به ترتیب زمان؛ وضعیت و جزئیات هر پرداخت همین‌جا قابل پیگیری است.</span></div>
+      <span class="history-count">{{ invoice_page.paginator.count|digits_fa }} فاکتور</span>
+    </div>
+    <div class="invoice-history-list">
+      {% for invoice in invoice_page %}
+      <article class="invoice-history-card">
+        <div class="invoice-history-symbol"><i data-lucide="{% if invoice.kind == 'sms_topup' %}message-square-text{% elif invoice.kind == 'annual_panel' %}panels-top-left{% else %}blocks{% endif %}"></i></div>
+        <div class="invoice-history-content">
+          <div class="invoice-history-title-row"><div><span class="invoice-kind">{{ invoice.get_kind_display }}</span><h3>{{ invoice.title }}</h3></div><span class="invoice-status {% if invoice.is_settled %}settled{% elif invoice.status == 'pending_payment' %}pending{% else %}closed{% endif %}">{{ invoice.get_status_display }}</span></div>
+          {% if invoice.items.all %}<div class="invoice-products">{% for item in invoice.items.all %}<span><i data-lucide="check"></i>{{ item.title }}{% if item.quantity > 1 %} × {{ item.quantity|digits_fa }}{% endif %}</span>{% endfor %}</div>{% elif invoice.plan %}<div class="invoice-products"><span><i data-lucide="calendar-check-2"></i>{{ invoice.plan.name }}{% if invoice.plan.duration_months %} · {{ invoice.plan.duration_months|digits_fa }} ماه{% endif %}</span></div>{% elif invoice.kind == 'sms_topup' %}<div class="invoice-products"><span><i data-lucide="wallet-cards"></i>افزایش اعتبار پیامک پنل</span></div>{% endif %}
+          <div class="invoice-history-meta"><span><i data-lucide="calendar-days"></i>{{ invoice.created_at|jalali_datetime }}</span>{% if invoice.tracking_code %}<span><i data-lucide="hash"></i>پیگیری: {{ invoice.tracking_code }}</span>{% endif %}{% if invoice.gateway_code %}<span><i data-lucide="credit-card"></i>{{ invoice.gateway_code|upper }}</span>{% endif %}</div>
+        </div>
+        <div class="invoice-history-total"><small>مبلغ نهایی</small><b>{{ invoice.amount_toman|money_fa }}</b><span>تومان</span>{% if invoice.tax_amount_toman %}<small>شامل {{ invoice.tax_amount_toman|money_fa }} تومان مالیات</small>{% endif %}<a href="{% if is_supplier_catalog %}{% url 'saas:supplier_module_invoice_pay' invoice.id %}{% else %}{% url 'saas:module_invoice_pay' invoice.id %}{% endif %}">{% if invoice.status == 'pending_payment' %}ادامه پرداخت{% else %}مشاهده فاکتور{% endif %}<i data-lucide="arrow-left"></i></a></div>
+      </article>
+      {% empty %}
+      <div class="catalog-empty ifx-empty history-empty"><i data-lucide="receipt"></i><b>هنوز خرید یا شارژی ثبت نشده است</b><span>پس از صدور اولین فاکتور، تاریخچهٔ کامل آن را در این بخش می‌بینید.</span></div>
+      {% endfor %}
+    </div>
+    {% if invoice_page.has_other_pages %}<nav class="invoice-history-pagination" aria-label="صفحه‌های تاریخچهٔ فاکتورها">
+      {% if invoice_page.has_previous %}<a href="?invoice_page={{ invoice_page.previous_page_number }}#purchase-history"><i data-lucide="chevron-right"></i>قبلی</a>{% else %}<span class="disabled"><i data-lucide="chevron-right"></i>قبلی</span>{% endif %}
+      <span>صفحهٔ {{ invoice_page.number|digits_fa }} از {{ invoice_page.paginator.num_pages|digits_fa }}</span>
+      {% if invoice_page.has_next %}<a href="?invoice_page={{ invoice_page.next_page_number }}#purchase-history">بعدی<i data-lucide="chevron-left"></i></a>{% else %}<span class="disabled">بعدی<i data-lucide="chevron-left"></i></span>{% endif %}
+    </nav>{% endif %}
+  </section>
+</section>
+{% endblock %}
+{% block js %}
+<script nonce="{{ request.csp_nonce }}">
+(function(){
+  const fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';
+  const clean=value=>String(value||'').replace(/[۰-۹]/g,d=>fa.indexOf(d)).replace(/[٠-٩]/g,d=>ar.indexOf(d)).replace(/\D/g,'');
+  const selected=[...document.querySelectorAll('.module-checkbox')], countEl=document.getElementById('moduleSelectedCount'), totalEl=document.getElementById('moduleSelectedTotal'), submit=document.getElementById('moduleBundleSubmit');
+  const refreshModules=()=>{const checked=selected.filter(x=>x.checked), total=checked.reduce((sum,x)=>sum+Number(x.dataset.price||0),0);if(countEl)countEl.textContent=checked.length.toLocaleString('fa-IR');if(totalEl)totalEl.textContent=total.toLocaleString('fa-IR');if(submit)submit.disabled=!checked.length;selected.forEach(x=>x.closest('.module-card')?.classList.toggle('selected',x.checked));};
+  selected.forEach(x=>x.addEventListener('change',refreshModules));refreshModules();
+  document.querySelectorAll('.js-money-format').forEach(input=>{
+    const format=()=>{const raw=clean(input.value);input.value=raw?Number(raw).toLocaleString('fa-IR'):'';};
+    input.addEventListener('input',format);
+    input.form?.addEventListener('submit',()=>{input.value=clean(input.value);});
+  });
+})();
+</script>
+{% endblock %}

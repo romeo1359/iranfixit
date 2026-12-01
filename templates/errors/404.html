@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="error-page">
+  <div class="error-card">
+    <small>خطای ۴۰۴</small>
+    <h1>این صفحه پیدا نشد</h1>
+    <p>آدرس واردشده وجود ندارد یا دسترسی آن تغییر کرده است. اگر فکر می‌کنید این مشکل فنی است، گزارش را ارسال کنید تا در تیکت‌ها قابل پیگیری باشد.</p>
+    <form method="post" action="/error-report/" class="error-report-form">
+      {% csrf_token %}
+      <input type="hidden" name="path" value="{{ request.get_full_path }}">
+      <textarea name="message" rows="3" class="form-control" placeholder="توضیح کوتاه برای تیم پشتیبانی"></textarea>
+      <div class="error-actions">
+        <button class="btn btn-primary" type="submit">ارسال گزارش</button>
+        <a class="btn btn-outline-secondary" href="/">بازگشت به صفحه نخست</a>
+      </div>
+      <div class="error-report-status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+<style>
+.error-page{min-height:65vh;display:grid;place-items:center;padding:32px 12px}.error-card{width:min(560px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}.error-card small{color:var(--muted);font-weight:900}.error-card h1{margin:8px 0 10px;font-size:24px}.error-card p{color:var(--muted);line-height:1.9;margin:0 0 16px}.error-report-form{display:grid;gap:10px}.error-actions{display:flex;gap:8px;flex-wrap:wrap}.error-report-status{font-weight:900;line-height:1.8}.error-report-status.ok{color:var(--success)}.error-report-status.bad{color:var(--danger)}
+</style>
+<script nonce="{{ request.csp_nonce }}">
+document.querySelectorAll('.error-report-form').forEach(form=>{
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const status=form.querySelector('.error-report-status');
+    const button=form.querySelector('button[type="submit"]');
+    status.className='error-report-status';
+    status.textContent='در حال ارسال گزارش...';
+    button.disabled=true;
+    try{
+      const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json','X-Requested-With':'XMLHttpRequest'},body:new FormData(form),cache:'no-store'});
+      const data=await response.json();
+      if(!response.ok||!data.ok)throw new Error(data.error||'ارسال گزارش انجام نشد.');
+      status.classList.add('ok');
+      status.innerHTML=data.ticket_url?'گزارش ثبت شد. <a href="'+data.ticket_url+'">پیگیری تیکت</a>':'گزارش ثبت شد و برای سوپرادمین ارسال شد.';
+      form.reset();
+    }catch(error){
+      status.classList.add('bad');
+      status.textContent=error.message||'ارسال گزارش انجام نشد.';
+    }finally{
+      button.disabled=false;
+    }
+  });
+});
+</script>
+{% endblock %}

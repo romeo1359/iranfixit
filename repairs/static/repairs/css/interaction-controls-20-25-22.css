@@ -1,0 +1,6 @@
+/* IranFixit interaction cursor policy: static text never pretends to be editable. */
+html,body{cursor:default}
+a,button,summary,select,label[for],[role="button"],[role="switch"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],input[type="file"]{cursor:pointer}
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]):not([disabled]),textarea:not([readonly]):not([disabled]),[contenteditable="true"]{cursor:text;caret-color:auto}
+input[readonly],input[disabled],textarea[readonly],textarea[disabled],[contenteditable="false"],[aria-readonly="true"],.readonly,.readonly-text,.readonly-display,.static-value,.identity-value,.phone-value,.username-value,output{cursor:default!important;caret-color:transparent!important}
+.cursor-text{cursor:text!important;caret-color:auto!important}

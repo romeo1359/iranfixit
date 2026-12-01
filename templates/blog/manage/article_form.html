@@ -1,0 +1,106 @@
+{% extends 'blog/manage/base.html' %}
+{% load static %}
+{% block title %}{% if article.pk %}ویرایش مقاله{% else %}مقاله جدید{% endif %}{% endblock %}
+{% block heading %}{% if article.pk %}ویرایش مقاله{% else %}نوشتن مقاله جدید{% endif %}{% endblock %}
+{% block extra_head %}
+  <script src="{% static 'repairs/js/jalali-datepicker.js' %}?v={{ app_version|default:'4.0.0' }}" defer></script>
+  <script src="{% static 'blog/editor.js' %}?v={{ app_version|default:'4.0.0' }}" defer></script>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="blog-admin-card blog-article-form" data-article-form>
+  {% csrf_token %}
+  {% if article.source_repair_key %}<div class="blog-experience-review"><b>پیش‌نویس تجربه تعمیر</b><span>این متن از داده‌های استاندارد و بی‌نام ساخته شده است. روش عیب‌یابی و اقدام واقعی را بررسی و تکمیل کنید؛ انتشار فقط با انتخاب وضعیت «منتشرشده» انجام می‌شود.</span></div>{% endif %}
+  {% if form.non_field_errors %}<div class="blog-error-panel">{{ form.non_field_errors }}</div>{% endif %}
+
+  <section class="blog-form-section">
+    <header class="blog-form-section-heading"><div><span>۱</span><div><h2>اطلاعات مقاله</h2><p>عنوان، دسته‌بندی، نویسنده و زمان انتشار</p></div></div></header>
+    <div class="blog-form-grid-admin">
+      {% for field in form %}
+        {% if field.name != 'body_html' and field.name != 'tags' and field.name != 'related_device_models' and field.name != 'related_customer_issues' and field.name != 'faqs' and field.name != 'secondary_keywords' and field.name != 'cover_image' and field.name != 'cover_alt' and field.name != 'cover_caption' and field.name != 'meta_title' and field.name != 'meta_description' and field.name != 'canonical_url' and field.name != 'focus_keyword' %}
+          <div class="blog-form-field {% if field.name == 'excerpt' or field.name == 'related_articles' %}full{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+            {% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="blog-form-section">
+    <header class="blog-form-section-heading"><div><span>۲</span><div><h2>اتصال مقاله به مخزن</h2><p>مدل و عیب را جست‌وجو و متصل کنید تا تجربه‌های فنی مرتبط پس از تأیید در همین مقاله نمایش داده شوند.</p></div></div></header>
+    <div class="blog-form-grid-admin">
+      {% for field, item_type, placeholder in catalog_picker_fields %}
+      <div class="blog-form-field" data-catalog-picker data-type="{{ item_type }}" data-field-name="{{ field.html_name }}" data-endpoint="{% url 'blog:manage_catalog_search' %}">
+        <label>{{ field.label }}</label>{{ field }}
+        <input type="search" class="blog-catalog-search" data-catalog-search placeholder="{{ placeholder }}" autocomplete="off">
+        <div class="blog-catalog-selected" data-catalog-selected></div><div class="blog-catalog-results" data-catalog-results role="listbox"></div>
+        {% for error in field.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}
+      </div>{% endfor %}
+    </div>
+  </section>
+
+  <section class="blog-form-section">
+    <header class="blog-form-section-heading"><div><span>۳</span><div><h2>تصویر شاخص</h2><p>پس از انتخاب، پیش‌نمایش تصویر همین‌جا نمایش داده می‌شود.</p></div></div></header>
+    <div class="blog-cover-editor" data-image-picker>
+      <div class="blog-cover-preview" data-cover-preview>
+        {% if article.cover_image %}<img src="{{ article.cover_image.url }}" alt="پیش‌نمایش تصویر مقاله" data-image-preview>{% else %}<img alt="" data-image-preview hidden><div class="blog-cover-placeholder" data-image-placeholder><span>پیش‌نمایش تصویر</span></div>{% endif %}
+      </div>
+      <div class="blog-cover-fields">
+        <div class="blog-form-field"><label for="{{ form.cover_image.id_for_label }}">{{ form.cover_image.label }}</label>{{ form.cover_image }}<small class="helptext" data-image-filename>فایل تصویر را انتخاب کنید؛ JPG، PNG یا WebP مناسب است.</small>{% for error in form.cover_image.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+        <div class="blog-form-grid-admin blog-form-grid-compact">
+          <div class="blog-form-field"><label for="{{ form.cover_alt.id_for_label }}">{{ form.cover_alt.label }}</label>{{ form.cover_alt }}{% for error in form.cover_alt.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+          <div class="blog-form-field"><label for="{{ form.cover_caption.id_for_label }}">{{ form.cover_caption.label }}</label>{{ form.cover_caption }}{% for error in form.cover_caption.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blog-form-section">
+    <header class="blog-form-section-heading"><div><span>۴</span><div><h2>متن مقاله</h2><p>برای ساخت فهرست خودکار، از تیترهای H2 و H3 استفاده کنید.</p></div></div></header>
+    <div class="blog-editor-toolbar" role="toolbar" aria-label="قالب‌بندی متن">
+      <button type="button" data-editor-command="bold"><b>ضخیم</b></button><button type="button" data-editor-command="italic"><i>کج</i></button>
+      <button type="button" data-editor-command="formatBlock" data-editor-value="H2">عنوان H2</button><button type="button" data-editor-command="formatBlock" data-editor-value="H3">عنوان H3</button>
+      <button type="button" data-editor-command="insertUnorderedList">فهرست</button><button type="button" data-editor-command="insertOrderedList">فهرست عددی</button>
+      <button type="button" data-editor-command="formatBlock" data-editor-value="BLOCKQUOTE">نقل‌قول</button><button type="button" data-editor-command="createLink">افزودن لینک</button><button type="button" data-editor-command="removeFormat">پاک‌کردن قالب</button>
+    </div>
+    <div class="blog-editor" data-blog-editor contenteditable="true" role="textbox" aria-multiline="true" aria-label="متن مقاله"></div>
+    <textarea id="id_body_html" name="body_html" hidden>{{ form.body_html.value|default:'' }}</textarea>
+    {% for error in form.body_html.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}
+  </section>
+
+  <section class="blog-form-section">
+    <header class="blog-form-section-heading"><div><span>۵</span><div><h2>پرسش‌های متداول</h2><p>پیشنهادها از عنوان و کلیدواژه‌های مقاله ساخته می‌شوند؛ پاسخ را بر اساس اطلاعات واقعی تکمیل کنید.</p></div></div></header>
+    <div class="blog-faq-suggestions" data-faq-suggestions aria-live="polite"></div>
+    <div class="blog-faq-list" data-faq-list></div>
+    <button class="blog-btn-soft" type="button" data-add-faq>+ افزودن پرسش دلخواه</button>
+    <textarea id="id_faqs" name="faqs" hidden>{{ form.faqs.value|default:'[]' }}</textarea>
+    {% for error in form.faqs.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}
+  </section>
+
+  <section class="blog-form-section">
+    <header class="blog-form-section-heading"><div><span>۶</span><div><h2>نمایش در گوگل و تنظیمات SEO</h2><p>پیش‌نمایش تقریبی نتیجهٔ جستجو را برای نمایش دسکتاپ و موبایل ببینید.</p></div></div></header>
+    <div class="blog-form-grid-admin">
+      <div class="blog-form-field"><label for="{{ form.meta_title.id_for_label }}">{{ form.meta_title.label }}</label>{{ form.meta_title }}<small class="helptext"><span data-title-count>۰</span> از حدود ۶۰ نویسه</small>{% for error in form.meta_title.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+      <div class="blog-form-field"><label for="{{ form.focus_keyword.id_for_label }}">{{ form.focus_keyword.label }}</label>{{ form.focus_keyword }}{% for error in form.focus_keyword.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+      <div class="blog-form-field full"><label for="{{ form.meta_description.id_for_label }}">{{ form.meta_description.label }}</label>{{ form.meta_description }}<small class="helptext"><span data-description-count>۰</span> از حدود ۱۶۰ نویسه</small>{% for error in form.meta_description.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+      <div class="blog-form-field"><label for="{{ form.canonical_url.id_for_label }}">{{ form.canonical_url.label }}</label>{{ form.canonical_url }}{% for error in form.canonical_url.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+      <div class="blog-form-field"><label for="{{ form.secondary_keywords.id_for_label }}">{{ form.secondary_keywords.label }}</label>{{ form.secondary_keywords }}{% for error in form.secondary_keywords.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</div>
+    </div>
+    <div class="blog-google-previews">
+      <article class="blog-google-card blog-google-desktop"><div class="blog-google-label">پیش‌نمایش دسکتاپ</div><div class="blog-google-site"><span class="blog-google-favicon">IF</span><span><b>ایران فیکسیت</b><small data-google-url></small></span></div><a href="#" data-google-title>عنوان مقاله در نتیجه جستجو</a><p data-google-description>توضیحات مقاله در نتیجه جستجو نمایش داده می‌شود.</p></article>
+      <article class="blog-google-card blog-google-mobile"><div class="blog-google-label">پیش‌نمایش موبایل</div><div class="blog-google-site"><span class="blog-google-favicon">IF</span><span><b>ایران فیکسیت</b><small data-google-url></small></span></div><a href="#" data-google-title>عنوان مقاله در نتیجه جستجو</a><p data-google-description>توضیحات مقاله در نتیجه جستجو نمایش داده می‌شود.</p></article>
+    </div>
+  </section>
+
+  {% for field in form %}{% if field.name == 'tags' %}<section class="blog-form-section"><header class="blog-form-section-heading"><div><span>۷</span><div><h2>{{ field.label }}</h2></div></div></header><div class="blog-tag-list">{{ field }}</div>{% if field.help_text %}<small class="helptext">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="blog-errorlist">{{ error }}</span>{% endfor %}</section>{% endif %}{% endfor %}
+  <div class="blog-form-footer"><button class="blog-button" type="submit">ذخیره مقاله</button><a class="blog-btn-soft" href="{% url 'blog:manage_articles' %}">انصراف</a></div>
+</form>
+<style>
+.blog-catalog-search{width:100%;min-height:40px;border:1px solid var(--blog-line);border-radius:10px;padding:8px 11px;font:inherit}.blog-catalog-selected,.blog-catalog-results{display:flex;flex-wrap:wrap;gap:6px}.blog-catalog-results{margin-top:5px}.blog-catalog-chip,.blog-catalog-option{border:1px solid var(--blog-line);border-radius:999px;background:#fff;padding:6px 9px;color:var(--blog-ink);font:inherit;font-size:11px}.blog-catalog-chip{background:#f5f4ff;border-color:#d9d6fe}.blog-catalog-chip button{border:0;background:none;color:#b42318;cursor:pointer;margin-right:5px}.blog-catalog-option{cursor:pointer}.blog-catalog-option:hover{border-color:var(--blog-accent,#5145e5)}
+</style>
+{{ form_catalog_initial|json_script:"catalogPickerInitial" }}
+<script src="{% static 'blog/catalog-picker.js' %}" defer></script>
+
+
+{% endblock %}

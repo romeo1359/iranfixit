@@ -1,0 +1,39 @@
+{% load static billing_extras %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>{% if success %}تأیید پرداخت{% elif payment.status == 'pending' %}پرداخت در حال بررسی{% else %}نتیجه پرداخت{% endif %} | ایران فیکسیت</title>
+{% include 'partials/favicon.html' %}
+  {% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:var(--iranfixit-font);color:#172033;background:radial-gradient(circle at 10% 0,#dbeafe 0,transparent 34%),linear-gradient(145deg,#f8fafc,#eef4ff);display:grid;place-items:center;padding:18px}.shell{width:min(760px,100%)}.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;font-weight:1000}.brand-mark{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#4f46e5,#ff6844)}.card{background:#fff;border:1px solid #dce5f0;border-radius:30px;padding:clamp(20px,4vw,34px);box-shadow:0 28px 90px rgba(15,23,42,.13)}.status-row{display:flex;gap:16px;align-items:center}.icon{width:72px;height:72px;flex:0 0 72px;border-radius:24px;display:grid;place-items:center;font-size:36px;font-weight:1000}.ok{background:#dcfce7;color:#047857}.bad{background:#fee2e2;color:#b91c1c}h1{margin:0;font-size:clamp(23px,4vw,33px)}.lead{margin:7px 0 0;color:#64748b;line-height:2}.error{color:#991b1b;background:#fff1f2;border:1px solid #fecdd3;border-radius:16px;padding:12px 14px;line-height:1.9;margin-top:18px}.replayed{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:14px;padding:9px 12px;margin-top:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0}.item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:17px;padding:12px}.item small{display:block;color:#64748b;font-weight:850}.item b{display:block;margin-top:6px;overflow-wrap:anywhere}.secure{display:flex;align-items:flex-start;gap:9px;color:#475569;background:#f8fafc;border-radius:15px;padding:11px 13px;line-height:1.8;font-size:12px}.secure span{color:#047857;font-size:18px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;background:#4f46e5;color:#fff;font-weight:950;padding:10px 17px}.btn.secondary{background:#fff;color:#334155;border:1px solid #dce5f0}@media(max-width:560px){.status-row{align-items:flex-start}.icon{width:58px;height:58px;flex-basis:58px;border-radius:19px}.grid{grid-template-columns:1fr}.actions{display:grid}.card{border-radius:23px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand"><span class="brand-mark">IF</span><span>ایران فیکسیت</span></div>
+    <section class="card" aria-live="polite">
+      <div class="status-row">
+        <div class="icon {% if success %}ok{% else %}bad{% endif %}" aria-hidden="true">{% if success %}✓{% elif payment.status == 'pending' %}!{% else %}×{% endif %}</div>
+        <div><h1>{% if success %}پرداخت با موفقیت تأیید شد{% elif payment.status == 'pending' %}نتیجه پرداخت در حال بررسی است{% else %}پرداخت تأیید نشد{% endif %}</h1><p class="lead">{% if success %}نتیجه با استعلام مستقیم از درگاه ثبت شده است.{% elif payment.status == 'pending' %}ارتباط با درگاه قطعی نبوده است. برای جلوگیری از پرداخت تکراری دوباره پرداخت نکنید.{% else %}تراکنش لغو شده یا درگاه آن را ناموفق اعلام کرده است.{% endif %}</p></div>
+      </div>
+      {% if replayed %}<div class="replayed">این تراکنش قبلاً با موفقیت ثبت شده بود؛ ثبت مالی تکراری انجام نشد.</div>{% endif %}
+      {% if not success %}<div class="error">{{ payment.failure_message|default:"اگر وجه از حساب شما کسر شده است، تا رفع مغایرت بانکی صبر کنید و سپس وضعیت تعمیر را دوباره بررسی کنید." }}</div>{% endif %}
+      <div class="grid">
+        <div class="item"><small>شماره پیگیری تعمیر</small><b>{{ payment.repair.code }}</b></div>
+        <div class="item"><small>مبلغ</small><b>{{ payment.amount_toman|money_fa }} تومان</b></div>
+        <div class="item"><small>درگاه</small><b>{{ payment.gateway_setting.get_gateway_display }}</b></div>
+        <div class="item"><small>شماره مرجع بانکی</small><b>{{ payment.reference_id|default:payment.order_id }}</b></div>
+        <div class="item"><small>نوع پرداخت</small><b>{{ payment.get_purpose_display }}</b></div>
+        <div class="item"><small>وضعیت نهایی</small><b>{{ payment.get_status_display }}</b></div>
+      </div>
+      <div class="secure"><span>🔒</span><div>اطلاعات کارت بانکی در ایران فیکسیت ذخیره نمی‌شود. نتیجه فقط پس از راستی‌آزمایی سمت سرور نهایی می‌شود.</div></div>
+      <div class="actions"><a class="btn" href="{% url 'repairs:customer_review' payment.repair.code %}">بازگشت به پیگیری تعمیر</a><a class="btn secondary" href="/">صفحه اصلی</a></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{% extends 'saas/base.html' %}
+{% load billing_extras %}
+{% block title %}تنظیمات سامانه پیامکی<script nonce="{{ request.csp_nonce }}">document.querySelectorAll(".js-reveal").forEach(b=>b.addEventListener("click",()=>{const i=b.parentElement.querySelector(".js-secret");i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"نمایش":"پنهان"}));</script>
+{% endblock %}
+{% block page_title %}سامانه پیامکی{% endblock %}
+{% block eyebrow %}تنظیمات سراسری ارتباطات{% endblock %}
+{% block content %}
+<style>
+.ps-shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.ps-sub{position:sticky;top:86px;display:grid;gap:8px;align-self:start;background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:18px;padding:10px;box-shadow:var(--sa-shadow)}.ps-sub a{display:flex;align-items:center;gap:8px;min-height:38px;border-radius:12px;padding:8px 10px;color:var(--sa-text);text-decoration:none;font-weight:900}.ps-sub a.active,.ps-sub a:hover{background:var(--sa-surface-2);color:var(--sa-brand)}.ps-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.ps-card{background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:18px;padding:16px;box-shadow:var(--sa-shadow)}.ps-card h2{margin:0 0 8px;font-size:19px}.muted{color:var(--sa-muted);line-height:1.9;margin:0}.provider-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.provider-option{position:relative}.provider-option input{position:absolute;opacity:0}.provider-option label{display:block;min-height:74px;border:1px solid var(--sa-line);background:var(--sa-surface-2);border-radius:14px;padding:11px;cursor:pointer}.provider-option input:checked+label{border-color:var(--sa-brand);background:color-mix(in srgb,var(--sa-brand) 10%,var(--sa-surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--sa-brand) 10%,transparent)}.provider-option small{display:block;color:var(--sa-muted);margin-top:4px;line-height:1.6}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:5px}.field label{font-size:12px;font-weight:900;color:var(--sa-muted)}.control{width:100%;min-height:42px;border:1px solid var(--sa-line);border-radius:12px;background:var(--sa-field);color:var(--sa-text);padding:8px 10px}.span-all{grid-column:1/-1}.switch{display:flex;align-items:center;gap:7px;background:var(--sa-surface-2);border:1px solid var(--sa-line);border-radius:12px;padding:9px 10px;font-weight:900}.savebar{display:flex;justify-content:flex-end;margin-top:14px}.ltr{direction:ltr;text-align:left;unicode-bidi:plaintext}@media(max-width:980px){.ps-shell,.ps-grid{grid-template-columns:1fr}.ps-sub{position:static;display:flex;overflow:auto}.ps-sub a{white-space:nowrap}.provider-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.form-grid,.provider-grid{grid-template-columns:1fr}.span-all{grid-column:auto}.savebar .sa-btn{width:100%;justify-content:center}}
+</style>
+<div class="ps-shell">
+  <aside class="ps-sub" aria-label="زیرمنوی تنظیمات">
+    <a class="active" href="{% url 'saas:platform_sms_settings' %}"><i data-lucide="message-square-text"></i>سامانه پیامکی</a>
+    <a href="{% url 'saas:platform_sms_patterns' %}"><i data-lucide="braces"></i>پترن‌ها</a>
+    <a href="{% url 'saas:platform_ai_settings' %}"><i data-lucide="bot"></i>هوش مصنوعی</a>
+  </aside>
+  <div class="ps-grid">
+    <form class="ps-card" method="post" autocomplete="off">
+      {% csrf_token %}<input type="hidden" name="action" value="save_sms_provider">
+      <h2>اتصال سرویس پیامک</h2>
+      <p class="muted">سرویس، کلیدها و قیمت پایه هر پیامک اینجا مدیریت می‌شود. هزینه ارسال از شارژ پیامکی هر پنل کسر می‌شود.</p>
+      <div class="provider-grid">{% for value,label in provider_choices %}<div class="provider-option"><input id="provider_{{ value }}" type="radio" name="provider" value="{{ value }}" {% if provider.provider == value %}checked{% endif %}><label for="provider_{{ value }}"><b>{{ label }}</b><small>{% if value == 'mock' %}تست بدون ارسال واقعی{% elif value == 'manual' %}ثبت دستی{% elif value == 'melipayamak' %}وب‌سرویس و Body ID{% elif value == 'maxsms' %}API و پترن{% endif %}</small></label></div>{% endfor %}</div>
+      <div class="form-grid">
+        <div class="field"><label>شماره فرستنده</label><input class="control ltr" name="sender_number" value="{{ provider.sender_number }}"></div>
+        <div class="field"><label>پیش‌شماره کشور</label><input class="control ltr" name="default_country_prefix" value="{{ provider.default_country_prefix }}"></div>
+        <div class="field"><label>نام کاربری</label><input class="control ltr" name="api_username" value="{{ provider.api_username }}"></div>
+        <div class="field"><label>قیمت پایه هر پیامک (تومان)</label><input class="control ltr" name="sms_unit_price_toman" inputmode="numeric" value="{{ provider.sms_unit_price_toman|floatformat:0 }}"></div>
+        <div class="field"><label>Secret / Password {% if provider.api_secret %}<span style="color:#166534">ثبت شده</span>{% endif %}</label><div style="display:grid;grid-template-columns:1fr auto;gap:6px"><input class="control ltr js-secret" type="password" name="api_secret" value="{{ provider.api_secret }}" autocomplete="off"><button class="sa-btn js-reveal" type="button">نمایش</button></div></div>
+        <div class="field"><label>API Key {% if provider.api_key %}<span style="color:#166534">ثبت شده</span>{% endif %}</label><div style="display:grid;grid-template-columns:1fr auto;gap:6px"><input class="control ltr js-secret" type="password" name="api_key" value="{{ provider.api_key }}" autocomplete="off"><button class="sa-btn js-reveal" type="button">نمایش</button></div></div>
+        <div class="field"><label>API Base URL</label><input class="control ltr" name="api_base_url" value="{{ provider.api_base_url }}"></div>
+        <div class="field"><label>Credit URL</label><input class="control ltr" name="credit_api_url" value="{{ provider.credit_api_url }}"></div>
+        <label class="switch span-all"><input type="checkbox" name="dry_run" {% if provider.dry_run %}checked{% endif %}>حالت تست امن فعال باشد</label>
+        <label class="switch"><input type="checkbox" name="ticket_sms_on_create" {% if provider.ticket_sms_on_create %}checked{% endif %}>پیامک هنگام ثبت تیکت</label>
+        <label class="switch"><input type="checkbox" name="ticket_sms_on_reply" {% if provider.ticket_sms_on_reply %}checked{% endif %}>پیامک هنگام پاسخ تیکت</label>
+        <label class="switch span-all"><input type="checkbox" name="ticket_sms_on_close" {% if provider.ticket_sms_on_close %}checked{% endif %}>پیامک هنگام بسته‌شدن تیکت</label>
+        <div class="field span-all"><label>شماره موبایل مدیر برای اعلان تیکت</label><input class="control ltr" name="ticket_admin_phone" value="{{ provider.ticket_admin_phone }}" inputmode="tel" maxlength="11" placeholder="09xxxxxxxxx"><small class="muted">متن ثبت، پاسخ و بسته‌شدن از کتابخانه پترن‌های پیامک قابل ویرایش است.</small></div>
+      </div>
+      <div class="savebar"><button class="sa-btn primary" type="submit"><i data-lucide="save"></i>ذخیره سامانه پیامکی</button></div>
+    </form>
+    <aside class="ps-card">
+      <h2>تست و موجودی</h2>
+      <p class="muted">موجودی آخرین بررسی: <b>{{ provider.last_credit_balance|money_fa }} {{ provider.get_last_credit_unit_display }}</b></p>
+      <form method="post" style="margin:12px 0">{% csrf_token %}<button class="sa-btn" name="action" value="refresh_sms_balance" type="submit"><i data-lucide="refresh-cw"></i>بروزرسانی موجودی</button></form>
+      <form method="post" class="form-grid">{% csrf_token %}<input type="hidden" name="action" value="test_sms_provider"><div class="field span-all"><label>موبایل تست</label><input class="control ltr" name="test_recipient" placeholder="09..." required></div><div class="field span-all"><label>متن تست</label><input class="control" name="test_message" value="بررسی اتصال سرویس پیامک ایران فیکسیت"></div><button class="sa-btn primary" type="submit"><i data-lucide="send"></i>ارسال تست</button></form>
+      {% if provider.last_error %}<p class="muted" style="color:#b91c1c;margin-top:12px">{{ provider.last_error }}</p>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

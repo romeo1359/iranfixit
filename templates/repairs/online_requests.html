@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.online-page{display:grid;gap:14px;max-width:100%;overflow-x:hidden}.online-hero,.online-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);padding:16px}.online-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.online-title{font-size:clamp(19px,3vw,26px);font-weight:950;margin:0}.online-sub{color:var(--muted);line-height:1.9;margin:6px 0 0}.filters{display:flex;gap:8px;flex-wrap:wrap}.filter-chip{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:8px 11px;color:var(--text);text-decoration:none;font-weight:950;font-size:12px}.filter-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}.online-list{display:grid;gap:9px}.online-row{display:grid;grid-template-columns:minmax(210px,1.5fr) 140px 150px 130px 145px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:18px;background:var(--surface-2);padding:11px;transition:.16s}.online-row:hover{border-color:color-mix(in srgb,var(--brand) 35%,var(--line));box-shadow:0 14px 34px rgba(15,23,42,.07)}.online-device b{display:block;font-size:14px}.online-meta{color:var(--muted);font-size:11.5px;line-height:1.75}.online-issues{margin-top:5px;color:var(--text);font-size:12px;line-height:1.8}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;font-weight:950;font-size:11px;white-space:nowrap}.green{background:var(--success-weak);color:var(--success)}.orange{background:var(--warning-weak);color:var(--warning)}.blue{background:var(--brand-weak);color:var(--brand)}.muted{background:var(--surface);color:var(--muted);border:1px solid var(--line)}.danger{background:var(--danger-weak);color:var(--danger)}.btn{min-height:38px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:950;padding:8px 12px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-family:inherit}.btn i{width:17px;height:17px}.btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--line)}.btn.block{width:100%}.mini-kpis{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.mini-kpis span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:900;color:var(--muted)}.simple-table{width:100%;border-collapse:separate;border-spacing:0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}.simple-table th,.simple-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.simple-table th{background:var(--surface-2);color:var(--muted);font-size:12px}.modal-layer{position:fixed;inset:0;background:rgba(15,23,42,.72);backdrop-filter:blur(9px);z-index:45000;display:none;align-items:center;justify-content:center;padding:18px}.modal-layer.show{display:flex}.quote-card{width:min(760px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-lg)}.quote-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:2}.quote-body{padding:16px;display:grid;gap:14px}.quote-close{width:38px;height:38px;border:1px solid var(--line);background:var(--surface-2);border-radius:13px;color:var(--muted);cursor:pointer}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detail-box{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:10px}.detail-box small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.quote-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.quote-form label{display:grid;gap:5px;font-size:11px;color:var(--muted);font-weight:900}.quote-form input,.quote-form textarea,.market-filter select,.market-filter input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);font-family:inherit;padding:9px 11px}.market-filter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;align-items:end;margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}.market-filter label{display:grid;gap:5px;font-size:11px;font-weight:900;color:var(--muted)}.market-filter .filter-actions{display:flex;gap:7px}.market-filter .filter-actions>*{flex:1}.filter-error{margin-top:10px;color:var(--danger);font-weight:900}.quote-form textarea{grid-column:1/-1;min-height:84px}.quote-actions{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px}.empty-state{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:18px;background:var(--surface-2)}.ltr{direction:ltr;unicode-bidi:plaintext}@media(max-width:1100px){.market-filter{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:920px){.online-hero{grid-template-columns:1fr}.online-row{grid-template-columns:1fr;gap:8px}.online-row>div{display:grid;gap:3px}.online-row>div[data-label]::before{content:attr(data-label);font-size:11px;color:var(--muted);font-weight:950}.quote-form,.detail-grid{grid-template-columns:1fr}.quote-form textarea{grid-column:auto}.quote-actions{display:grid}.quote-actions .btn{width:100%}.table-wrap{border:0;overflow:visible}.simple-table thead{display:none}.simple-table,.simple-table tbody,.simple-table tr,.simple-table td{display:block;width:100%}.simple-table tr{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:8px;margin-bottom:8px}.simple-table td{border:0;display:flex;justify-content:space-between;gap:10px}.simple-table td::before{content:attr(data-label);font-weight:950;color:var(--muted)}}@media(max-width:520px){.online-card,.online-hero{padding:12px;border-radius:18px}.modal-layer{padding:8px;align-items:flex-start}.quote-card{border-radius:18px;max-height:calc(100dvh - 16px)}.quote-head,.quote-body{padding:12px}.filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.filter-chip{white-space:nowrap}.market-filter{grid-template-columns:1fr 1fr}.market-filter .filter-actions{grid-column:1/-1}}
+</style>
+<div class="online-page">
+  <section class="online-hero">
+    <div>
+      <h1 class="online-title">تعمیرات آنلاین و قیمت‌دهی تعمیرگاه</h1>
+      <p class="online-sub">درخواست‌های تأییدشده سه روز برای قیمت‌دهی فعال‌اند و فهرست پنل تعمیرگاه صرفاً درخواست‌های سه روز اخیر را نمایش می‌دهد. سوابق قدیمی‌تر از بخش گزارش‌های سوپرادمین قابل رهگیری هستند.</p>
+    </div>
+    <a class="btn secondary" href="/repair-request/">مشاهده فرم عمومی پذیرش</a>
+  </section>
+  <section class="online-card">
+    <div class="filters">
+      <a class="filter-chip {% if not active_status %}active{% endif %}" href="?{% if filter_query %}{{ filter_query }}{% endif %}">همه {{ counts.all|digits_fa }}</a>
+      <a class="filter-chip {% if active_status == 'repair_market' %}active{% endif %}" href="?status=repair_market{% if filter_query %}&{{ filter_query }}{% endif %}">تعمیرات آنلاین {{ counts.repair_market|digits_fa }}</a>
+      <a class="filter-chip {% if active_status == 'matched' %}active{% endif %}" href="?status=matched{% if filter_query %}&{{ filter_query }}{% endif %}">ارتباط تأییدشده {{ counts.matched|digits_fa }}</a>
+      <a class="filter-chip {% if active_status == 'unverified' %}active{% endif %}" href="?status=unverified{% if filter_query %}&{{ filter_query }}{% endif %}">نیازمند تماس منشی {{ counts.unverified|digits_fa }}</a>
+    </div>
+    <form class="market-filter" method="get">
+      {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+      <label>شماره پیگیری<input name="tracking_code" value="{{ filter_values.tracking_code }}" placeholder="EST-..." dir="ltr"></label>
+      <label>شهر<select name="city"><option value="">همه شهرها</option>{% for city in city_choices %}<option value="{{ city }}" {% if filter_values.city == city %}selected{% endif %}>{{ city }}</option>{% endfor %}</select></label>
+      <label>برند<select name="brand"><option value="">همه برندها</option>{% for brand in brand_choices %}<option value="{{ brand }}" {% if filter_values.brand == brand %}selected{% endif %}>{{ brand }}</option>{% endfor %}</select></label>
+      <label>مدل<select name="model"><option value="">همه مدل‌ها</option>{% for model in model_choices %}<option value="{{ model }}" {% if filter_values.model == model %}selected{% endif %}>{{ model }}</option>{% endfor %}</select></label>
+      <label>از تاریخ شمسی<input name="start_jalali" data-jalali-datepicker autocomplete="off" placeholder="۱۴۰۵/۰۷/۰۱" value="{{ filter_values.start_jalali }}"></label>
+      <label>تا تاریخ شمسی<input name="end_jalali" data-jalali-datepicker autocomplete="off" placeholder="۱۴۰۵/۰۷/۳۰" value="{{ filter_values.end_jalali }}"></label>
+      <div class="filter-actions"><button class="btn" type="submit"><i data-lucide="list-filter"></i>اعمال</button><a class="btn secondary" href="{% url 'repairs:online_requests' %}{% if active_status %}?status={{ active_status }}{% endif %}"><i data-lucide="rotate-ccw"></i>پاک‌کردن</a></div>
+    </form>
+    {% if filter_error %}<div class="filter-error">{{ filter_error }}</div>{% endif %}
+  </section>
+
+  <section class="online-card">
+    <h2 style="margin:0 0 12px">لیست درخواست‌های آنلاین سه روز اخیر</h2>
+    {% if quote_rows %}
+    <div class="online-list">
+      {% for row in quote_rows %}
+      <article class="online-row">
+        <div class="online-device">
+          <b>{{ row.lead.device_brand|default:'گوشی' }} {{ row.lead.device_model|default:'نامشخص' }}</b>
+          <div class="online-meta">{{ row.lead.province|default:'-' }} / {{ row.lead.city|default:'-' }} · ثبت: {{ row.lead.published_at|jalali_datetime }}</div>
+          <div class="online-issues">{% if row.issue_titles %}{% for issue_title in row.issue_titles %}{{ issue_title }}{% if not forloop.last %}، {% endif %}{% endfor %}{% else %}{{ row.lead.issues_text|default:'عیب از لیست انتخاب شده است'|truncatechars:95 }}{% endif %}</div>
+          <div class="mini-kpis"><span>تخمین: {{ row.lead.estimate_range_display }}</span><span>منبع: {{ row.lead.estimate_source|default:'سوابق سامانه' }}</span></div>
+        </div>
+        <div data-label="مهلت"><span class="pill {% if row.can_quote %}orange{% else %}danger{% endif %}">{{ row.remaining_display }}</span><div class="online-meta">اعتبار درخواست: ۳ روز</div></div>
+        <div data-label="پیشنهادها"><span class="pill blue">{{ row.offers_count|digits_fa }} پیشنهاد</span><div class="online-meta">شما: {% if row.my_offer %}ثبت کرده‌اید{% else %}بدون پیشنهاد{% endif %}</div></div>
+        <div data-label="بازه قیمت">{% if row.price_min %}<b>{{ row.price_min|money_fa }} تا {{ row.price_max|money_fa }}</b><div class="online-meta">تومان</div>{% else %}<span class="online-meta">هنوز قیمت ندارد</span>{% endif %}</div>
+        <div data-label="عملیات">{% if row.can_quote %}<button class="btn block" type="button" data-open-modal="quote-{{ row.lead.public_id }}" aria-label="جزئیات و قیمت‌دهی"><i data-lucide="clipboard-list"></i>جزئیات و قیمت‌دهی</button>{% else %}<span class="pill danger">مهلت پایان یافته</span>{% endif %}</div>
+      </article>
+
+      <div class="modal-layer" id="quote-{{ row.lead.public_id }}" role="dialog" aria-modal="true" aria-label="جزئیات درخواست تعمیر آنلاین">
+        <div class="quote-card">
+          <div class="quote-head">
+            <div><b>{{ row.lead.device_brand }} {{ row.lead.device_model }}</b><div class="online-meta">مهلت باقی‌مانده: {{ row.remaining_display }} · وضعیت: {{ row.lead.get_status_display }}</div></div>
+            <button class="quote-close" type="button" data-close-modal aria-label="بستن">×</button>
+          </div>
+          <div class="quote-body">
+            <div class="detail-grid">
+              <div class="detail-box"><small>موقعیت مشتری</small>{{ row.lead.province|default:'-' }} / {{ row.lead.city|default:'-' }}</div>
+              <div class="detail-box"><small>روش تحویل</small>{{ row.lead.get_delivery_method_display }}</div>
+              <div class="detail-box"><small>تخمین سیستم</small>{{ row.lead.estimate_range_display }}<br><span class="online-meta">{{ row.lead.estimate_confidence|default:'اطمینان کم' }}</span></div>
+              <div class="detail-box"><small>اعلان پیامکی</small>اختیاری و با انتخاب تعمیرگاه هنگام ثبت پیشنهاد</div>
+              <div class="detail-box" style="grid-column:1/-1"><small>عیب‌های اعلام‌شده</small>{% if row.issue_titles %}<ul>{% for issue_title in row.issue_titles %}<li>{{ issue_title }}</li>{% endfor %}</ul>{% else %}{{ row.lead.issues_text|default:'عیبی در درخواست ثبت نشده است' }}{% endif %}</div>
+              {% if row.my_offer %}<div class="detail-box" style="grid-column:1/-1"><small>پیشنهاد فعلی شما</small>{{ row.my_offer.display_price }} · {{ row.my_offer.estimated_days|default:0|digits_fa }} روز · گارانتی {{ row.my_offer.warranty_days|default:0|digits_fa }} روز{% if row.my_offer.customer_sms_sent_at %}<br><span class="online-meta">پیامک ارسال شد · هزینه واقعی {{ row.my_offer.customer_sms_cost_toman|money_fa }} تومان · شناسه {{ row.my_offer.customer_sms_message_id|default:'-' }}</span>{% elif row.my_offer.customer_sms_error %}<br><span class="online-meta" style="color:var(--danger)">پیامک ناموفق: {{ row.my_offer.customer_sms_error }}</span>{% endif %}</div>{% endif %}
+            </div>
+            {% if row.can_quote %}
+            <form class="quote-form" method="post" action="{% url 'repairs:online_lead_offer' row.lead.public_id %}">
+              {% csrf_token %}
+              <label>قیمت نهایی (تومان)<input class="money-input" name="final_price_toman" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۱٬۵۰۰٬۰۰۰" value="{% if row.my_offer and row.my_offer.final_price_toman %}{{ row.my_offer.final_price_toman|money_fa }}{% endif %}"></label>
+              <label>حداقل قیمت اختیاری (تومان)<input class="money-input" name="price_min_toman" inputmode="numeric" autocomplete="off" value="{% if row.my_offer and row.my_offer.price_min_toman %}{{ row.my_offer.price_min_toman|money_fa }}{% endif %}"></label>
+              <label>حداکثر قیمت اختیاری (تومان)<input class="money-input" name="price_max_toman" inputmode="numeric" autocomplete="off" value="{% if row.my_offer and row.my_offer.price_max_toman %}{{ row.my_offer.price_max_toman|money_fa }}{% endif %}"></label>
+              <label>زمان تعمیر / روز<input name="estimated_days" inputmode="numeric" value="{% if row.my_offer %}{{ row.my_offer.estimated_days }}{% endif %}"></label>
+              <label>گارانتی / روز<input name="warranty_days" inputmode="numeric" value="{% if row.my_offer %}{{ row.my_offer.warranty_days }}{% endif %}"></label>
+              <label style="grid-column:1/-1">توضیح تعمیرگاه<textarea name="note" placeholder="شرایط بررسی، قطعه، گارانتی یا نکته مهم برای مشتری">{% if row.my_offer %}{{ row.my_offer.note }}{% endif %}</textarea></label><label class="sms-choice" style="grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface-2)"><input type="checkbox" name="notify_customer_sms" style="margin-top:5px"><span><b>اطلاع‌رسانی این پیشنهاد با پیامک</b><small style="display:block;color:var(--muted);line-height:1.8">هزینه واقعی پیامک از اعتبار همین پنل تعمیرگاه کسر و شناسه ارسال در پیشنهاد ثبت می‌شود.</small></span></label>
+              <div class="quote-actions" style="grid-column:1/-1"><button class="btn secondary" type="button" data-close-modal>انصراف</button><button class="btn" type="submit">ثبت قیمت برای کاربر</button></div>
+            </form>
+            {% else %}<div class="empty-state">مهلت سه‌روزه قیمت‌دهی پایان یافته و امکان ثبت پیشنهاد جدید وجود ندارد.</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty-state">درخواست فعال برای قیمت‌دهی وجود ندارد.</div>{% endif %}
+  </section>
+
+  {% if matched_rows %}
+  <section class="online-card">
+    <div class="section-head"><div><h2 style="margin:0">{% if active_status == 'unverified' %}انتخاب تعمیرگاه توسط مشتری؛ نیازمند پیگیری منشی{% else %}ارتباط‌های فعال با مشتری{% endif %}</h2><p class="online-meta">شمارهٔ مشتری فقط پس از شروع ارتباط با ترجیح ثبت‌شده نمایش داده می‌شود. ارتباط‌های فعال پس از سه روز به بایگانی می‌روند اما بسته نمی‌شوند.</p><a class="btn secondary" href="{% url 'repairs:online_connections_archive' %}">بایگانی{% if connection_archive_count %} · {{ connection_archive_count|digits_fa }}{% endif %}</a></div><span class="pill ok">{{ matched_rows|length|digits_fa }} ارتباط تازه</span></div>
+    <div class="online-list">
+      {% for connection in matched_rows %}
+      <article class="online-row">
+        <div class="online-device"><b>{{ connection.lead.device_brand }} {{ connection.lead.device_model }}</b><div class="online-meta">{{ connection.customer_name }} · {{ connection.lead.province }} / {{ connection.lead.city }}</div><div class="online-issues">{% for issue in connection.lead.lead_issues.all %}{{ issue.title_snapshot }}{% if not forloop.last %}، {% endif %}{% empty %}{{ connection.lead.issues_text|default:'شرح عیب از فرم آنلاین'|truncatechars:95 }}{% endfor %}</div></div>
+        <div data-label="قیمت"><b>{{ connection.offer.display_price }}</b><div class="online-meta">{{ connection.offer.estimated_days|digits_fa }} روز · گارانتی {{ connection.offer.warranty_days|digits_fa }} روز</div></div>
+        <div data-label="تماس"><a class="pill blue ltr" href="tel:{{ connection.customer_phone }}">{{ connection.customer_phone }}</a><div class="online-meta">تأیید: {{ connection.established_at|jalali_datetime }}</div></div>
+        <div data-label="آدرس">{{ connection.lead.address|default:'آدرس در درخواست ثبت نشده'|truncatechars:70 }}</div>
+        <div data-label="اقدام"><span class="pill ok">ارتباط برقرار است</span></div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if online_leads %}
+  <section class="online-card table-wrap"><table class="simple-table"><thead><tr><th colspan="9">درخواست‌های نیازمند تأیید موبایل / تماس منشی</th></tr><tr><th>مشتری</th><th>موبایل</th><th>شهر</th><th>گوشی</th><th>عیب</th><th>روش ارسال</th><th>وضعیت</th><th>زمان</th><th>اقدام</th></tr></thead><tbody>
+    {% for lead in online_leads %}<tr><td data-label="مشتری">درخواست‌کننده</td><td data-label="موبایل" class="muted">پس از تأیید درخواست</td><td data-label="شهر">{{ lead.province }} / {{ lead.city }}</td><td data-label="گوشی">{{ lead.device_brand }} {{ lead.device_model }}</td><td data-label="عیب">{{ lead.issues_text|default:'انتخاب از لیست'|truncatechars:40 }}</td><td data-label="ارسال">{{ lead.get_delivery_method_display }}</td><td data-label="وضعیت"><span class="pill orange">تأیید موبایل در انتظار</span></td><td data-label="زمان">{{ lead.updated_at|jalali_datetime }}</td><td data-label="اقدام"><span class="pill muted">اطلاعات تماس محفوظ است</span></td></tr>{% endfor %}
+  </tbody></table></section>
+  {% endif %}
+
+  {% if online_requests %}
+  <section class="online-card table-wrap"><table class="simple-table"><thead><tr><th>قبض</th><th>مشتری</th><th>موبایل</th><th>پیک</th><th>کرایه</th><th>زمان</th><th>آدرس</th><th>آخرین تغییر</th><th>عملیات</th></tr></thead><tbody>
+    {% for item in online_requests %}<tr><td data-label="قبض" class="ltr no-fa-digits"><a href="{% url 'repairs:detail' item.repair.id %}">{{ item.repair.code }}</a></td><td data-label="مشتری">{{ item.repair.device.customer.name }}</td><td data-label="موبایل" class="ltr">{{ item.repair.device.customer.phone }}</td><td data-label="پیک">{% if item.courier_requested %}<span class="pill orange">دارد</span>{% else %}<span class="pill muted">ندارد</span>{% endif %}</td><td data-label="کرایه">{% if item.courier_requested %}{{ item.pickup_fee_amount|money_fa }} تومان{% else %}-{% endif %}</td><td data-label="زمان">{{ item.pickup_date|default:'-' }} {{ item.pickup_time|default:'' }}</td><td data-label="آدرس">{{ item.pickup_address|default:'-'|truncatechars:45 }}</td><td data-label="آخرین تغییر">{{ item.updated_at|jalali_datetime }}</td><td data-label="عملیات">{% if item.repair %}<a class="pill blue" href="{% url 'repairs:detail' item.repair.id %}">جزئیات</a>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></section>
+  {% endif %}
+</div>
+<script nonce="{{ request.csp_nonce }}">
+(function(){
+  function openModal(id){var el=document.getElementById(id); if(el){el.classList.add('show'); document.body.classList.add('modal-open'); var input=el.querySelector('input,textarea,button'); if(input){setTimeout(function(){input.focus();},40);}}}
+  function closeModal(el){var layer=el.closest('.modal-layer')||el; if(layer){layer.classList.remove('show'); document.body.classList.remove('modal-open');}}
+  document.addEventListener('click',function(e){var opener=e.target.closest('[data-open-modal]'); if(opener){openModal(opener.getAttribute('data-open-modal'));} var closer=e.target.closest('[data-close-modal]'); if(closer){closeModal(closer);} if(e.target.classList && e.target.classList.contains('modal-layer')){closeModal(e.target);}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.modal-layer.show').forEach(closeModal);}});
+})();
+</script>
+{% endblock %}

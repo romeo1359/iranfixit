@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{{ page_title|default:"وبلاگ ایران فیکسیت" }}</title>
+  <meta name="description" content="{{ meta_description|default:'راهنمای تعمیر موبایل و مدیریت تعمیرگاه از ایران فیکسیت' }}">
+  <meta name="robots" content="{% if noindex %}noindex,follow{% else %}index,follow,max-image-preview:large{% endif %}">
+  <link rel="canonical" href="{{ canonical_url }}"><link rel="sitemap" type="application/xml" href="{% url 'public_sitemap' %}">
+  <meta property="og:locale" content="fa_IR"><meta property="og:site_name" content="ایران فیکسیت"><meta property="og:title" content="{{ page_title|default:'وبلاگ ایران فیکسیت' }}"><meta property="og:description" content="{{ meta_description|default:'راهنمای تعمیر موبایل و مدیریت تعمیرگاه از ایران فیکسیت' }}"><meta property="og:url" content="{{ canonical_url }}"><meta property="og:type" content="{% if article %}article{% else %}website{% endif %}">
+  {% if article.cover_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.cover_image.url }}"><meta property="og:image:alt" content="{{ article.cover_alt|default:article.title }}"><meta name="twitter:card" content="summary_large_image">{% endif %}
+  {% include 'partials/favicon.html' %}{% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'4.0.0' }}"><link rel="stylesheet" href="{% static 'repairs/css/public-site.css' %}?v={{ app_version|default:'4.0.0' }}"><link rel="stylesheet" href="{% static 'blog/blog.css' %}?v={{ app_version|default:'4.0.0' }}">
+  {% block extra_head %}{% endblock %}
+  </head>
+<body class="blog-shell public-site public-blog-page">{% include "partials/public_header.html" %}
+
+<main class="blog-main" id="main-content"><div class="blog-wrap">
+  {% if messages %}{% for message in messages %}<div class="blog-alert {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% endif %}
+  {% block content %}{% endblock %}
+</div></main>
+
+{% block extra_js %}{% endblock %}{% include "partials/public_footer.html" %}<script src="{% static 'repairs/js/public-site.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+</body></html>

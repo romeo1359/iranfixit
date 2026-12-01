@@ -1,0 +1,72 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>پیگیری درخواست | ایران فیکسیت</title>
+  <meta name="robots" content="noindex,follow">
+  {% include 'partials/favicon.html' %}
+  {% include 'partials/local_fonts.html' %}
+  <link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+  <link rel="stylesheet" href="{% static 'repairs/css/public-site.css' %}?v={{ app_version|default:'dev' }}">
+  <style>
+    .public-tracking-hub-page{font-family:var(--iranfixit-font,"Vazirmatn",Tahoma,sans-serif)}
+    .tracking-hub{width:min(1120px,calc(100% - 40px));margin:clamp(28px,5vw,64px) auto;display:grid;grid-template-columns:minmax(280px,.84fr) minmax(0,1.16fr);gap:20px;align-items:stretch}
+    .tracking-hub-card,.tracking-hub-aside{min-width:0;border:1px solid var(--public-line);border-radius:24px;background:var(--public-surface);box-shadow:var(--public-shadow);padding:clamp(22px,3.5vw,36px)}
+    .tracking-hub-card{grid-column:2;grid-row:1}
+    .tracking-hub-aside{grid-column:1;grid-row:1;display:grid;align-content:start;gap:12px;background:linear-gradient(155deg,#f8fbff,var(--public-surface))}
+    .tracking-hub-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--public-primary);font-weight:900;font-size:13px}
+    .tracking-hub-kicker:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--public-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--public-accent) 14%,transparent)}
+    .tracking-hub h1{margin:12px 0 8px;color:var(--public-ink);font-size:clamp(27px,3.4vw,42px);line-height:1.45;letter-spacing:-.025em}
+    .tracking-hub p{color:var(--public-muted);font-size:15px;line-height:2;margin:0}
+    .tracking-hub-form{display:grid;gap:16px;margin-top:25px}
+    .tracking-hub-field{display:grid;gap:8px;font-size:14px;font-weight:850;color:var(--public-ink)}
+    .tracking-hub-field select,.tracking-hub-field input{width:100%;min-height:52px;border:1px solid var(--public-line);border-radius:14px;background:var(--public-surface);color:var(--public-text);padding:11px 14px;font:inherit;transition:border-color .18s,box-shadow .18s}
+    .tracking-hub-field select:focus-visible,.tracking-hub-field input:focus-visible{outline:3px solid color-mix(in srgb,var(--public-focus) 45%,transparent);outline-offset:1px;border-color:var(--public-primary)}
+    .tracking-hub-field input[dir="ltr"]{text-align:left}
+    .tracking-hub-submit{min-height:52px;border:0;border-radius:14px;background:var(--public-primary);color:#fff;font:inherit;font-weight:950;cursor:pointer;transition:transform .18s,background .18s}
+    .tracking-hub-submit:hover{background:var(--public-primary-hover);transform:translateY(-1px)}
+    .tracking-hub-error{padding:12px 14px;border:1px solid #fecaca;border-radius:13px;background:#fff1f2;color:#991b1b;font-weight:800;line-height:1.8}
+    .tracking-hub-aside h2{margin:0 0 2px;color:var(--public-ink);font-size:18px}
+    .tracking-kind{position:relative;padding:15px;border:1px solid var(--public-line);border-radius:16px;background:var(--public-surface)}
+    .tracking-kind:before{content:attr(data-step);position:absolute;inset-inline-start:13px;inset-block-start:14px;width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--public-primary) 9%,white);color:var(--public-primary);font-size:12px;font-weight:900}
+    .tracking-kind b,.tracking-kind small{display:block}.tracking-kind b{padding-inline-end:34px;color:var(--public-ink);font-size:15px}.tracking-kind small{margin-top:6px;color:var(--public-muted);font-size:13px;line-height:1.9}
+    .tracking-hub-note{margin-top:17px!important;padding-top:14px;border-top:1px solid var(--public-line);font-size:13px!important}
+    @media(max-width:760px){.tracking-hub{width:min(620px,calc(100% - 28px));grid-template-columns:1fr;gap:14px;margin:20px auto}.tracking-hub-card,.tracking-hub-aside{grid-column:1;grid-row:auto;padding:21px;border-radius:20px}.tracking-hub-card{grid-row:1}.tracking-hub-aside{grid-row:2}.tracking-hub h1{font-size:clamp(25px,7vw,34px)}.tracking-hub-field select,.tracking-hub-field input,.tracking-hub-submit{font-size:16px}}
+  </style>
+</head>
+<body class="public-site public-tracking-hub-page">
+  {% include 'partials/public_header.html' %}
+  <main id="main-content" class="tracking-hub">
+    <section class="tracking-hub-card">
+      <span class="tracking-hub-kicker">پیگیری امن خدمات ایران‌فیکسیت</span>
+      <h1>کد رهگیری‌تان را وارد کنید</h1>
+      <p>کد رهگیری پیامک یا رسید را وارد کنید تا مستقیم به صفحهٔ مربوط به همان درخواست بروید. برای مشاهدهٔ اطلاعات پروندهٔ تعمیر، ممکن است تأیید شمارهٔ موبایل لازم باشد.</p>
+      {% if error %}<div class="tracking-hub-error" role="alert" style="margin-top:16px">{{ error }}</div>{% endif %}
+      <form class="tracking-hub-form" method="get" action="{% url 'public_tracking_hub' %}">
+        <label class="tracking-hub-field" for="tracking-kind">نوع پیگیری
+          <select id="tracking-kind" name="kind">
+            <option value="repair" {% if kind == 'repair' %}selected{% endif %}>گوشی پذیرش‌شده در تعمیرگاه</option>
+            <option value="estimate" {% if kind == 'estimate' %}selected{% endif %}>استعلام هزینه و پیشنهاد تعمیرگاه‌ها</option>
+            <option value="theft" {% if kind == 'theft' %}selected{% endif %}>گزارش گوشی سرقتی یا مفقودی</option>
+          </select>
+        </label>
+        <label class="tracking-hub-field" for="tracking-code">کد رهگیری
+          <input id="tracking-code" name="code" value="{{ code }}" maxlength="32" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="کد درج‌شده در پیامک یا رسید" required>
+        </label>
+        <button class="tracking-hub-submit" type="submit">ادامه به پیگیری</button>
+      </form>
+      <p class="tracking-hub-note">کد رهگیری فقط برای هدایت به مسیر درست استفاده می‌شود؛ اطلاعات پرونده در همین صفحه نمایش داده نمی‌شود.</p>
+    </section>
+    <aside class="tracking-hub-aside" aria-label="انواع پیگیری">
+      <h2>چه چیزی را می‌توانید پیگیری کنید؟</h2>
+      <div class="tracking-kind" data-step="۱"><b>گوشی پذیرش‌شده در تعمیرگاه</b><small>وضعیت تعمیر، مرحلهٔ انجام کار و اطلاعات قابل‌نمایش قبض.</small></div>
+      <div class="tracking-kind" data-step="۲"><b>درخواست استعلام هزینه</b><small>پیشنهادهای تعمیرگاه‌ها و وضعیت درخواست تعمیر آنلاین.</small></div>
+      <div class="tracking-kind" data-step="۳"><b>گزارش سرقت یا مفقودی</b><small>وضعیت گزارش و نتیجهٔ بررسی شناسهٔ IMEI.</small></div>
+    </aside>
+  </main>
+  {% include 'partials/public_footer.html' %}
+  <script src="{% static 'repairs/js/public-site.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+</body>
+</html>

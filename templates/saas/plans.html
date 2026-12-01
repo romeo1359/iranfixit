@@ -1,0 +1,74 @@
+{% extends 'saas/base.html' %}
+{% block title %}محصول و پلن‌ها{% endblock %}
+{% block eyebrow %}طراحی محصول و درآمد{% endblock %}
+{% block page_title %}پلن‌های اشتراک و ماژول‌های فروش{% endblock %}
+{% block top_actions %}
+<button class="sa-btn primary" type="button" data-modal-open="moduleModal"><i data-lucide="boxes"></i><span class="label">ماژول جدید</span></button>
+{% endblock %}
+{% block content %}
+<div class="sa-grid sa-kpis" style="margin-bottom:14px">
+  <article class="sa-card sa-kpi"><div class="sa-kpi-head"><small>پلن‌های محصول</small><span class="sa-kpi-icon"><i data-lucide="package-check"></i></span></div><strong>{{ plan_count }}</strong><div class="sa-kpi-foot">{{ public_plan_count }} پلن فعال در صفحه فروش</div></article>
+  <article class="sa-card sa-kpi success"><div class="sa-kpi-head"><small>ماژول‌های فعال</small><span class="sa-kpi-icon"><i data-lucide="blocks"></i></span></div><strong>{{ active_module_count }}</strong><div class="sa-kpi-foot">از {{ module_count }} ماژول تعریف‌شده</div></article>
+  <article class="sa-card sa-kpi"><div class="sa-kpi-head"><small>ارزش کاتالوگ ماژول‌ها</small><span class="sa-kpi-icon"><i data-lucide="badge-dollar-sign"></i></span></div><strong>{{ module_catalog_value|money_fa }}</strong><div class="sa-kpi-foot">تومان در ماه برای مجموعه کامل</div></article>
+  <article class="sa-card sa-kpi warning"><div class="sa-kpi-head"><small>مدل فروش</small><span class="sa-kpi-icon"><i data-lucide="workflow"></i></span></div><strong>۲ پلن + کاتالوگ</strong><div class="sa-kpi-foot">رایگان ۴۵ پذیرش، سالانه بدون محدودیت + خرید ماژول</div></article>
+</div>
+<section class="sa-panel">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>معماری فروش محصول</h2><p>مدل فروش فعلی فقط دو پلن دارد: رایگان با سقف ۴۵ پذیرش ماهانه و پنل سالانه بدون محدودیت پذیرش. امکانات حرفه‌ای از کاتالوگ ماژول‌ها خریداری و به پنل متصل می‌شوند.</p></div></div>
+  <div class="sa-plan-grid">
+    {% for plan in plans %}<article class="sa-plan-card {% if plan.is_featured %}featured{% endif %}">
+      {% if plan.badge_text %}<span class="sa-plan-badge">{{ plan.badge_text }}</span>{% endif %}
+      <h3>{{ plan.name }}</h3><div class="sa-plan-tagline">{{ plan.tagline|default:'پلن قابل تنظیم برای نیازهای متفاوت کسب‌وکار' }}</div>
+      <div class="sa-plan-price"><strong>{{ plan.effective_price_toman|money_fa }}</strong><span>تومان / {{ plan.get_period_display }}</span></div>
+      <div class="sa-plan-limits">
+        <div class="sa-plan-limit"><small>کاربر داخلی</small><b>{{ plan.max_internal_users }}</b></div>
+        <div class="sa-plan-limit"><small>تعمیرکار</small><b>{{ plan.max_technicians }}</b></div>
+        <div class="sa-plan-limit"><small>پذیرش ماهانه</small><b>{% if plan.max_repairs_per_month %}{{ plan.max_repairs_per_month }}{% else %}نامحدود{% endif %}</b></div>
+        <div class="sa-plan-limit"><small>فضای فایل</small><b>{{ plan.storage_mb }} MB</b></div>
+      </div>
+      <div class="sa-module-chips">{% for access in plan.module_accesses.all %}{% if access.included %}<span class="sa-module-chip">{{ access.module.name }}</span>{% endif %}{% empty %}<span class="sa-muted">هسته پایه؛ ماژول‌های حرفه‌ای از کاتالوگ خریداری می‌شوند.</span>{% endfor %}</div>
+      <div class="sa-actions" style="margin-top:14px;justify-content:space-between"><span class="sa-badge {% if plan.is_active %}active{% else %}suspended{% endif %}">{% if plan.is_active %}فعال{% else %}غیرفعال{% endif %} · {{ plan.subscription_count }} اشتراک</span><button class="sa-btn small" type="button" data-modal-open="planEdit{{ plan.id }}"><i data-lucide="pencil"></i>ویرایش</button></div>
+    </article>{% endfor %}
+  </div>
+</section>
+
+<section class="sa-panel" style="margin-top:14px">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>کاتالوگ ماژول‌های قابل فروش</h2><p>این کاتالوگ منبع فروش امکانات داخل پنل تعمیرگاه است؛ تعمیرگاه‌ها از صفحه «کاتالوگ امکانات» ماژول‌ها را تهیه می‌کنند.</p></div><button class="sa-btn primary small" type="button" data-modal-open="moduleModal"><i data-lucide="plus"></i>افزودن ماژول</button></div>
+  <div class="sa-module-grid">
+    {% for module in modules %}<article class="sa-module-card {% if not module.is_active %}inactive{% endif %}">
+      <div class="sa-module-head"><span class="sa-module-icon"><i data-lucide="{{ module.icon|default:'box' }}"></i></span><span class="sa-badge {% if module.is_active %}active{% else %}suspended{% endif %}">{% if module.is_core %}هسته محصول{% elif module.is_active %}قابل فروش{% else %}غیرفعال{% endif %}</span></div>
+      <h3>{{ module.name }}</h3><p>{{ module.description|default:'برای این ماژول توضیحی ثبت نشده است.' }}</p>
+      <div class="sa-module-meta"><span class="sa-module-price">{{ module.monthly_price_toman|money_fa }} تومان</span><span>{{ module.plan_count }} پلن</span></div>
+      <div class="sa-actions" style="margin-top:10px"><button class="sa-btn small" type="button" data-modal-open="moduleEdit{{ module.id }}">ویرایش</button><form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_module"><input type="hidden" name="module_id" value="{{ module.id }}"><button class="sa-btn small {% if module.is_active %}warning{% else %}success{% endif %}">{% if module.is_active %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button></form></div>
+    </article>{% empty %}<div class="sa-empty">هنوز ماژولی تعریف نشده است.</div>{% endfor %}
+  </div>
+</section>
+
+<section class="sa-panel" style="margin-top:14px">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>کدهای تخفیف زمان‌دار</h2><p>کد برای فروش پلن، ماژول یا هر دو قابل تعریف است و اعتبار زمانی، حداقل خرید و سقف استفاده در سمت سرور کنترل می‌شود.</p></div></div>
+  <form method="post" class="sa-form-grid" style="margin-bottom:14px">{% csrf_token %}<input type="hidden" name="action" value="save_discount">
+    <div class="sa-field"><label>کد تخفیف</label><input class="sa-control sa-ltr" name="discount_code" maxlength="40" placeholder="SUMMER1405" required></div>
+    <div class="sa-field"><label>نوع</label><select class="sa-control" name="discount_type">{% for value,label in discount_type_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>مقدار</label><input class="sa-control" name="discount_value" inputmode="numeric" required></div>
+    <div class="sa-field"><label>محدوده</label><select class="sa-control" name="discount_scope">{% for value,label in discount_scope_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>تاریخ شروع (شمسی)</label><input class="sa-control sa-ltr" data-jalali-datepicker name="discount_starts_date" placeholder="۱۴۰۵/۰۶/۰۱" required></div>
+    <div class="sa-field"><label>ساعت شروع</label><input class="sa-control sa-ltr" type="time" name="discount_starts_time" value="00:00" required></div>
+    <div class="sa-field"><label>تاریخ پایان (شمسی)</label><input class="sa-control sa-ltr" data-jalali-datepicker name="discount_ends_date" placeholder="۱۴۰۵/۰۶/۳۰" required></div>
+    <div class="sa-field"><label>ساعت پایان</label><input class="sa-control sa-ltr" type="time" name="discount_ends_time" value="23:59" required></div>
+    <div class="sa-field"><label>حداقل خرید (تومان)</label><input class="sa-control" name="discount_minimum" inputmode="numeric" value="0"></div>
+    <div class="sa-field"><label>سقف استفاده (صفر نامحدود)</label><input class="sa-control" name="discount_max_uses" inputmode="numeric" value="0"></div>
+    <label class="sa-check"><input type="checkbox" name="discount_is_active" checked> فعال</label>
+    <div class="sa-actions"><button class="sa-btn primary" type="submit"><i data-lucide="badge-percent"></i>ثبت کد تخفیف</button></div>
+  </form>
+  <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>کد</th><th>مقدار</th><th>محدوده</th><th>اعتبار</th><th>استفاده</th><th>وضعیت</th></tr></thead><tbody>{% for code in discount_codes %}<tr><td class="sa-primary-cell"><b class="sa-ltr">{{ code.code }}</b></td><td>{% if code.discount_type == 'percent' %}{{ code.value }}٪{% else %}{{ code.value|money_fa }} تومان{% endif %}</td><td>{{ code.get_scope_display }}</td><td>{{ code.starts_at|jalali_datetime }} تا {{ code.ends_at|jalali_datetime }}</td><td>{{ code.use_count }}{% if code.max_uses %} / {{ code.max_uses }}{% else %} / نامحدود{% endif %}</td><td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_discount"><input type="hidden" name="discount_id" value="{{ code.id }}"><button class="sa-btn small {% if code.is_active %}success{% else %}warning{% endif %}">{% if code.is_active %}فعال{% else %}غیرفعال{% endif %}</button></form></td></tr>{% empty %}<tr><td colspan="6" class="sa-empty">کد تخفیفی تعریف نشده است.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+<section class="sa-panel" style="margin-top:14px">
+  <div class="sa-panel-head"><div class="sa-panel-title"><h2>برنامه معرفی کاربران</h2><p>کد معرف، نام کاربری معرف است. پورسانت خرید پس از تسویه موفق یا تأیید دستی فاکتور و پاداش ثابت ثبت‌نام پس از تأیید OTP، مستقل و هرکدام فقط یک‌بار به اعتبار معرف افزوده می‌شوند.</p></div></div>
+  <form method="post" class="sa-inline-form">{% csrf_token %}<input type="hidden" name="action" value="save_referral_program"><div class="sa-field"><label>درصد پورسانت از مبلغ نهایی خرید</label><input class="sa-control" name="reward_percent" value="{{ referral_program.reward_percent }}" inputmode="decimal" required></div><label class="sa-check"><input type="checkbox" name="referral_is_active" {% if referral_program.is_active %}checked{% endif %}> پورسانت خرید فعال باشد</label><div class="sa-field"><label>پاداش ثابت هر ثبت‌نام موفق (تومان)</label><input class="sa-control" name="signup_reward_toman" value="{{ referral_program.signup_reward_toman|floatformat:0 }}" inputmode="numeric" min="0" max="100000000" required><small>پیش‌فرض صفر است؛ پاداش فقط بعد از تأیید شماره با OTP و فقط یک‌بار برای هر حساب ثبت می‌شود.</small></div><label class="sa-check"><input type="checkbox" name="signup_reward_enabled" {% if referral_program.signup_reward_enabled %}checked{% endif %}> پاداش ثبت‌نام معرف فعال باشد</label><button class="sa-btn primary" type="submit">ذخیره تنظیمات معرف</button></form>
+</section>
+
+<div class="sa-modal" id="moduleModal"><div class="sa-modal-card"><div class="sa-modal-head"><h3>افزودن ماژول فروش</h3><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>{% include 'saas/partials/module_form.html' with module=None %}</div></div>
+
+{% for plan in plans %}<div class="sa-modal" id="planEdit{{ plan.id }}"><div class="sa-modal-card" style="width:min(900px,100%)"><div class="sa-modal-head"><h3>ویرایش پلن {{ plan.name }}</h3><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>{% include 'saas/partials/plan_form.html' with plan=plan %}</div></div>{% endfor %}
+{% for module in modules %}<div class="sa-modal" id="moduleEdit{{ module.id }}"><div class="sa-modal-card"><div class="sa-modal-head"><h3>ویرایش {{ module.name }}</h3><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>{% include 'saas/partials/module_form.html' with module=module %}</div></div>{% endfor %}
+{% endblock %}

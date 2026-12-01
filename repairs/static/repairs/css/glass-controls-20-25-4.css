@@ -1,0 +1,34 @@
+/* Accessible glass switches and animated checkboxes — IranFixit 20.25.4 */
+.ifx-glass-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;min-height:38px}.ifx-glass-switch input{position:absolute;opacity:0;pointer-events:none}.ifx-switch-track{position:relative;width:50px;height:29px;flex:0 0 50px;border-radius:999px;background:color-mix(in srgb,var(--muted) 24%,transparent);border:1px solid color-mix(in srgb,var(--line) 72%,#fff 28%);box-shadow:inset 0 1px 2px rgba(15,23,42,.12),0 5px 16px rgba(15,23,42,.08);backdrop-filter:blur(12px);transition:.22s cubic-bezier(.2,.8,.2,1)}.ifx-switch-knob{position:absolute;width:23px;height:23px;top:2px;right:2px;border-radius:50%;background:linear-gradient(145deg,#fff,#edf2f7);box-shadow:0 3px 10px rgba(15,23,42,.25);transition:.24s cubic-bezier(.34,1.56,.64,1)}.ifx-glass-switch input:checked+.ifx-switch-track{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 84%,#fff 16%),var(--brand-2));border-color:color-mix(in srgb,var(--brand) 65%,#fff 35%)}.ifx-glass-switch input:checked+.ifx-switch-track .ifx-switch-knob{transform:translateX(-21px)}.ifx-glass-switch input:focus-visible+.ifx-switch-track{outline:3px solid color-mix(in srgb,var(--brand) 28%,transparent);outline-offset:3px}.ifx-glass-switch b{font-size:12px}
+/* Default animated checkbox treatment; native behavior and accessibility remain intact. */
+input[type="checkbox"]:not(.form-check-input):not([role="switch"]){appearance:none;-webkit-appearance:none;width:21px;height:21px;min-width:21px;margin:0;vertical-align:middle;border:1.5px solid color-mix(in srgb,var(--muted) 50%,var(--line));border-radius:7px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:inset 0 1px 2px rgba(15,23,42,.08),0 4px 12px rgba(15,23,42,.06);cursor:pointer;position:relative;transition:.18s ease}.ifx-glass-switch input[type="checkbox"]{position:absolute;opacity:0;width:1px;height:1px;box-shadow:none}input[type="checkbox"]:not(.form-check-input):not([role="switch"]):checked{background:linear-gradient(135deg,var(--brand),var(--brand-2));border-color:transparent;animation:ifxCheckPop .22s ease}input[type="checkbox"]:not(.form-check-input):not([role="switch"]):checked::after{content:"";position:absolute;width:9px;height:5px;border-right:2px solid #fff;border-bottom:2px solid #fff;left:5px;top:5px;transform:rotate(45deg);animation:ifxTickIn .2s ease}input[type="checkbox"]:not(.form-check-input):not([role="switch"]):focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 25%,transparent);outline-offset:2px}@keyframes ifxCheckPop{50%{transform:scale(1.13)}}@keyframes ifxTickIn{from{opacity:0;transform:rotate(45deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}@media(prefers-reduced-motion:reduce){.ifx-switch-track,.ifx-switch-knob,input[type="checkbox"]{transition:none!important;animation:none!important}}
+
+/* 20.25.22: make switch state unambiguous in RTL forms. */
+.ifx-switch-track::before{content:"×";position:absolute;left:7px;top:50%;transform:translateY(-52%);font-size:13px;font-weight:1000;color:color-mix(in srgb,var(--muted) 78%,#7f1d1d);line-height:1;transition:.18s ease}
+.ifx-glass-switch input:checked+.ifx-switch-track::before{content:"✓";left:auto;right:7px;color:#fff}
+.ifx-switch-state{display:inline-flex;align-items:center;min-width:58px;font-size:11px!important;font-weight:1000!important;color:#b4233d;transition:.18s ease}
+.ifx-switch-state::before{content:attr(data-off)}
+.ifx-glass-switch input:checked~.ifx-switch-state{color:var(--success,#087f5b)}
+.ifx-glass-switch input:checked~.ifx-switch-state::before{content:attr(data-on)}
+
+/* 20.25.24: stronger checked contrast for light theme/native checkboxes. */
+html[data-theme="light"] input[type="checkbox"]:not(.form-check-input):not([role="switch"]),
+html:not([data-theme="dark"]) input[type="checkbox"]:not(.form-check-input):not([role="switch"]){
+  background:#fff!important;
+  border-color:#64748b!important;
+  box-shadow:0 0 0 1px rgba(15,23,42,.08),0 2px 7px rgba(15,23,42,.10)!important;
+}
+html[data-theme="light"] input[type="checkbox"]:not(.form-check-input):not([role="switch"]):checked,
+html:not([data-theme="dark"]) input[type="checkbox"]:not(.form-check-input):not([role="switch"]):checked{
+  background:#15803d!important;
+  border-color:#166534!important;
+}
+html[data-theme="light"] input[type="checkbox"]:not(.form-check-input):not([role="switch"]):checked::after,
+html:not([data-theme="dark"]) input[type="checkbox"]:not(.form-check-input):not([role="switch"]):checked::after{
+  border-color:#fff!important;
+}
+html[data-theme="light"] .ifx-glass-switch input:checked+.ifx-switch-track,
+html:not([data-theme="dark"]) .ifx-glass-switch input:checked+.ifx-switch-track{
+  background:#16a34a!important;
+  border-color:#15803d!important;
+}

@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تایید پیگیری تعمیر {{ receipt_code }}</title>
+{% include 'partials/favicon.html' %}{% include 'partials/local_fonts.html' %}
+<link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#142033;--muted:#66758a;--line:#dce6f2;--brand:#315fdf;--ok:#07895f;--danger:#b4233a}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#fbfdff,var(--bg));font-family:var(--iranfixit-font);color:var(--text)}main{width:min(460px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:0 28px 80px rgba(34,55,87,.14)}.icon{width:68px;height:68px;border-radius:23px;margin:0 auto 16px;display:grid;place-items:center;background:#eef4ff;color:var(--brand)}.icon svg{width:34px}.head{text-align:center}.head h1{margin:0 0 8px;font-size:24px}.head p{margin:0;color:var(--muted);line-height:1.9}.code{direction:ltr;unicode-bidi:plaintext;margin:16px auto;padding:10px 14px;width:max-content;max-width:100%;border-radius:14px;background:#f5f8fc;border:1px solid var(--line);font-weight:1000;letter-spacing:1px}.field{display:grid;gap:7px;margin-top:12px}.field label{font-weight:950}.field input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:15px;padding:10px 13px;font:inherit;direction:ltr;text-align:left}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.btn{min-height:50px;border:0;border-radius:15px;background:var(--brand);color:#fff;font:inherit;font-weight:1000;cursor:pointer}.btn:disabled{cursor:not-allowed;opacity:.68}.btn.secondary{background:#eef3fb;color:var(--text)}.msg{margin-top:14px;border-radius:15px;padding:12px 14px;line-height:1.8;font-weight:850}.msg.ok{background:#ecfdf6;color:var(--ok);border:1px solid #b7ecd8}.msg.err{background:#fff1f3;color:var(--danger);border:1px solid #ffd1d8}.hint{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.9}.countdown{margin-top:10px;color:var(--muted);font-size:12px;font-weight:900;text-align:center}@media(max-width:430px){body{padding:10px}main{padding:20px 16px;border-radius:23px}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+  <div class="head">
+    <h1>مشاهده جزئیات تعمیر</h1>
+    <p>برای نمایش اطلاعات کامل قبض، شماره موبایل ثبت‌شده را با کد پیامک تایید کنید.</p>
+  </div>
+  <div class="code">{{ receipt_code }}</div>
+  {% if errors.general %}<div class="msg err">{{ errors.general }}</div>{% endif %}
+  {% if otp_sent %}<div class="msg ok">اگر شماره با این قبض مطابقت داشته باشد، کد تایید ارسال شده است.</div>{% endif %}
+  <form method="post">{% csrf_token %}
+    <div class="field">
+      <label for="trackingPhone">شماره موبایل</label>
+      <input id="trackingPhone" name="phone" inputmode="numeric" autocomplete="tel" value="{{ phone }}" placeholder="09xxxxxxxxx">
+      {% if errors.phone %}<div class="msg err">{{ errors.phone }}</div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="trackingOtp">کد تایید</label>
+      <input id="trackingOtp" name="otp_code" inputmode="numeric" autocomplete="one-time-code" placeholder="کد پیامک">
+      {% if errors.otp_code %}<div class="msg err">{{ errors.otp_code }}</div>{% endif %}
+    </div>
+    <div class="actions">
+      <button class="btn secondary" type="submit" name="tracking_action" value="send_otp" id="trackingSendOtp">ارسال کد</button>
+      <button class="btn" type="submit" name="tracking_action" value="verify_otp">تایید و مشاهده</button>
+    </div>
+    {% if otp_sent or otp_retry_after %}<div class="countdown" id="trackingOtpCountdown" data-seconds="{{ otp_retry_after|default:120 }}"></div>{% endif %}
+  </form>
+  <p class="hint">وضعیت عمومی بدون ورود نمایش داده می‌شود؛ اطلاعات پذیرش فقط پس از تایید مالک در دسترس است.</p>
+</main>
+<script nonce="{{ request.csp_nonce }}">
+(()=>{const el=document.getElementById('trackingOtpCountdown'),btn=document.getElementById('trackingSendOtp');if(!el||!btn)return;let left=parseInt(el.dataset.seconds||'120',10)||120;const render=()=>{if(left<=0){btn.disabled=false;btn.textContent='ارسال کد';el.textContent='اکنون می‌توانید کد جدید بگیرید.';clearInterval(timer);return;}btn.disabled=true;btn.textContent=`ارسال مجدد تا ${left.toLocaleString('fa-IR')} ثانیه`;el.textContent=`کد پیامک دو دقیقه اعتبار دارد؛ ${left.toLocaleString('fa-IR')} ثانیه تا امکان ارسال مجدد.`;left-=1;};const timer=setInterval(render,1000);render();})();
+</script>
+</body>
+</html>

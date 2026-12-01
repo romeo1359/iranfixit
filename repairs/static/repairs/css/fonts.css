@@ -1,0 +1,13 @@
+@import url("interaction-controls-20-25-22.css");
+/* Fonts load non-blockingly from the CDN, then the bundled variable font. */
+:root{--iranfixit-font:Tahoma,"Segoe UI",Arial,sans-serif}
+html.ifx-font-cdn{--iranfixit-font:"IranFixit CDN",Tahoma,"Segoe UI",Arial,sans-serif}
+html.ifx-font-local{--iranfixit-font:"IranFixit Local",Tahoma,"Segoe UI",Arial,sans-serif}
+html.ifx-font-system{--iranfixit-font:Tahoma,"Segoe UI",Arial,sans-serif}
+html,body,button,input,select,textarea,option,table,.btn,.control{font-family:var(--iranfixit-font)!important}
+body *:not(code):not(pre):not(kbd):not(samp):not(.font-monospace){font-family:var(--iranfixit-font)!important}
+code,pre,kbd,samp,.font-monospace{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace!important}
+body{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+/* v20.25.7 compact typography: one step smaller without changing layout scale */
+html{font-size:15px}body{font-size:15px}@media(max-width:760px){html,body{font-size:14px}}

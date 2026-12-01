@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static billing_extras %}
+{% block title %}داشبورد تأمین‌کننده{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'repairs/css/supplier-parts-market.css' %}?v={{ app_version|default:'dev' }}"><style>
+.supplier-home{display:grid;gap:16px;max-width:1440px;margin:auto}.supplier-nav{display:flex;gap:8px;overflow:auto;padding:5px;border:1px solid var(--line);background:var(--surface);border-radius:16px}.supplier-nav a{white-space:nowrap;text-decoration:none;color:var(--text);font-weight:850;padding:10px 14px;border-radius:11px}.supplier-nav a[aria-current=page]{background:var(--brand);color:#fff}.supplier-home-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(125deg,var(--surface),var(--brand-weak));box-shadow:var(--shadow)}.supplier-home-hero h1{margin:0;font-size:clamp(22px,3vw,32px);font-weight:950}.supplier-home-hero p{margin:8px 0 0;color:var(--muted);line-height:1.9}.supplier-home-actions{display:flex;gap:8px;flex-wrap:wrap}.supplier-home-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.supplier-home-kpi{display:flex;align-items:center;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.supplier-home-kpi i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--brand-weak);color:var(--brand)}.supplier-home-kpi small{display:block;color:var(--muted);font-weight:750}.supplier-home-kpi b{display:block;font-size:23px;margin-top:3px}.supplier-home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.supplier-home-shortcut{display:flex;gap:13px;align-items:center;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);text-decoration:none;transition:transform .15s,border-color .15s}.supplier-home-shortcut:hover{transform:translateY(-2px);border-color:var(--brand)}.supplier-home-shortcut>i{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:14px;background:var(--brand-weak);color:var(--brand)}.supplier-home-shortcut b{display:block}.supplier-home-shortcut small{display:block;color:var(--muted);margin-top:4px;line-height:1.6}.supplier-home-note{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--muted);line-height:1.8}@media(max-width:820px){.supplier-home-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.supplier-home-shortcuts{grid-template-columns:1fr}.supplier-home-hero{grid-template-columns:1fr;padding:17px}.supplier-home-actions .ifx-btn{flex:1}}
+</style>{% endblock %}
+{% block content %}
+<main class="supplier-home ifx-page" dir="rtl">
+  <nav class="supplier-nav" aria-label="ناوبری پنل تأمین‌کننده">
+    <a href="{% url 'repairs:supplier_dashboard' %}" aria-current="page">داشبورد</a>
+    <a href="{% url 'repairs:parts_market' %}">نیازمندی‌ها</a>
+    <a href="{% url 'repairs:supplier_store_profile' %}">پروفایل فروشگاه</a>
+    <a href="{% url 'repairs:supplier_settings' %}">تنظیمات و ضمانت</a>
+    <a href="{% url 'saas:supplier_module_catalog' %}">اشتراک و ماژول‌ها</a>
+  </nav>
+  <section class="supplier-home-hero">
+    <div><h1>سلام {{ seller.name|default:'تأمین‌کننده' }}</h1><p>نمای کلی پیشنهادها و ارتباط‌های شما؛ درخواست‌های جدید را از بخش نیازمندی‌ها بررسی کنید. قیمت‌گذاری و توافق خریدوفروش مستقیماً میان دو طرف است.</p></div>
+    <div class="supplier-home-actions"><a class="ifx-btn ifx-btn-primary" href="{% url 'repairs:parts_market' %}"><i data-lucide="package-search"></i><span>بررسی نیازمندی‌ها</span></a><a class="ifx-btn" href="{% url 'repairs:supplier_settings' %}"><i data-lucide="settings-2"></i><span>قوانین ضمانت</span></a></div>
+  </section>
+  {% if metrics_loading %}<p class="supplier-home-note" role="status">آمار چند tenant در پس‌زمینه به‌روزرسانی می‌شود؛ ورود و استفاده از پنل منتظر این پردازش نمی‌ماند.</p>{% endif %}
+  <section class="supplier-home-kpis" aria-label="خلاصه فعالیت">
+    <article class="supplier-home-kpi"><i data-lucide="send"></i><div><small>کل پیشنهادهای ثبت‌شده</small><b>{{ metrics.total|digits_fa }}</b></div></article>
+    <article class="supplier-home-kpi"><i data-lucide="clock-3"></i><div><small>در انتظار پاسخ تعمیرگاه</small><b>{{ metrics.pending|digits_fa }}</b></div></article>
+    <article class="supplier-home-kpi"><i data-lucide="message-circle-check"></i><div><small>پذیرفته‌شده و آماده گفتگو</small><b>{{ metrics.accepted|digits_fa }}</b></div></article>
+    <article class="supplier-home-kpi"><i data-lucide="calendar-check"></i><div><small>پیشنهادهای امروز</small><b>{{ metrics.today|digits_fa }}</b></div></article>
+  </section>
+  {% if open_saas_invoices %}<section class="ifx-next-action supplier-next-action"><div><b>فاکتور پرداخت‌نشده دارید</b><p>وضعیت خرید پلن و ماژول را از بخش اشتراک پیگیری کنید.</p></div><a class="ifx-btn ifx-btn-primary" href="{% url 'saas:supplier_module_catalog' %}">مشاهده و پرداخت</a></section>{% endif %}
+  <section class="supplier-home-shortcuts" aria-label="دسترسی سریع">
+    <a class="supplier-home-shortcut" href="{% url 'repairs:parts_market' %}"><i data-lucide="list-filter"></i><span><b>صف نیازمندی‌ها</b><small>درخواست‌ها را بر اساس محدوده، قطعه و مهلت ۴۸ ساعته پیدا و قیمت‌گذاری کنید.</small></span></a>
+    <a class="supplier-home-shortcut" href="{% url 'repairs:supplier_store_profile' %}"><i data-lucide="store"></i><span><b>پروفایل فروشگاه</b><small>نام، آدرس، محدوده فعالیت و راه‌های تماس نمایش‌داده‌شده پس از پذیرش پیشنهاد.</small></span></a>
+    <a class="supplier-home-shortcut" href="{% url 'repairs:supplier_settings' %}"><i data-lucide="shield-check"></i><span><b>قوانین ضمانت قطعات</b><small>مدت پیش‌فرض و شرایط ضمانت را برای پیشنهادهای جدید تنظیم کنید.</small></span></a>
+  </section>
+  <p class="supplier-home-note">گفتگوی سامانه فقط پس از پذیرش پیشنهاد توسط تعمیرگاه فعال است. سامانه طرف معامله نیست و پرداخت بهای قطعه مستقیماً بین تأمین‌کننده و تعمیرگاه انجام می‌شود.</p>
+</main>
+{% endblock %}

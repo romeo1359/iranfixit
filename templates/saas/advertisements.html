@@ -1,0 +1,64 @@
+{% extends 'saas/base.html' %}
+{% load static billing_extras jalali %}
+{% block title %}تبلیغات پنل{% endblock %}
+{% block eyebrow %}کمپین‌های داخل پنل{% endblock %}
+{% block page_title %}مدیریت تبلیغات پنل{% endblock %}
+{% block top_actions %}
+<form method="post" class="sa-inline-form">{% csrf_token %}<input type="hidden" name="action" value="disable_all_ads"><button class="sa-btn danger" type="submit" data-confirm="همه تبلیغات فعال غیرفعال شوند؟"><i data-lucide="pause-circle"></i><span class="label">توقف همه</span></button></form>
+{% endblock %}
+{% block extra_head %}
+<style>
+  .ads-board{display:grid;gap:14px}.ads-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.ads-stat{background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:14px;padding:13px;box-shadow:var(--sa-shadow-sm)}.ads-stat small{display:block;color:var(--sa-muted);font-weight:950}.ads-stat b{display:block;font-size:23px;margin-top:6px}.ads-grid{display:grid;grid-template-columns:minmax(320px,.8fr) minmax(0,1.2fr);gap:14px;align-items:start}.ad-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ad-report-card{background:var(--sa-surface);border:1px solid var(--sa-line);border-radius:14px;padding:12px}.ad-report-card h3{margin:0 0 10px;font-size:14px}.ad-report-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--sa-line);padding:8px 0;color:var(--sa-muted);font-weight:850}.ad-report-row:first-of-type{border-top:0}.ad-editor-form .sa-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-editor-form textarea{min-height:92px}.ad-card-list{display:grid;gap:8px}.ad-card{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--sa-surface-2);border:1px solid var(--sa-line);border-radius:14px;padding:11px}.ad-thumb{width:74px;height:58px;border-radius:12px;object-fit:cover;border:1px solid var(--sa-line);background:var(--sa-surface)}.ad-thumb-empty{width:74px;height:58px;border-radius:12px;border:1px dashed var(--sa-line);display:grid;place-items:center;color:var(--sa-muted)}.ad-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ad-card small{display:block;color:var(--sa-muted);line-height:1.8}.ad-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ad-tag{border:1px solid var(--sa-line);background:var(--sa-surface);border-radius:999px;color:var(--sa-muted);font-size:10px;font-weight:900;padding:4px 8px}.ad-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:1050px){.ads-grid,.ad-report-grid{grid-template-columns:1fr}.ads-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){.ads-stats,.ad-editor-form .sa-form-grid{grid-template-columns:1fr}.ad-card{grid-template-columns:1fr}.ad-actions .sa-btn,.sa-inline-form .sa-btn{width:100%;justify-content:center}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="ads-board">
+  <section class="ads-stats">
+    <article class="ads-stat"><small>کل کمپین‌ها</small><b>{{ total_ad_count }}</b></article>
+    <article class="ads-stat"><small>فعال و قابل نمایش</small><b>{{ live_ad_count }}</b></article>
+    <article class="ads-stat"><small>کل کلیک‌ها</small><b>{{ total_ad_clicks }}</b></article>
+    <article class="ads-stat"><small>هدف تعمیرگاه</small><b>{{ workshop_ad_count }}</b></article>
+    <article class="ads-stat"><small>هدف تأمین‌کننده</small><b>{{ supplier_ad_count }}</b></article>
+  </section>
+
+  <section class="ads-grid">
+    <article class="sa-panel">
+      <div class="sa-panel-head"><div class="sa-panel-title"><h2>ساخت تبلیغ</h2><p>برای پیام‌های داخل پنل متن کوتاه، زمان شمسی و هدف نمایش مشخص کنید.</p></div></div>
+      {% include 'saas/partials/ad_form.html' %}
+    </article>
+    <article class="sa-panel">
+      <div class="sa-panel-head"><div class="sa-panel-title"><h2>کمپین‌ها</h2><p>وضعیت، بازه نمایش و اولویت هر تبلیغ را از اینجا کنترل کنید.</p></div></div>
+      <div class="ad-card-list">
+        {% for ad in dashboard_ads %}
+        <div class="ad-card">
+          {% if ad.image %}<img class="ad-thumb" src="{{ ad.image.url }}" alt="{{ ad.title }}">{% else %}<span class="ad-thumb-empty"><i data-lucide="image"></i></span>{% endif %}
+          <div>
+            <b>{{ ad.title }}</b>
+            <small>{{ ad.body|truncatechars:120 }}</small>
+            <small>شروع: {{ ad.starts_at|jalali_datetime }}{% if ad.ends_at %} · پایان: {{ ad.ends_at|jalali_datetime }}{% else %} · بدون تاریخ پایان{% endif %}</small>
+            <div class="ad-tags"><span class="ad-tag">{{ ad.get_target_display }}</span><span class="ad-tag">{{ ad.get_display_page_display }}</span><span class="ad-tag">اولویت {{ ad.priority }}</span><span class="ad-tag">{{ ad.click_count|default:0 }} کلیک</span>{% if ad.is_active %}<span class="ad-tag">فعال</span>{% else %}<span class="ad-tag">متوقف</span>{% endif %}</div>
+          </div>
+          <div class="ad-actions">
+            <button class="sa-btn small" type="button" data-modal-open="adEdit{{ ad.id }}"><i data-lucide="pencil"></i>ویرایش</button>
+            <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle_ad"><input type="hidden" name="ad_id" value="{{ ad.id }}"><button class="sa-btn small {% if ad.is_active %}danger{% else %}success{% endif %}" type="submit" data-confirm="{% if ad.is_active %}این تبلیغ غیرفعال شود؟{% else %}این تبلیغ فعال شود؟{% endif %}">{% if ad.is_active %}توقف{% else %}فعال‌سازی{% endif %}</button></form>
+          </div>
+        </div>
+        {% empty %}<div class="sa-empty">هنوز تبلیغی ثبت نشده است.</div>{% endfor %}
+      </div>
+    </article>
+  </section>
+  <section class="ad-report-grid">
+    <article class="ad-report-card"><h3>استان‌های پربازدید</h3>{% for row in top_ad_provinces %}<div class="ad-report-row"><span>{{ row.province }}</span><b>{{ row.total }}</b></div>{% empty %}<div class="sa-empty">هنوز کلیکی ثبت نشده است.</div>{% endfor %}</article>
+    <article class="ad-report-card"><h3>شهرهای پربازدید</h3>{% for row in top_ad_cities %}<div class="ad-report-row"><span>{{ row.city }}{% if row.province %}، {{ row.province }}{% endif %}</span><b>{{ row.total }}</b></div>{% empty %}<div class="sa-empty">هنوز کلیکی ثبت نشده است.</div>{% endfor %}</article>
+    <article class="ad-report-card"><h3>زمان کلیک</h3>{% for row in ad_daypart_rows %}<div class="ad-report-row"><span>{{ row.label }}</span><b>{{ row.total }}</b></div>{% empty %}<div class="sa-empty">هنوز کلیکی ثبت نشده است.</div>{% endfor %}</article>
+  </section>
+</div>
+
+{% for ad in dashboard_ads %}
+<div class="sa-modal" id="adEdit{{ ad.id }}"><div class="sa-modal-card" style="width:min(820px,100%)"><div class="sa-modal-head"><div><h3>ویرایش تبلیغ</h3><div class="sa-muted">{{ ad.title }}</div></div><button class="sa-modal-close" type="button" data-modal-close><i data-lucide="x"></i></button></div>{% include 'saas/partials/ad_form.html' %}</div></div>
+{% endfor %}
+{% endblock %}
+{% block extra_scripts %}
+<script nonce="{{ request.csp_nonce }}">document.querySelectorAll('[data-remove-ad-image]').forEach(btn=>btn.addEventListener('click',()=>{const box=btn.closest('div');const hidden=box?.querySelector('input[name="remove_ad_image"]');if(hidden)hidden.value='1';box?.querySelector('img')?.remove();btn.textContent='تصویر هنگام ذخیره حذف می‌شود';btn.disabled=true;}));</script>
+<script src="{% static 'repairs/js/jalali-datepicker.js' %}?v={{ app_version|default:'dev' }}"></script>
+{% endblock %}

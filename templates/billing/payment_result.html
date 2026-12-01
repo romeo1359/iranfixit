@@ -1,0 +1,12 @@
+{% load static billing_extras %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if success %}پرداخت موفق{% else %}پرداخت ناموفق{% endif %}</title>
+{% include 'partials/favicon.html' %}
+{% include 'partials/local_fonts.html' %}
+<link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f7fb;font-family:var(--iranfixit-font);color:#172033}.card{width:min(560px,calc(100% - 28px));background:#fff;border:1px solid #dce5f0;border-radius:26px;padding:28px;box-shadow:0 24px 70px rgba(15,23,42,.13)}.icon{width:66px;height:66px;border-radius:22px;display:grid;place-items:center;font-size:32px;margin-bottom:16px}.ok{background:#dcfce7;color:#047857}.bad{background:#fee2e2;color:#b91c1c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px}.item small{display:block;color:#64748b}.item b{display:block;margin-top:5px}.btn{display:inline-flex;text-decoration:none;border-radius:13px;background:#4f46e5;color:#fff;font-weight:900;padding:12px 18px}.error{color:#b91c1c;line-height:1.9}@media(max-width:560px){.grid{grid-template-columns:1fr}}</style>
+</head>
+<body><main class="card"><div class="icon {% if success %}ok{% else %}bad{% endif %}">{% if success %}✓{% else %}×{% endif %}</div><h1>{% if success %}پرداخت با موفقیت تایید شد{% else %}پرداخت تایید نشد{% endif %}</h1>{% if success %}<p>تراکنش پس از استعلام مستقیم از درگاه در سیستم ثبت شد.</p>{% else %}<p class="error">{{ payment.failure_message|default:"پرداخت لغو شد یا درگاه آن را تایید نکرد. در صورت کسر وجه، پس از رفع مغایرت بانکی دوباره وضعیت را بررسی کنید." }}</p>{% endif %}<div class="grid"><div class="item"><small>شماره قبض</small><b>{{ payment.repair.code }}</b></div><div class="item"><small>مبلغ</small><b>{{ payment.amount_toman|money_fa }} تومان</b></div><div class="item"><small>درگاه</small><b>{{ payment.gateway_setting.get_gateway_display }}</b></div><div class="item"><small>شماره مرجع</small><b>{{ payment.reference_id|default:payment.order_id }}</b></div></div><a class="btn" href="{% url 'repairs:customer_review' payment.repair.code %}">بازگشت به پیگیری تعمیر</a></main></body></html>

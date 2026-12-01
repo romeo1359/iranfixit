@@ -1,0 +1,33 @@
+/* IranFixit 20.25.10 — shared typography, RTL controls and layer discipline */
+:root{
+  --ifx-text-xs:.75rem;--ifx-text-sm:.8125rem;--ifx-text-md:.875rem;
+  --ifx-text-lg:1rem;--ifx-text-xl:1.25rem;--ifx-text-2xl:1.5rem;
+}
+html{font-size:15px}
+body{font-size:var(--ifx-text-md);line-height:1.75;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}
+h1,.page-title,.sa-page-heading h1{font-size:clamp(1.3rem,2vw,1.65rem);line-height:1.35}
+h2{font-size:clamp(1.1rem,1.7vw,1.35rem)}
+small,.muted{font-size:var(--ifx-text-sm)}
+/* Keep mobile controls at 16px to prevent Safari auto zoom. */
+@media(max-width:920px){html{font-size:14px}input,select,textarea{font-size:16px!important}button{font-size:.9rem}}
+
+/* Native, accessible RTL checkbox alignment. */
+label:has(> input[type="checkbox"]),.checkbox-row,.check-row,.form-check,.choice-item{
+  direction:rtl;text-align:right;justify-content:flex-start;
+}
+input[type="checkbox"]{margin-inline:0 .05rem;transform-origin:center}
+input[type="checkbox"]::after{inset-inline-start:auto!important;inset-inline-end:5px!important}
+
+/* Contextual help must cover sidebar rather than render below it. */
+.context-help-layer{z-index:2147483200!important;isolation:isolate}
+.context-help-drawer{position:relative;z-index:2;background:var(--surface,#fff)!important}
+body.context-help-open{overflow:hidden}
+
+/* Global toasts remain above navigation but technical ticket bodies are never mirrored here. */
+.ifx-toast-region{z-index:2147483300!important}
+
+/* Consistent wrapping in dense forms and auction screens. */
+.form-grid,.field-grid,.auction-grid{min-width:0}
+.form-grid>* , .field-grid>* , .auction-grid>*{min-width:0}
+input,select,textarea{max-width:100%}

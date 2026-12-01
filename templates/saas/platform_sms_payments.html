@@ -1,0 +1,9 @@
+{% extends 'saas/base.html' %}{% load jalali billing_extras %}
+{% block title %}پرداخت‌های شارژ پیامک{% endblock %}{% block page_title %}پرداخت‌های پیامک{% endblock %}
+{% block content %}
+<section class="sa-page-stack" dir="rtl">
+  <div class="sa-stat-grid"><article class="sa-stat-card"><small>تعداد درخواست‌ها</small><strong>{{ summary.count|default:0 }}</strong></article><article class="sa-stat-card"><small>مبلغ کل</small><strong>{{ summary.total|default:0|money_fa }} تومان</strong></article><article class="sa-stat-card"><small>پرداخت موفق</small><strong>{{ settled.count|default:0 }}</strong></article><article class="sa-stat-card"><small>جمع موفق</small><strong>{{ settled.total|default:0|money_fa }} تومان</strong></article></div>
+  <section class="sa-card"><div class="sa-card-head"><div><h2>شارژهای خریداری‌شده کاربران</h2><p>فاکتورهای افزایش موجودی پیامک پنل‌ها.</p></div></div><div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>شماره</th><th>پنل</th><th>خریدار</th><th>مبلغ</th><th>وضعیت</th><th>مرجع</th><th>تاریخ</th></tr></thead><tbody>
+  {% for row in invoices %}<tr><td>#{{ row.id }}</td><td>{{ row.organization.name }}</td><td>{{ row.purchased_by.get_full_name|default:row.purchased_by.username }}</td><td>{{ row.amount_toman|money_fa }} تومان</td><td>{{ row.get_status_display }}</td><td class="ltr">{{ row.tracking_code|default:'-' }}</td><td>{{ row.created_at|jalali_datetime }}</td></tr>{% empty %}<tr><td colspan="7">پرداخت شارژ پیامکی ثبت نشده است.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+</section>{% endblock %}

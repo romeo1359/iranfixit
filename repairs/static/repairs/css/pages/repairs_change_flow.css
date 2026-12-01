@@ -1,0 +1,37 @@
+/* Extracted from templates/repairs/change_flow.html */
+
+/* block 1 */
+.flow-page{display:grid;gap:14px;font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+.flow-head{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.flow-title{font-size:20px;font-weight:900;color:var(--text)}
+.flow-sub{color:var(--muted);margin-top:4px;font-size:13px}
+.back{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;gap:8px;padding:0 12px;text-decoration:none;font-weight:900}
+.flow-layout{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+.panel-title{font-weight:900;color:var(--text);margin-bottom:10px}
+.status-form{display:grid;gap:12px}
+.control{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);padding:9px 10px;outline:0}
+.control:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 14%,transparent)}
+.status-options{display:grid;gap:8px}
+.status-option{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;line-height:1.7;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.status-option input{position:absolute;inset-inline-start:12px;width:18px;height:18px;margin:0;opacity:0;cursor:pointer}
+.status-radio-mark{width:18px;height:18px;flex:0 0 18px;border:2px solid var(--muted);border-radius:50%;display:grid;place-items:center;background:var(--surface)}
+.status-option:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.status-option input:checked+.status-radio-mark{border-color:var(--accent)}
+.status-option input:checked+.status-radio-mark:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.status-option:focus-within{outline:3px solid color-mix(in srgb,var(--brand) 22%,transparent);outline-offset:1px}
+.estimate-summary{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface-2))}
+.estimate-summary b{color:var(--accent);font-size:15px}
+.status-help{min-height:76px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2);padding:12px;color:var(--muted);line-height:1.9;font-size:13px}
+.btn{height:42px;border-radius:10px;border:1px solid var(--line);padding:0 14px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.summary-item{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:10px;min-height:64px}
+.summary-item small{display:block;color:var(--muted);font-size:11px}
+.summary-item b{display:block;margin-top:5px;color:var(--text);font-size:13px;word-break:break-word}
+.span-2{grid-column:span 2}.span-3{grid-column:1/-1}.ltr{direction:ltr;text-align:right}
+.issue-list{display:grid;gap:8px}
+.issue-line{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:9px 10px;color:var(--text)}
+.issue-line span{color:var(--muted);font-size:12px}
+@media(max-width:1050px){.flow-layout{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.flow-head{flex-direction:column;align-items:stretch}.summary-grid{grid-template-columns:1fr}.span-2,.span-3{grid-column:1/-1}}

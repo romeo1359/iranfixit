@@ -1,0 +1,16 @@
+/* Compact acceptance workflow on phones */
+@media(max-width:760px){
+  .reception-page,.reception-shell,.reception-layout{padding:0!important;margin:0!important;gap:8px!important}
+  .reception-layout{display:block!important}.context-sidebar{display:none!important}
+  .form-card{padding:8px!important;border-radius:14px!important;box-shadow:none!important}
+  .form-card>.context-card{padding:9px 10px!important;margin-bottom:7px!important}.form-card>.context-card .field-help{display:none!important}
+  .form-box{padding:10px!important;margin-bottom:8px!important;border-radius:13px!important}.ds-section{font-size:13px!important;margin-bottom:8px!important}
+  .form-grid,.grid{gap:7px!important}.field{gap:4px!important}.field label{font-size:11px!important}.field-help{font-size:10px!important;line-height:1.55!important}
+  .control{min-height:40px!important;padding:7px 9px!important;border-radius:10px!important}.textarea{min-height:70px!important}
+  .span-2,.span-3,.span-4{grid-column:1/-1!important}
+  .stage-nav,.flow-steps{overflow-x:auto!important;display:flex!important;gap:5px!important;padding-bottom:4px!important;scrollbar-width:none}.stage-nav>* ,.flow-steps>*{flex:0 0 auto!important;min-width:auto!important;padding:7px 9px!important;font-size:10px!important}
+  .savebar,.form-actions,.flow-actions{position:sticky!important;bottom:0!important;z-index:50!important;background:color-mix(in srgb,var(--surface) 94%,transparent)!important;backdrop-filter:blur(12px);padding:8px!important;margin:8px -8px -8px!important;border-top:1px solid var(--line)!important}.savebar button,.form-actions button,.flow-actions button{min-height:44px!important}
+  .issue-grid,.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.upload-zone{min-height:70px!important;padding:8px!important}
+  #imeiTheftModal .theft-body{padding:14px!important}.theft-grid{grid-template-columns:1fr!important}.theft-ack-row{font-size:12px!important}
+}
+.theft-ack-row{display:flex;align-items:flex-start;gap:9px;border:1px solid color-mix(in srgb,var(--danger) 32%,var(--line));background:var(--danger-weak);padding:11px;border-radius:12px;font-weight:900;line-height:1.8}.theft-ack-row input{width:19px;height:19px;margin-top:3px;accent-color:var(--danger)}#ackImeiTheftModal:disabled{opacity:.45;cursor:not-allowed}

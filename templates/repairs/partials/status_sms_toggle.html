@@ -1,0 +1,21 @@
+<div class="ifx-sms-inline" aria-label="نحوه اطلاع‌رسانی این تغییر وضعیت">
+  <span class="ifx-sms-label"><i data-lucide="message-square-text"></i><b>اطلاع‌رسانی مشتری</b></span>
+  <div class="ifx-sms-segment" role="radiogroup" aria-label="حالت پیامک">
+    <label title="فقط وضعیت پرونده تغییر می‌کند">
+      <input type="radio" name="status_sms_mode" value="none">
+      <span><i data-lucide="bell-off"></i> خاموش</span>
+    </label>
+    <label title="وضعیت و لینک پیگیری بدون مبلغ ارسال می‌شود">
+      <input type="radio" name="status_sms_mode" value="without_price" checked>
+      <span><i data-lucide="message-square"></i> بدون قیمت</span>
+    </label>
+    <label title="وضعیت همراه مانده فعلی قبض ارسال می‌شود">
+      <input type="radio" name="status_sms_mode" value="with_price">
+      <span><i data-lucide="badge-dollar-sign"></i> با قیمت</span>
+    </label>
+  </div>
+  <small class="ifx-sms-help">حالت پیامک را پیش از ثبت نتیجه انتخاب کنید.</small>
+</div>
+<style>
+.ifx-sms-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid color-mix(in srgb,var(--brand) 20%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--brand) 3%,var(--surface));width:max-content;max-width:100%}.ifx-sms-label{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:12px;white-space:nowrap}.ifx-sms-label svg{width:16px;height:16px;color:var(--brand)}.ifx-sms-segment{display:inline-flex;align-items:center;padding:3px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);gap:2px}.ifx-sms-segment label{position:relative;cursor:pointer}.ifx-sms-segment input{position:absolute;opacity:0;pointer-events:none}.ifx-sms-segment span{min-height:32px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px;font-weight:900;white-space:nowrap;transition:.16s}.ifx-sms-segment span svg{width:14px;height:14px}.ifx-sms-segment input:checked+span{background:var(--surface);color:var(--brand);box-shadow:0 1px 4px rgba(15,23,42,.12)}.ifx-sms-segment label:last-child input:checked+span{color:var(--success)}.ifx-sms-help{color:var(--muted);font-size:10px;white-space:nowrap}@media(max-width:650px){.ifx-sms-inline{width:100%;display:grid;gap:7px}.ifx-sms-segment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.ifx-sms-segment span{justify-content:center;padding:0 5px}.ifx-sms-help{white-space:normal}}
+</style>

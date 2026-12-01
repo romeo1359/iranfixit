@@ -1,0 +1,19 @@
+{% if platform_popup_announcements %}
+<style>
+.ifx-announcement-layer{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.56);backdrop-filter:blur(4px)}.ifx-announcement{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#172033;border:1px solid #dbe4ef;border-radius:8px;box-shadow:0 24px 70px rgba(15,23,42,.24)}.ifx-announcement header{display:flex;align-items:center;gap:12px;padding:18px 18px 10px}.ifx-announcement-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:8px;background:#ecfdf5;color:#047857;flex:0 0 auto}.ifx-announcement h2{font-size:18px;margin:0;letter-spacing:0}.ifx-announcement p{white-space:pre-line;line-height:2;margin:0;padding:6px 18px 18px;color:#475569}.ifx-announcement-actions{display:flex;gap:8px;justify-content:flex-end;padding:14px 18px;border-top:1px solid #e2e8f0;background:#f8fafc}.ifx-announcement-actions a,.ifx-announcement-actions button{min-height:42px;padding:0 14px;border-radius:7px;border:1px solid #cbd5e1;font:inherit;font-weight:900;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}.ifx-announcement-actions a{color:#0f766e;background:#fff}.ifx-announcement-actions button{color:#fff;background:#0f766e;border-color:#0f766e}@media(max-width:560px){.ifx-announcement-layer{align-items:end;padding:10px}.ifx-announcement-actions{display:grid;grid-template-columns:1fr}.ifx-announcement-actions form,.ifx-announcement-actions button{width:100%}}
+.ifx-announcement-image{display:block;width:calc(100% - 36px);height:220px;max-height:220px;object-fit:contain;background:#f8fafc;margin:6px 18px 10px;border-radius:8px}@media(max-width:560px){.ifx-announcement-image{height:150px;max-height:150px}}
+</style>
+{% with item=platform_popup_announcements.0 %}
+<div class="ifx-announcement-layer" role="dialog" aria-modal="true" aria-labelledby="ifxAnnouncementTitle">
+  <article class="ifx-announcement">
+    <header><span class="ifx-announcement-icon"><i data-lucide="megaphone"></i></span><h2 id="ifxAnnouncementTitle">{{ item.title }}</h2></header>
+    {% if item.image %}<img class="ifx-announcement-image" src="{{ item.image.url }}" alt="{{ item.title }}">{% endif %}
+    <p>{{ item.body }}</p>
+    <div class="ifx-announcement-actions">
+      {% if item.action_url %}<form method="post" action="{% url 'saas:dismiss_platform_announcement' item.id %}">{% csrf_token %}<input type="hidden" name="continue_to_action" value="1"><button type="submit">{{ item.action_label|default:'مشاهده جزئیات' }}</button></form>{% endif %}
+      <form method="post" action="{% url 'saas:dismiss_platform_announcement' item.id %}">{% csrf_token %}<button type="submit"><i data-lucide="check"></i>&nbsp; مشاهده شد</button></form>
+    </div>
+  </article>
+</div>
+{% endwith %}
+{% endif %}

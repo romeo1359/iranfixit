@@ -1,0 +1,335 @@
+{% extends 'base.html' %}
+{% load billing_extras jalali %}
+{% block content %}
+<style>
+.repair-detail{display:grid;gap:12px;max-width:1320px;margin:0 auto}.rd-hero,.rd-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm)}.rd-hero{padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.rd-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.rd-title h1{margin:0;font-size:22px;font-weight:950}.rd-code{direction:ltr;background:var(--brand);color:#fff;border-radius:999px;padding:5px 10px;font-weight:950}.rd-sub{margin:6px 0 0;color:var(--muted);line-height:1.8}.rd-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.rd-btn{min-height:38px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:11px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:950;cursor:pointer;font:inherit}.rd-btn svg{width:15px;height:15px}.rd-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.rd-btn.success{background:var(--success);border-color:var(--success);color:#fff}.rd-btn.ai{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}.rd-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}.rd-card{padding:13px;min-width:0}.rd-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.rd-card-head h2{margin:0;font-size:16px;font-weight:950}.rd-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 9px;color:var(--muted);font-size:11px;font-weight:900}.rd-pill.good{background:#ecfdf5;color:#047857;border-color:#bbf7d0}.rd-pill.warn{background:#fff7ed;color:#c2410c;border-color:#fed7aa}.rd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rd-kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}.rd-kpi small{display:block;color:var(--muted);font-weight:900}.rd-kpi b{display:block;margin-top:5px;font-size:15px;line-height:1.7}.rd-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rd-info div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px}.rd-info small{display:block;color:var(--muted);font-weight:900}.rd-info b{display:block;margin-top:5px;line-height:1.8;overflow-wrap:anywhere}.rd-problem-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 8%,var(--surface-2)),var(--surface-2));border:1px solid color-mix(in srgb,var(--brand) 18%,var(--line));border-radius:14px;padding:13px}.rd-problem-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface);color:var(--brand);border:1px solid var(--line)}.rd-problem-icon svg{width:19px;height:19px}.rd-problem-card small{display:block;color:var(--muted);font-weight:950}.rd-problem{white-space:pre-line;line-height:2;margin:4px 0 0;color:var(--text)}.rd-table{width:100%;border-collapse:separate;border-spacing:0}.rd-table th,.rd-table td{padding:9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.rd-table th{background:var(--surface-2);color:var(--muted);font-size:11px;font-weight:950}.rd-table tr:last-child td{border-bottom:0}.rd-list{display:grid;gap:8px}.rd-row{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.rd-row b{display:block}.rd-row small{color:var(--muted);line-height:1.8}.empty{border:1px dashed var(--line);background:var(--surface-2);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-weight:900}.ltr{direction:ltr;unicode-bidi:plaintext}.ai-guide-modal{position:fixed;inset:0;z-index:65000;background:rgba(15,23,42,.62);display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(7px)}.ai-guide-modal.show{display:flex}.ai-guide-card{width:min(720px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:14px}.ai-guide-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}.ai-guide-head h2{margin:0;font-size:17px}.ai-guide-answer{white-space:pre-wrap;line-height:2;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:12px}.ai-guide-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.ai-guide-actions button,.ai-guide-close{min-height:36px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);font-weight:950;padding:7px 10px;cursor:pointer}.ai-guide-close{width:36px;padding:0;display:grid;place-items:center}@media(max-width:980px){.rd-hero,.rd-grid{grid-template-columns:1fr}.rd-actions{justify-content:stretch}.rd-actions .rd-btn{flex:1}.rd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.repair-detail{gap:10px}.rd-card,.rd-hero{padding:11px;border-radius:12px}.rd-title h1{font-size:18px}.rd-sub{font-size:12px}.rd-info,.rd-kpis{grid-template-columns:1fr}.rd-problem-card{grid-template-columns:1fr}.rd-table{display:block;overflow:auto;min-width:100%}.rd-row{grid-template-columns:1fr}.rd-btn{min-height:36px;font-size:12px}.rd-btn svg{width:13px;height:13px}.ai-guide-actions{display:grid;grid-template-columns:1fr 1fr}.ai-guide-actions button:first-child{grid-column:1/-1}}
+
+.rd-outsource-origin{border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface));display:grid;gap:10px}
+.rd-outsource-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rd-outsource-head h2{margin:0;font-size:15px;color:var(--text)}
+.rd-outsource-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rd-outsource-grid>div{min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.rd-outsource-grid small{display:block;color:var(--muted);font-weight:850}
+.rd-outsource-grid b{display:block;margin-top:4px;overflow-wrap:anywhere}
+.rd-outsource-note{margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+@media(max-width:760px){.rd-outsource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+@media print{
+  @page{size:A4 portrait;margin:7mm}
+  body.printing-repair-detail{background:#fff!important;color:#111!important}
+  body.printing-repair-detail .sidebar,body.printing-repair-detail .topbar,body.printing-repair-detail .ifx-ad-deck,body.printing-repair-detail .toast-stack,body.printing-repair-detail .rd-actions,body.printing-repair-detail .ai-guide-modal,body.printing-repair-detail .repair-report-backdrop{display:none!important}
+  body.printing-repair-detail .main{margin:0!important;padding:0!important;width:100%!important;max-width:none!important}
+  body.printing-repair-detail .repair-detail{display:block!important;max-width:none!important}
+  body.printing-repair-detail .repair-detail>:not(.rd-print-sheet){display:none!important}
+  body.printing-repair-detail .rd-print-sheet{display:block!important;direction:rtl;color:#111;font-size:8.4pt;line-height:1.45;max-height:283mm;overflow:hidden}
+  body.printing-repair-detail .rdp-head{display:flex;justify-content:space-between;align-items:center;border:1.5px solid #111;padding:3mm 4mm}
+  body.printing-repair-detail .rdp-head b{display:block;font-size:15pt}body.printing-repair-detail .rdp-head small{display:block;color:#555;margin-top:1mm}
+  body.printing-repair-detail .rdp-code{text-align:left;direction:rtl}body.printing-repair-detail .rdp-code strong{display:block;direction:ltr;font-size:12pt}
+  body.printing-repair-detail .rdp-status,body.printing-repair-detail .rdp-finance{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #777;border-top:0}
+  body.printing-repair-detail .rdp-status span,body.printing-repair-detail .rdp-finance span{padding:2.2mm 3mm;border-left:1px solid #aaa;min-width:0}body.printing-repair-detail .rdp-status span:last-child,body.printing-repair-detail .rdp-finance span:last-child{border-left:0}
+  body.printing-repair-detail .rdp-status small,body.printing-repair-detail .rdp-grid small,body.printing-repair-detail .rdp-finance small{display:block;color:#555;font-size:7.3pt}body.printing-repair-detail .rdp-status b,body.printing-repair-detail .rdp-grid b,body.printing-repair-detail .rdp-finance b{display:block;margin-top:.6mm;overflow-wrap:anywhere}
+  body.printing-repair-detail .rd-print-sheet h3{font-size:9pt;margin:2.6mm 0 1.2mm;padding-right:2mm;border-right:2.5px solid #111}
+  body.printing-repair-detail .rdp-grid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #aaa}body.printing-repair-detail .rdp-grid>div{padding:2mm 2.5mm;border-left:1px solid #bbb}body.printing-repair-detail .rdp-grid>div:last-child{border-left:0}
+  body.printing-repair-detail .rdp-two{display:grid;grid-template-columns:1fr 1fr;gap:3mm}body.printing-repair-detail .rdp-two section{min-width:0}body.printing-repair-detail .rdp-two p{margin:0;border:1px solid #aaa;padding:2.2mm;min-height:20mm;max-height:24mm;overflow:hidden;white-space:pre-line}
+  body.printing-repair-detail .rdp-table{width:100%;border-collapse:collapse;table-layout:fixed}body.printing-repair-detail .rdp-table th,body.printing-repair-detail .rdp-table td{border:1px solid #999;padding:1.55mm 2mm;text-align:right;overflow:hidden;text-overflow:ellipsis}body.printing-repair-detail .rdp-table th{background:#eee!important}body.printing-repair-detail .rdp-table th:first-child{width:31%}
+  body.printing-repair-detail .rdp-more{font-size:7pt;margin:1mm 0;color:#555}
+  body.printing-repair-detail .rdp-finance{border-top:1px solid #777;margin-top:2.5mm}
+  body.printing-repair-detail .rdp-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:4mm}body.printing-repair-detail .rdp-sign span{height:16mm;border-top:1px dashed #777;padding-top:2mm;text-align:center}
+}
+</style>
+<style>.rd-btn.danger{background:var(--danger-weak);border-color:color-mix(in srgb,var(--danger) 28%,var(--line));color:var(--danger)}</style>
+<style>
+.rd-actions{align-items:center}.rd-more-actions{position:relative}.rd-more-actions>summary{list-style:none;cursor:pointer;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);display:inline-flex;align-items:center;gap:7px;font-weight:900;color:var(--text)}.rd-more-actions>summary::-webkit-details-marker{display:none}.rd-more-actions[open] .rd-more-panel{position:absolute;z-index:20;inset-inline-end:0;top:calc(100% + 6px);width:min(330px,calc(100vw - 32px));padding:9px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-lg);display:grid;gap:6px}.rd-more-panel .rd-btn{width:100%;justify-content:flex-start}.rd-delivery-success{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border:1px solid color-mix(in srgb,var(--success) 36%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--success) 8%,var(--surface));box-shadow:var(--shadow-sm)}.rd-delivery-success h2{margin:0;font-size:16px;color:var(--text)}.rd-delivery-success p{margin:4px 0 0;color:var(--muted);line-height:1.8}.rd-delivery-ctas{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:760px){.rd-delivery-success{grid-template-columns:1fr}.rd-delivery-ctas{justify-content:stretch}.rd-delivery-ctas .rd-btn{flex:1}.rd-more-actions[open] .rd-more-panel{position:static;width:100%;margin-top:6px}}
+</style>
+<style>
+.rd-feedback{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:linear-gradient(135deg,#fff7ed,#fff);border-color:#fed7aa}.rd-feedback h2{margin:0;font-size:16px}.rd-feedback p{margin:5px 0 0;color:var(--muted);line-height:1.8}.rating-form{display:grid;gap:8px;min-width:300px}.rating-stars{direction:ltr;display:flex;gap:6px;justify-content:flex-end}.rating-stars input{position:absolute;opacity:0}.rating-stars span{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:#c2410c;font-weight:950;cursor:pointer}.rating-stars input:checked+span,.rating-stars label:hover span{background:#fffbeb;border-color:#f59e0b}.rating-form textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:9px 10px;font:inherit;resize:vertical}.rating-summary{display:flex;gap:8px;flex-wrap:wrap}.rating-summary b{background:#fffbeb;color:#92400e;border:1px solid #fde68a;border-radius:999px;padding:6px 10px}@media(max-width:760px){.rd-feedback{grid-template-columns:1fr}.rating-form{min-width:0}.rating-stars{justify-content:space-between}.rating-stars span{width:100%;min-width:42px}.rating-stars label{flex:1}}
+.rd-print-sheet{display:none}
+</style>
+<style>.rd-experience-form{display:grid;gap:3px;justify-items:center}.rd-experience-form small{font-size:9px;color:var(--muted);text-align:center;line-height:1.5}</style>
+
+<div class="repair-detail">
+  {% if delivery_completed_now %}<section class="rd-delivery-success" role="status" aria-live="polite"><div><h2><i data-lucide="circle-check"></i> تحویل دستگاه ثبت شد</h2><p>پرونده {{ repair.code }} تحویل‌شده است. می‌توانید فاکتور را چاپ کنید، پذیرش بعدی را ثبت کنید یا دستگاه‌های آمادهٔ تحویل را ببینید.</p></div><div class="rd-delivery-ctas"><a class="rd-btn primary" href="{% url 'repairs:create' %}"><i data-lucide="clipboard-plus"></i>پذیرش جدید</a><a class="rd-btn" href="/panel/"><i data-lucide="layout-dashboard"></i>داشبورد</a>{% if invoice %}<a class="rd-btn success" href="{% url 'repairs:sales_invoice' repair.id %}"><i data-lucide="printer"></i>چاپ فاکتور</a>{% else %}<a class="rd-btn success" href="{% url 'repairs:receipt_print' repair.id %}"><i data-lucide="printer"></i>چاپ قبض</a>{% endif %}<a class="rd-btn" href="{% url 'repairs:list' %}?status=done"><i data-lucide="list-checks"></i>آمادهٔ تحویل</a></div></section>{% endif %}
+  <section class="rd-print-sheet" aria-hidden="true">
+    <header class="rdp-head">
+      <div><b>گزارش جزئیات پذیرش</b><small>نسخه فشرده پرونده تعمیر</small></div>
+      <div class="rdp-code"><small>شماره پذیرش</small><strong>{{ repair.code|default:"-" }}</strong></div>
+    </header>
+    <div class="rdp-status">
+      <span><small>وضعیت</small><b>{{ repair_status_label }}</b></span>
+      <span><small>نتیجه</small><b>{{ repair.get_repair_result_display }}</b></span>
+      <span><small>ثبت</small><b>{{ repair.created_at|jalali_datetime }}</b></span>
+      <span><small>تحویل</small><b>{{ repair.delivered_at|jalali_datetime|default:"-" }}</b></span>
+    </div>
+    <h3>مشتری و دستگاه</h3>
+    <div class="rdp-grid">
+      <div><small>نام مشتری</small><b>{{ repair.device.customer.name }}</b></div>
+      <div><small>شماره موبایل</small><b class="ltr">{{ repair.device.customer.phone }}</b></div>
+      <div><small>دستگاه</small><b>{{ repair.device.brand }} {{ repair.device.marketing_name|default:repair.device.model }}</b></div>
+      <div><small>IMEI / Serial</small><b class="ltr">{% if repair.device.serial_number %}SN: {{ repair.device.serial_number }}{% else %}IMEI: {{ repair.device.imei|default:"ثبت نشده" }}{% endif %}</b></div>
+    </div>
+    <div class="rdp-two">
+      <section><h3>شرح پذیرش</h3><p>{{ repair.problem|default:"شرح پذیرش ثبت نشده است."|truncatechars:520 }}</p></section>
+      <section><h3>نتیجه و توضیح تعمیر</h3><p>{{ repair.result_note|default:"توضیح نتیجه ثبت نشده است."|truncatechars:420 }}</p></section>
+    </div>
+    <h3>عملیات و هزینه‌ها</h3>
+    <table class="rdp-table">
+      <thead><tr><th>شرح عملیات</th><th>قطعه</th><th>تکنسین</th><th>هزینه</th><th>نتیجه</th></tr></thead>
+      <tbody>{% for item in issue_costs|slice:":8" %}<tr><td>{{ item.title|truncatechars:52 }}</td><td>{{ item.part_name|default:"-"|truncatechars:34 }}</td><td>{{ item.technician.name|default:"-" }}</td><td>{{ item.repair_cost|money_fa }}</td><td>{% if item.is_done %}انجام شد{% else %}باز{% endif %}</td></tr>{% empty %}<tr><td colspan="5">عملیات هزینه‌ای ثبت نشده است.</td></tr>{% endfor %}</tbody>
+    </table>
+    {% if issue_costs|length > 8 %}<p class="rdp-more">{{ issue_costs|length }} ردیف عملیات در پرونده ثبت شده؛ ۸ ردیف نخست در نسخه فشرده درج شده است.</p>{% endif %}
+    <div class="rdp-finance">
+      <span><small>جمع فاکتور</small><b>{% if invoice %}{{ invoice.total_cost|money_fa }} تومان{% else %}فاقد فاکتور{% endif %}</b></span>
+      <span><small>مانده قابل پرداخت</small><b>{% if payable_amount %}{{ payable_amount_display }} تومان{% else %}تسویه{% endif %}</b></span>
+      <span><small>وضعیت مالی</small><b>{% if invoice and invoice.is_paid %}تسویه‌شده{% else %}نیازمند پیگیری{% endif %}</b></span>
+      <span><small>درخواست قطعه</small><b>{{ part_requests|length }} مورد</b></span>
+    </div>
+    <footer class="rdp-sign"><span>امضای مشتری</span><span>امضای مسئول پذیرش</span><span>مهر تعمیرگاه</span></footer>
+  </section>
+  {% if outsource_origin_job %}
+  <section class="rd-card rd-outsource-origin" aria-label="اطلاعات واسپاری این پرونده">
+    <div class="rd-outsource-head"><h2><i data-lucide="handshake"></i> این پذیرش از تعمیرگاه همکار دریافت شده</h2><a class="rd-btn primary" href="{% url 'repairs:outsource_job' outsource_origin_job.id %}"><i data-lucide="route"></i> پیگیری مراحل واسپاری</a></div>
+    <div class="rd-outsource-grid">
+      <div><small>تعمیرگاه مبدأ / همکار</small><b>{{ outsource_origin_job.source_organization.name }}</b></div>
+      <div><small>شماره قبض مبدأ</small><b class="ltr">{{ outsource_origin_job.source_repair_code }}</b></div>
+      <div><small>تماس رسمی تعمیرگاه</small><b>{% if outsource_origin_job.source_organization.phone %}<a class="ltr" href="tel:{{ outsource_origin_job.source_organization.phone }}">{{ outsource_origin_job.source_organization.phone }}</a>{% else %}ثبت نشده{% endif %}</b></div>
+      <div><small>موقعیت تعمیرگاه</small><b>{% if outsource_origin_job.source_organization.city or outsource_origin_job.source_organization.province %}{{ outsource_origin_job.source_organization.city }}{% if outsource_origin_job.source_organization.province %}، {{ outsource_origin_job.source_organization.province }}{% endif %}{% else %}ثبت نشده{% endif %}</b></div>
+      {% if outsource_origin_job.source_organization.address %}<div style="grid-column:1/-1"><small>نشانی تعمیرگاه مبدأ</small><b>{{ outsource_origin_job.source_organization.address }}</b></div>{% endif %}
+    </div>
+    <p class="rd-outsource-note">مشتری این پرونده در تعمیرگاه مقصد، تعمیرگاه مبدأ به‌عنوان همکار است. اطلاعات شخصی مشتری نهایی بین دو تعمیرگاه نمایش داده نمی‌شود.</p>
+  </section>
+  {% endif %}
+  <section class="rd-hero">
+    <div>
+      <div class="rd-title"><span class="rd-code">{{ repair.code|default:"-" }}</span><h1>جزئیات پذیرش</h1></div>
+      <p class="rd-sub">{{ repair.device.customer.name }} · {{ repair.device.brand }} {{ repair.device.marketing_name|default:repair.device.model }}</p>
+    </div>
+    <div class="rd-actions">
+      {% if repair.status == 'done' %}<a class="rd-btn primary" href="{% url 'repairs:deliver' repair.id %}"><i data-lucide="handshake"></i>تحویل و تسویه</a>{% elif repair.status == 'delivered' and invoice %}<a class="rd-btn primary" href="{% url 'repairs:sales_invoice' repair.id %}"><i data-lucide="printer"></i>چاپ فاکتور</a>{% elif repair.status == 'delivered' %}<button class="rd-btn primary" type="button" data-open-repair-report><i data-lucide="file-chart-column-increasing"></i>گزارش تعمیر</button>{% else %}<a class="rd-btn primary" href="{% url 'repairs:change_flow' repair.id %}"><i data-lucide="arrow-left-circle"></i>ادامهٔ فرایند</a>{% endif %}
+      {% if can_submit_repair_experience and repair.status == 'delivered' %}<a class="rd-btn ai" href="{% url 'blog:submit_repair_experience' repair.id %}"><i data-lucide="notebook-pen"></i>ثبت تجربهٔ تعمیر موفق</a>{% endif %}
+      <details class="rd-more-actions"><summary><i data-lucide="ellipsis"></i>سایر اقدامات</summary><div class="rd-more-panel">
+        <button class="rd-btn" type="button" data-print-repair-detail><i data-lucide="printer"></i>چاپ گزارش A4</button>
+        <a class="rd-btn" href="{% url 'repairs:receipt_print' repair.id %}"><i data-lucide="printer-check"></i>چاپ قبض A5</a>
+        <a class="rd-btn" href="{% url 'repairs:list' %}"><i data-lucide="list-checks"></i>فهرست پذیرش‌ها</a>
+        {% if ai_repair_guide_enabled %}<button class="rd-btn ai" type="button" data-ai-repair="{{ repair.id }}"><i data-lucide="bot"></i>راهنمای AI</button>{% endif %}
+        {% if repair.status == 'delivered' %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="resend_delivery_account_summary"><button class="rd-btn" type="submit"><i data-lucide="message-square-share"></i>ارسال مجدد خلاصه حساب</button></form>{% if can_return_to_cycle %}<a class="rd-btn danger" href="{% url 'repairs:return_repair' repair.id %}"><i data-lucide="rotate-ccw"></i>ثبت برگشت</a>{% else %}<a class="rd-btn" href="{% url 'repairs:create' %}"><i data-lucide="clipboard-plus"></i>پذیرش جدید</a>{% endif %}{% endif %}
+        {% if can_delete_untouched %}<form method="post" action="{% url 'repairs:delete_untouched' repair.id %}" onsubmit="return confirm('این پذیرش بدون اقدام حذف شود؟ این عملیات قابل بازگشت نیست.')">{% csrf_token %}<button class="rd-btn danger" type="submit"><i data-lucide="trash-2"></i>حذف پذیرش بدون اقدام</button></form>{% endif %}
+      </div></details>
+    </div>
+  </section>
+
+  <section class="rd-kpis">
+    <div class="rd-kpi"><small>وضعیت پرونده</small><b>{{ repair_status_label }}</b></div>
+    <div class="rd-kpi"><small>نتیجه تعمیر</small><b>{{ repair.get_repair_result_display }}</b></div>
+    <div class="rd-kpi"><small>مبلغ قابل پرداخت</small><b>{% if payable_amount %}{{ payable_amount_display }} تومان{% else %}تسویه{% endif %}</b></div>
+    <div class="rd-kpi"><small>تاریخ ثبت</small><b>{{ repair.created_at|jalali_datetime }}</b></div>
+  </section>
+
+  {% if repair.status == 'delivered' %}
+  <section class="rd-card">
+    <div class="rd-card-head"><h2>جزئیات تحویل دستگاه</h2><span class="rd-pill {% if can_return_to_cycle %}good{% else %}warn{% endif %}">{% if can_return_to_cycle %}مرجوعی تا {{ return_deadline|jalali_datetime }}{% else %}مهلت مرجوعی پایان یافته؛ فقط پذیرش جدید{% endif %}</span></div>
+    <div class="rd-info">
+      <div><small>تحویل‌گیرنده</small><b>{% if repair.delivery_recipient_type == 'proxy' %}{{ repair.delivery_recipient_first_name }} {{ repair.delivery_recipient_last_name }}{% else %}مالک دستگاه{% endif %}</b></div>
+      <div><small>تأیید مالک</small><b>{% if repair.delivery_recipient_type == 'proxy' and repair.delivery_owner_otp_verified_at %}کد پیامکی مالک تأیید شد{% else %}تحویل مستقیم به مالک{% endif %}</b></div>
+      <div><small>زمان تحویل</small><b>{{ repair.delivered_at|jalali_datetime }}</b></div>
+      <div><small>ثبت‌کننده تحویل</small><b>{% if repair.delivery_verified_by %}{{ repair.delivery_verified_by.get_full_name|default:repair.delivery_verified_by.username }}{% else %}کاربر پنل{% endif %}</b></div>
+    </div>
+  </section>
+  <section class="rd-card rd-feedback" id="repairFeedback">
+    <div>
+      <h2>امتیازدهی به مشتری</h2>
+      <p>بعد از تحویل، رفتار پرداخت، همکاری و شفافیت مشتری را برای سوابق داخلی تعمیرگاه ثبت کنید.</p>
+      <div class="rating-summary">
+        {% if feedback and feedback.customer_score %}<b>امتیاز مشتری به تعمیرگاه: {{ feedback.customer_score|digits_fa }} از ۵</b>{% endif %}
+        {% if feedback and feedback.workshop_customer_score %}<b>امتیاز ثبت‌شده شما: {{ feedback.workshop_customer_score|digits_fa }} از ۵</b>{% endif %}
+        <a class="rd-btn" href="{{ customer_feedback_url }}" target="_blank" rel="noopener"><i data-lucide="message-circle-star"></i>صفحه امتیاز مشتری</a>
+      </div>
+    </div>
+    {% if workshop_feedback_open %}<form class="rating-form" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="workshop_customer_rating">
+      <div class="rating-stars" aria-label="امتیاز مشتری">
+        <label><input type="radio" name="workshop_customer_score" value="5" {% if feedback and feedback.workshop_customer_score == 5 %}checked{% endif %}><span>۵</span></label>
+        <label><input type="radio" name="workshop_customer_score" value="4" {% if feedback and feedback.workshop_customer_score == 4 %}checked{% endif %}><span>۴</span></label>
+        <label><input type="radio" name="workshop_customer_score" value="3" {% if feedback and feedback.workshop_customer_score == 3 %}checked{% endif %}><span>۳</span></label>
+        <label><input type="radio" name="workshop_customer_score" value="2" {% if feedback and feedback.workshop_customer_score == 2 %}checked{% endif %}><span>۲</span></label>
+        <label><input type="radio" name="workshop_customer_score" value="1" {% if feedback and feedback.workshop_customer_score == 1 %}checked{% endif %}><span>۱</span></label>
+      </div>
+      <textarea name="workshop_customer_note" placeholder="یادداشت داخلی درباره مشتری">{{ feedback.workshop_customer_note|default:'' }}</textarea>
+      <button class="rd-btn primary" type="submit"><i data-lucide="star"></i>ثبت نهایی امتیاز</button>
+    </form>{% elif feedback and feedback.workshop_submitted_at %}<div class="rd-pill good">امتیاز ثبت شده و قابل ویرایش نیست</div>{% else %}<div class="rd-pill warn">مهلت سه‌روزه امتیازدهی پایان یافته است</div>{% endif %}
+  </section>
+  {% endif %}
+
+  <div class="rd-grid">
+    <section class="rd-card">
+      <div class="rd-card-head"><h2>مشتری و دستگاه</h2><span class="rd-pill">{{ repair.device.customer.phone }}</span></div>
+      <div class="rd-info">
+        <div><small>نام مشتری</small><b>{{ repair.device.customer.name }}</b></div>
+        <div><small>موبایل</small><b class="ltr">{{ repair.device.customer.phone }}</b></div>
+        <div><small>دستگاه</small><b>{{ repair.device.brand }} {{ repair.device.marketing_name|default:repair.device.model }}</b></div>
+        <div><small>IMEI / Serial</small><b class="ltr">{% if repair.device.serial_number %}SN: {{ repair.device.serial_number }}{% else %}IMEI: {{ repair.device.imei|default:"ثبت نشده" }}{% endif %}</b></div>
+        {% if visible_device_password %}<div><small>رمز ثبت‌شده دستگاه</small><b class="ltr">{{ visible_device_password }}</b></div><div><small>نوع رمز</small><b>{{ repair.device_password_type|default:"رمز دستگاه" }}</b></div>{% endif %}
+      </div>
+    </section>
+
+    <section class="rd-card">
+      <div class="rd-card-head"><h2>مالی</h2>{% if invoice and invoice.is_paid %}<span class="rd-pill good">تسویه‌شده</span>{% else %}<span class="rd-pill warn">نیاز به پیگیری</span>{% endif %}</div>
+      <div class="rd-info">
+        <div><small>جمع فاکتور</small><b>{% if invoice %}{{ invoice.total_cost|money_fa }} تومان{% else %}فاکتور ندارد{% endif %}</b></div>
+        <div><small>مانده</small><b>{% if payable_amount %}{{ payable_amount_display }} تومان{% else %}بدون بدهی{% endif %}</b></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="rd-card">
+    <div class="rd-card-head"><h2>شرح پذیرش</h2><span class="rd-pill">{{ repair_status_label }}</span></div>
+    <div class="rd-problem-card"><span class="rd-problem-icon"><i data-lucide="clipboard-list"></i></span><div><small>شرح ثبت‌شده هنگام پذیرش دستگاه</small><p class="rd-problem">{{ repair.problem|default:"شرح پذیرش ثبت نشده است." }}</p></div></div>
+  </section>
+
+  <div class="rd-grid">
+    <section class="rd-card">
+      <div class="rd-card-head"><h2>درخواست‌های قطعه</h2><a class="rd-btn" href="{% url 'repairs:waiting_part' repair.id %}"><i data-lucide="package-plus"></i>درخواست قطعه</a></div>
+      <div class="rd-list">
+        {% for item in part_requests %}
+        <article class="rd-row">
+          <div><b>{{ item.part_name }}</b><small>تعداد {{ item.quantity }} · {{ item.get_status_display }} · {{ item.price_range_display }}</small></div>
+          <a class="rd-pill" href="{% url 'repairs:parts_market' %}?repair_id={{ repair.id }}" aria-label="مشاهده پیشنهادهای قطعات این پذیرش">{{ item.available_count|digits_fa }} پیشنهاد · مشاهده</a>
+        </article>
+        {% empty %}<div class="empty">درخواست قطعه‌ای برای این پذیرش ثبت نشده است.</div>{% endfor %}
+      </div>
+    </section>
+
+    <section class="rd-card">
+      <div class="rd-card-head"><h2>اعلان‌ها</h2><span class="rd-pill">{{ notifications|length }} مورد</span></div>
+      <div class="rd-list">
+        {% for row in notifications %}
+        <article class="rd-row"><div><b>{{ row.recipient|default:"اعلان داخلی" }}</b><small>{{ row.message }}</small></div><span class="rd-pill">{{ row.created_at|jalali_datetime }}</span></article>
+        {% empty %}<div class="empty">اعلانی ثبت نشده است.</div>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="rd-card">
+    <div class="rd-card-head"><h2>هزینه‌ها و عملیات تعمیر</h2><a class="rd-btn" href="{% url 'repairs:work' repair.id %}"><i data-lucide="wrench"></i>ورود به تعمیر</a></div>
+    <table class="rd-table">
+      <thead><tr><th>شرح</th><th>قطعه</th><th>تکنسین</th><th>هزینه</th><th>وضعیت</th></tr></thead>
+      <tbody>
+        {% for item in issue_costs %}
+        <tr><td>{{ item.title }}</td><td>{{ item.part_name|default:"-" }}</td><td>{{ item.technician.name|default:"-" }}</td><td>{{ item.repair_cost|money_fa }} تومان</td><td>{% if item.is_done %}انجام شده{% else %}باز{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="5"><div class="empty">هزینه یا عملیات تعمیر ثبت نشده است.</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+{% if ai_repair_guide_enabled %}
+<div id="aiGuideModal" class="ai-guide-modal" aria-hidden="true">
+  <section class="ai-guide-card" role="dialog" aria-modal="true" aria-labelledby="aiGuideTitle">
+    <div class="ai-guide-head"><h2 id="aiGuideTitle">راهنمای هوش مصنوعی تعمیر</h2><button class="ai-guide-close" type="button" data-ai-close aria-label="بستن"><i data-lucide="x"></i></button></div>
+    <div id="aiGuideAnswer" class="ai-guide-answer">برای دریافت راهنما، دکمه راهنمای AI را بزنید.</div>
+    <div class="ai-guide-actions"><button type="button" id="refreshAiGuide"><i data-lucide="refresh-cw"></i>دریافت دوباره</button><button type="button" data-ai-vote="like"><i data-lucide="thumbs-up"></i>مفید بود</button><button type="button" data-ai-vote="dislike"><i data-lucide="thumbs-down"></i>مفید نبود</button></div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block js %}
+<script nonce="{{ request.csp_nonce }}">
+(function(){
+  const runDetailPrint=()=>{document.body.classList.add('printing-repair-detail');window.print()};
+  const clearPrintMode=()=>document.body.classList.remove('printing-repair-detail','printing-repair-report');
+  document.querySelector('[data-print-repair-detail]')?.addEventListener('click',runDetailPrint);
+  window.addEventListener('afterprint',clearPrintMode);
+  document.querySelector('[data-print-repair-report]')?.addEventListener('click',()=>{document.body.classList.add('printing-repair-report');window.print()});
+  if(new URLSearchParams(window.location.search).get('print')==='1')setTimeout(runDetailPrint,350);
+})();
+</script>
+{% if ai_repair_guide_enabled %}
+<script nonce="{{ request.csp_nonce }}">
+(function(){
+  const modal=document.getElementById('aiGuideModal'),answer=document.getElementById('aiGuideAnswer'),refresh=document.getElementById('refreshAiGuide');
+  let guidanceId=null,repairId='{{ repair.id }}';
+  function csrf(){return document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))?.split('=')[1]||'';}
+  async function readJsonResponse(res){const text=await res.text();try{return JSON.parse(text);}catch(e){throw new Error(res.status===403?'دسترسی راهنمای هوش مصنوعی برای این پنل مجاز نیست.':res.status===401?'برای استفاده از راهنما دوباره وارد حساب شوید.':'پاسخ راهنمای هوش مصنوعی JSON نبود؛ مسیر، لاگین یا خطای سرور را بررسی کنید.');}}
+  function show(){modal.classList.add('show');modal.setAttribute('aria-hidden','false');}
+  function hide(){modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
+  async function loadGuide(force){
+    show();answer.textContent='در حال دریافت راهنمای تعمیر...';
+    try{
+      const res=await fetch('{% url "repairs:ai_guidance" %}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf(),Accept:'application/json'},body:JSON.stringify({repair_id:repairId,refresh:!!force})});
+      const data=await readJsonResponse(res);if(!data.ok)throw new Error(data.error||'پاسخ دریافت نشد.');
+      guidanceId=data.guidance_id;answer.textContent=(data.limit_reached?'این پرسش قبلا دو بار پردازش شده و پاسخ ذخیره‌شده نمایش داده می‌شود.\n\n':'')+(data.answer||'پاسخی ثبت نشده است.');
+    }catch(err){answer.textContent=err.message||'دریافت پاسخ هوش مصنوعی انجام نشد.';}
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('[data-ai-repair]'))loadGuide(false);if(e.target.closest('[data-ai-close]')||e.target===modal)hide();});
+  refresh?.addEventListener('click',()=>loadGuide(true));
+  document.querySelectorAll('[data-ai-vote]').forEach(btn=>btn.addEventListener('click',async()=>{if(!guidanceId)return;await fetch(`/repairs/ai-guidance/${guidanceId}/feedback/`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},body:JSON.stringify({vote:btn.dataset.aiVote})});window.ifxToast?.success?.('بازخورد ثبت شد.');}));
+})();
+</script>
+{% endif %}
+
+{% if repair.status == 'delivered' %}
+<div class="repair-report-backdrop" data-repair-report-modal aria-hidden="true">
+  <section class="repair-report-modal" role="dialog" aria-modal="true" aria-labelledby="repairReportTitle">
+    <header><div><small>گزارش نهایی پرونده {{ repair.code }}</small><h2 id="repairReportTitle">فرآیند، قطعات و سود و زیان تعمیر</h2></div><button type="button" data-close-repair-report aria-label="بستن"><i data-lucide="x"></i></button></header>
+    <div class="repair-report-summary">
+      <article><small>درآمد نهایی</small><b>{{ repair_report.revenue|money_fa }} تومان</b></article>
+      <article><small>هزینه مستقیم</small><b>{{ repair_report.direct_cost|money_fa }} تومان</b></article>
+      <article class="{% if repair_report.net_profit < 0 %}loss{% else %}profit{% endif %}"><small>سود / زیان خالص</small><b>{{ repair_report.net_profit|money_fa }} تومان</b></article>
+      <article><small>حاشیه سود</small><b>{{ repair_report.margin|floatformat:1|digits_fa }}٪</b></article>
+    </div>
+    <div class="repair-report-grid">
+      <section><h3>خلاصه مالی</h3><dl><div><dt>خرید قطعات</dt><dd>{{ repair_report.parts_buy|money_fa }}</dd></div><div><dt>فروش قطعات</dt><dd>{{ repair_report.parts_sell|money_fa }}</dd></div><div><dt>سود قطعات</dt><dd>{{ repair_report.parts_profit|money_fa }}</dd></div><div><dt>اجرت تعمیرکار</dt><dd>{{ repair_report.technician|money_fa }}</dd></div><div><dt>سهم تعمیرگاه</dt><dd>{{ repair_report.shop_profit|money_fa }}</dd></div><div><dt>هزینه جانبی</dt><dd>{{ repair_report.extra|money_fa }}</dd></div><div><dt>تخفیف</dt><dd>{{ repair_report.discount|money_fa }}</dd></div><div><dt>مبلغ دریافت‌شده</dt><dd>{{ repair_report.paid|money_fa }}</dd></div></dl></section>
+      <section><h3>مسیر پرونده</h3><ol class="repair-process"><li><b>پذیرش</b><span>{{ repair.created_at|jalali_datetime }}</span></li><li><b>نتیجه</b><span>{{ repair.get_repair_result_display }}</span></li><li><b>تحویل</b><span>{{ repair.delivered_at|jalali_datetime }}</span></li></ol></section>
+    </div>
+    <div class="repair-report-table"><table><thead><tr><th>عملیات / قطعه</th><th>قطعه مصرفی</th><th>خرید</th><th>سود قطعه</th><th>اجرت تعمیرکار</th><th>سهم تعمیرگاه</th><th>جمع</th></tr></thead><tbody>{% for row in issue_costs %}<tr><td>{{ row.title }}</td><td>{{ row.part_name|default:'بدون قطعه' }}{% if row.inventory_quantity %} × {{ row.inventory_quantity }}{% endif %}</td><td>{{ row.part_buy_price|money_fa }}</td><td>{{ row.part_profit|money_fa }}</td><td>{{ row.technician_fee|money_fa }}</td><td>{{ row.shop_profit|money_fa }}</td><td>{{ row.repair_cost|money_fa }}</td></tr>{% empty %}<tr><td colspan="7">عملیات هزینه‌ای ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+    <footer><button class="rd-btn" type="button" data-print-repair-report><i data-lucide="printer"></i>چاپ گزارش</button><button class="rd-btn primary" type="button" data-close-repair-report>بستن</button></footer>
+  </section>
+</div>
+<style>.repair-report-backdrop{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.58);display:none;place-items:center;padding:18px}.repair-report-backdrop.open{display:grid}.repair-report-modal{width:min(1100px,100%);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 30px 80px rgba(15,23,42,.3)}.repair-report-modal>header,.repair-report-modal>footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.repair-report-modal>header button{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--text)}.repair-report-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.repair-report-summary article{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);display:grid;gap:5px}.repair-report-summary .profit b{color:#15803d}.repair-report-summary .loss b{color:#b91c1c}.repair-report-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}.repair-report-grid>section{border:1px solid var(--line);border-radius:15px;padding:13px}.repair-report-grid dl{display:grid;grid-template-columns:1fr 1fr;gap:7px}.repair-report-grid dl div{display:flex;justify-content:space-between;padding:8px;border-bottom:1px dashed var(--line)}.repair-process{display:grid;gap:10px}.repair-process li{display:flex;justify-content:space-between;gap:10px}.repair-report-table{overflow:auto;margin:14px 0}.repair-report-table table{width:100%;border-collapse:collapse;min-width:800px}.repair-report-table th,.repair-report-table td{padding:9px;border-bottom:1px solid var(--line);text-align:right}@media(max-width:720px){.repair-report-backdrop{padding:6px}.repair-report-modal{padding:12px;border-radius:15px}.repair-report-summary{grid-template-columns:1fr 1fr}.repair-report-grid{grid-template-columns:1fr}}@media print{.repair-report-backdrop{display:none!important}body.printing-repair-report .repair-detail{display:none!important}body.printing-repair-report .repair-report-backdrop{display:block!important;position:static;background:#fff;padding:0}body.printing-repair-report .repair-report-modal{max-height:none;box-shadow:none;border:0;width:100%}body.printing-repair-report .repair-report-modal>header button,body.printing-repair-report .repair-report-modal>footer{display:none}}
+</style>
+<style>
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { background:#fff!important; color:#111!important; font-family:Tahoma,"Segoe UI",Arial,sans-serif!important; font-size:9pt!important; }
+  body.printing-repair-report .sidebar,
+  body.printing-repair-report .topbar,
+  body.printing-repair-report .ifx-ad-deck,
+  body.printing-repair-report .toast-stack,
+  body.printing-repair-report .repair-detail { display:none!important; }
+  body.printing-repair-report .main { width:100%!important; max-width:none!important; margin:0!important; padding:0!important; }
+  body.printing-repair-report .repair-report-backdrop { display:block!important; position:static!important; inset:auto!important; padding:0!important; background:#fff!important; }
+  body.printing-repair-report .repair-report-modal { width:100%!important; max-width:none!important; max-height:none!important; overflow:visible!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:#fff!important; color:#111!important; }
+  body.printing-repair-report .repair-report-modal>header { border-bottom:2px solid #111; padding:0 0 4mm!important; margin-bottom:4mm; }
+  body.printing-repair-report .repair-report-modal>header small { color:#444!important; font-size:8pt; }
+  body.printing-repair-report .repair-report-modal>header h2 { margin:1mm 0 0; font-size:17pt; }
+  body.printing-repair-report .repair-report-summary { grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:3mm!important; margin:0 0 4mm!important; }
+  body.printing-repair-report .repair-report-summary article,
+  body.printing-repair-report .repair-report-grid>section { break-inside:avoid; border:1px solid #888!important; border-radius:2mm!important; background:#fff!important; box-shadow:none!important; padding:3mm!important; }
+  body.printing-repair-report .repair-report-summary article small { color:#444!important; font-size:8pt; }
+  body.printing-repair-report .repair-report-summary article b { font-size:12pt; }
+  body.printing-repair-report .repair-report-summary .profit b { color:#166534!important; }
+  body.printing-repair-report .repair-report-summary .loss b { color:#991b1b!important; }
+  body.printing-repair-report .repair-report-grid { grid-template-columns:1.15fr .85fr!important; gap:3mm!important; margin-bottom:4mm; }
+  body.printing-repair-report .repair-report-grid h3 { margin:0 0 2mm; font-size:10pt; }
+  body.printing-repair-report .repair-report-grid dl { grid-template-columns:1fr 1fr!important; gap:0 3mm!important; margin:0; }
+  body.printing-repair-report .repair-report-grid dl div { padding:1.4mm 0!important; border-bottom:1px solid #ddd!important; gap:3mm; }
+  body.printing-repair-report .repair-report-grid dt { color:#444; }
+  body.printing-repair-report .repair-report-grid dd { margin:0; font-weight:800; white-space:nowrap; }
+  body.printing-repair-report .repair-process { gap:2mm!important; margin:0; padding-right:5mm; }
+  body.printing-repair-report .repair-process li { break-inside:avoid; }
+  body.printing-repair-report .repair-report-table { overflow:visible!important; margin:0!important; }
+  body.printing-repair-report .repair-report-table table { width:100%!important; min-width:0!important; table-layout:fixed; border-collapse:collapse!important; font-size:8pt; }
+  body.printing-repair-report .repair-report-table thead { display:table-header-group; }
+  body.printing-repair-report .repair-report-table tr { break-inside:avoid; page-break-inside:avoid; }
+  body.printing-repair-report .repair-report-table th,
+  body.printing-repair-report .repair-report-table td { border:1px solid #999!important; padding:2mm 1.5mm!important; color:#111!important; text-align:right; vertical-align:top; overflow-wrap:anywhere; }
+  body.printing-repair-report .repair-report-table th { background:#eee!important; font-weight:900; }
+  body.printing-repair-report .repair-report-modal>footer,
+  body.printing-repair-report .repair-report-modal>header button { display:none!important; }
+}
+</style>
+<script nonce="{{ request.csp_nonce }}">document.addEventListener('DOMContentLoaded',()=>{const modal=document.querySelector('[data-repair-report-modal]');const close=()=>{modal?.classList.remove('open');modal?.setAttribute('aria-hidden','true');document.body.style.overflow=''};document.querySelector('[data-open-repair-report]')?.addEventListener('click',()=>{modal?.classList.add('open');modal?.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'});document.querySelectorAll('[data-close-repair-report]').forEach(x=>x.addEventListener('click',close));modal?.addEventListener('click',e=>{if(e.target===modal)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})});</script>
+{% endif %}
+{% endblock %}

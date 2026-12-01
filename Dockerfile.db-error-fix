@@ -1,0 +1,7 @@
+FROM iranfixit-202523-web:latest
+USER root
+COPY --chown=django:django config/error_views.py /app/config/error_views.py
+COPY --chown=django:django saas/context_processors.py /app/saas/context_processors.py
+USER django
+EXPOSE 8008
+CMD ["daphne", "-b", "0.0.0.0", "-p", "8008", "config.asgi:application"]

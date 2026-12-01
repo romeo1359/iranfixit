@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% load static jalali billing_extras %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'repairs/vendor/leaflet/leaflet.css' %}">
+<style>
+.username-section{display:grid;gap:8px}.username-section .section-title{margin:0}.username-status,.username-hint{margin:0;color:var(--muted);line-height:1.8}.username-entry{display:flex;align-items:center;gap:10px;max-width:650px}.username-entry input{max-width:340px}.username-entry .save-btn{white-space:nowrap}.username-hint{font-size:12px}@media(max-width:650px){.username-entry{align-items:stretch;flex-direction:column}.username-entry input{max-width:none}.username-entry .save-btn{width:100%}}
+.workshop-page{display:grid;gap:16px}.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 14%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:20px;display:flex;justify-content:space-between;gap:18px;align-items:center}.hero h1{margin:0;font-size:25px;font-weight:950}.hero p{margin:8px 0 0;color:var(--muted);line-height:1.9}.hero-badge{background:var(--accent-weak);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));border-radius:999px;padding:8px 12px;font-weight:950}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.info-card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:15px}.info-card b{display:block;color:var(--text);font-size:15px}.info-card p{margin:7px 0 0;color:var(--muted);line-height:1.8}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-weight:950;color:var(--muted);font-size:12px}.control{height:42px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 11px;min-width:0}.map-picker{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface-2);box-shadow:var(--shadow-sm)}.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}.map-toolbar b{font-weight:950}.map-hint{color:var(--muted);font-size:12px}.map-actions{display:flex;gap:8px;flex-wrap:wrap}.map-btn{height:34px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:0 10px;font-weight:900;cursor:pointer}.map-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.workshop-map{height:310px;width:100%;z-index:1}.coord-box{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.coord-box code{direction:ltr;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 8px}.address-box{border:1px dashed var(--line);border-radius:16px;padding:12px;background:var(--surface-2);display:grid;gap:10px}.radio-row{display:flex;gap:10px;flex-wrap:wrap}.radio-chip{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px;min-height:42px}.radio-chip b{display:block;color:var(--text)}.radio-chip small{display:block;color:var(--muted);line-height:1.6}.control.textarea{height:auto;min-height:96px;resize:vertical}.span-2{grid-column:span 2}.span-4{grid-column:1/-1}.section-title{font-size:18px;font-weight:950;color:var(--text);margin-bottom:13px;display:flex;align-items:center;gap:8px}.section-title:before{content:"";width:4px;height:22px;border-radius:999px;background:var(--accent)}.savebar{position:sticky;bottom:12px;display:flex;justify-content:flex-end;z-index:5}.save-btn{height:44px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:950;padding:0 18px;box-shadow:0 14px 28px color-mix(in srgb,var(--accent) 24%,transparent)}@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.hero{flex-direction:column;align-items:flex-start}.cards,.form-grid{grid-template-columns:1fr}.span-2,.span-4{grid-column:1/-1}}
+.field small{color:var(--muted);font-size:11px;line-height:1.7}.readonly-display{display:flex;align-items:center;background:var(--surface-2);font-weight:950}.readonly-display.danger{border-color:color-mix(in srgb,var(--danger) 35%,var(--line));color:var(--danger)}.readonly-display.warn{border-color:color-mix(in srgb,var(--warning) 35%,var(--line));color:var(--warning)}.profile-visual{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--line);border-radius:20px;background:var(--surface-2);padding:12px;margin-bottom:16px}.profile-logo{width:132px;aspect-ratio:1;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-weight:950;color:var(--accent)}.profile-logo img,.profile-cover img{width:100%;height:100%;object-fit:cover;display:block}.profile-cover{height:clamp(132px,22vw,220px);border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 12%,var(--surface)),var(--surface));border:1px solid var(--line);overflow:hidden;display:grid;align-items:stretch;padding:0}.profile-cover b{font-size:18px;color:var(--text)}.profile-cover small{display:block;color:var(--muted);margin-top:4px}.upload-thumb{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:center}.upload-thumb-preview{width:80px;height:70px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:11px}.upload-thumb-preview.cover-preview{aspect-ratio:16/9;width:110px;height:62px}.upload-thumb-preview img{width:100%;height:100%;object-fit:cover;display:block}.upload-remove{display:block;margin-top:7px;color:var(--muted);font-size:11px}.stored-image-link{display:inline-flex;margin-top:6px;color:var(--accent);font-size:11px;font-weight:900;text-decoration:none}@media(max-width:650px){.profile-visual{grid-template-columns:1fr}.profile-logo{width:96px}.profile-cover{height:150px}}
+.image-clear-btn{margin-top:7px;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--line));background:var(--danger-weak)}.image-clear-btn.active{background:var(--danger);color:#fff}
+.workshop-overview{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px}.profile-progress{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow-sm);display:grid;gap:10px}.profile-progress-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.profile-progress strong{font-size:20px}.progress-track{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}.progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#22c55e)}.workshop-nav{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:72px;z-index:6;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:17px;padding:9px}.workshop-nav a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;color:var(--text);text-decoration:none;font-weight:900;font-size:12px}.workshop-nav a:hover{border-color:var(--accent);color:var(--accent)}.section-anchor{scroll-margin-top:135px}.panel-section{border:1px solid var(--line);background:var(--surface-2);border-radius:18px;padding:13px;margin-bottom:14px}.panel-section .form-grid{margin-top:10px}.hero-copy{max-width:760px}.hero-actions{display:grid;justify-items:end;gap:8px}.hero-state{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.hero-state span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;color:var(--muted)}
+@media(max-width:900px){.workshop-overview{grid-template-columns:1fr}.hero-actions{justify-items:start}.hero-state{justify-content:flex-start}.workshop-nav{top:8px;overflow-x:auto;flex-wrap:nowrap}.workshop-nav a{white-space:nowrap;flex:0 0 auto}}
+.workshop-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:2px 2px 12px;border-bottom:1px solid var(--line)}.workshop-title{display:flex;align-items:center;gap:10px;min-width:0}.workshop-title-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:8px;background:var(--brand-weak);color:var(--brand)}.workshop-title h1{margin:0;font-size:22px}.workshop-title small{display:block;color:var(--muted);margin-top:3px}.workshop-health{display:grid;grid-template-columns:auto 150px;align-items:center;gap:10px}.workshop-health strong{font-size:17px}.workshop-health small{display:block;color:var(--muted);font-size:10px}.workshop-nav{position:static;border:0;border-radius:0;padding:0;background:transparent;backdrop-filter:none}.workshop-nav a{border-radius:7px}.profile-visual{margin-top:2px}.panel{border-radius:8px;box-shadow:var(--shadow-sm)}@media(max-width:760px){.workshop-toolbar{grid-template-columns:1fr}.workshop-health{grid-template-columns:auto minmax(100px,1fr)}}
+.workshop-page{max-width:1380px;margin-inline:auto}.workshop-page .panel{border-radius:22px;padding:16px;overflow:visible}.workshop-page .form-grid{align-items:start}.workshop-page .field{min-width:0;align-content:start}.workshop-page .field>.control,.workshop-page .field textarea{width:100%}.workshop-page .field small{overflow-wrap:anywhere}.workshop-page .upload-thumb{grid-template-columns:96px minmax(0,1fr);align-items:start;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2)}.workshop-page .upload-thumb>div{min-width:0}.workshop-page input[type=file].control{height:auto;min-height:44px;white-space:normal}.workshop-page .profile-cover,.workshop-page .profile-logo{isolation:isolate}.workshop-page .map-toolbar>div{min-width:0}.workshop-page .savebar{padding:10px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px}
+.hours-editor{grid-column:1/-1;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:13px;display:grid;gap:12px}.hours-days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day-chip{cursor:pointer;position:relative}.day-chip input{position:absolute;opacity:0}.day-chip span{min-height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--surface);font-weight:900;color:var(--muted)}.day-chip input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}.hours-time{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hours-preview{color:var(--text);font-weight:900;background:var(--surface);border:1px dashed var(--line);border-radius:11px;padding:9px 11px}@media(max-width:640px){.hours-days{grid-template-columns:repeat(4,1fr)}.hours-time{grid-template-columns:1fr}}
+@media(max-width:760px){.workshop-page .panel{padding:12px;border-radius:18px}.workshop-page .profile-visual{gap:10px}.workshop-page .profile-logo{margin-inline:auto}.workshop-page .upload-thumb{grid-template-columns:1fr}.workshop-page .upload-thumb-preview,.workshop-page .upload-thumb-preview.cover-preview{width:100%;height:130px}.workshop-page .workshop-nav{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}.workshop-page .workshop-nav a{white-space:nowrap}.workshop-page .savebar{bottom:6px}.workshop-page .save-btn{width:100%}}
+</style>
+<div class="workshop-page">
+    <header class="workshop-toolbar">
+        <div class="workshop-title"><span class="workshop-title-icon"><i data-lucide="building-2"></i></span><div><h1>تعمیرگاه من</h1><small>{{ profile.brand_name|default:profile.name }} · آخرین بروزرسانی {{ profile.updated_at|jalali_datetime }}</small></div></div>
+        <div class="workshop-health"><div><strong>{{ profile_completeness|digits_fa }}٪</strong><small>تکمیل اطلاعات</small></div><div class="progress-track"><span style="width:{{ profile_completeness }}%"></span></div></div>
+    </header>
+    <nav class="workshop-nav" aria-label="بخش‌های تنظیمات تعمیرگاه"><a href="#identity"><i data-lucide="badge-check"></i>هویت و تصاویر</a><a href="#about"><i data-lucide="notebook-text"></i>درباره تعمیرگاه</a><a href="#contact"><i data-lucide="phone"></i>تماس و نشانی</a><a href="#hours"><i data-lucide="clock-3"></i>ساعات حضور</a><a href="#map"><i data-lucide="map-pin"></i>نقشه</a></nav>
+    <form method="post" class="panel" enctype="multipart/form-data">
+        {% csrf_token %}
+        <section class="panel-section username-section" id="account-username" aria-labelledby="account-username-title">
+            <div class="section-title" id="account-username-title">نام کاربری حساب</div>
+            {% if request.user.username|default:"" %}
+                <p class="username-status">نام کاربری شما ثبت شده و برای حفظ هویت حساب، امکان تغییر آن وجود ندارد.</p>
+                <div class="control readonly-display" dir="ltr">{{ request.user.username }}</div>
+            {% else %}
+                <p class="username-status">برای حساب شما هنوز نام کاربری ثبت نشده است. آن را فقط یک‌بار انتخاب می‌کنید و پس از ثبت قابل تغییر نیست.</p>
+                <div class="username-entry">
+                    <input class="control" type="text" name="username" dir="ltr" autocomplete="username" maxlength="30" placeholder="مثلاً ali.repair">
+                    <button class="save-btn" type="submit" name="form_action" value="set_username" formnovalidate>ثبت نام کاربری</button>
+                </div>
+                <small class="username-hint">۴ تا ۳۰ نویسه؛ با حرف انگلیسی شروع شود و فقط حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط داشته باشد.</small>
+            {% endif %}
+        </section>
+        <div class="profile-visual">
+            <div class="profile-logo" id="mainLogoPreview">{% if profile.logo_image %}<img src="{{ profile.logo_image.url }}?v={{ profile.updated_at|date:'U' }}" alt="لوگوی تعمیرگاه" onerror="this.onerror=null;this.src='{% static 'repairs/images/default-workshop-logo.png' %}'">{% elif platform_branding.default_workshop_logo %}<img src="{{ platform_branding.default_workshop_logo.url }}?v={{ platform_branding.updated_at|date:'U' }}" alt="لوگوی پیش‌فرض تعمیرگاه">{% else %}<img src="{% static 'repairs/images/default-workshop-logo.png' %}" alt="لوگوی پیش‌فرض تعمیرگاه">{% endif %}</div>
+            <div class="profile-cover" id="mainCoverPreview">{% if profile.cover_image %}<img src="{{ profile.cover_image.url }}?v={{ profile.updated_at|date:'U' }}" alt="کاور تعمیرگاه" onerror="this.onerror=null;this.src='{% static 'repairs/images/default-workshop-cover.png' %}'">{% elif platform_branding.default_workshop_cover %}<img src="{{ platform_branding.default_workshop_cover.url }}?v={{ platform_branding.updated_at|date:'U' }}" alt="کاور پیش‌فرض تعمیرگاه">{% else %}<img src="{% static 'repairs/images/default-workshop-cover.png' %}" alt="کاور پیش‌فرض تعمیرگاه">{% endif %}</div>
+        </div>
+        <div class="section-title section-anchor" id="identity">هویت و اطلاعات رسمی</div>
+        <div class="form-grid">
+            <div class="field"><label>لوگوی تعمیرگاه</label><div class="upload-thumb"><div class="upload-thumb-preview" id="logoThumbPreview">{% if profile.logo_image %}<img src="{{ profile.logo_image.url }}?v={{ profile.updated_at|date:'U' }}" alt="بندانگشتی لوگو" onerror="this.onerror=null;this.src='{% static 'repairs/images/default-workshop-logo.png' %}'">{% elif platform_branding.default_workshop_logo %}<img src="{{ platform_branding.default_workshop_logo.url }}" alt="لوگوی پیش‌فرض">{% else %}<img src="{% static 'repairs/images/default-workshop-logo.png' %}" alt="لوگوی پیش‌فرض">{% endif %}</div><div><input class="control" id="logoImageInput" type="file" name="logo_image" accept="image/png,image/jpeg,image/webp"><small>تصویر مربع، PNG/JPG/WEBP تا ۵ مگابایت.</small>{% if profile.logo_image %}<a class="stored-image-link" href="{{ profile.logo_image.url }}" target="_blank" rel="noopener">باز کردن فایل ذخیره‌شده</a><input type="hidden" name="clear_logo_image" id="clearLogoImage" value=""><button class="map-btn danger image-clear-btn" type="button" data-clear-image="clearLogoImage" data-preview="logoThumbPreview,mainLogoPreview">حذف لوگوی فعلی</button>{% endif %}</div></div></div>
+            <div class="field"><label>عکس کاور</label><div class="upload-thumb"><div class="upload-thumb-preview cover-preview" id="coverThumbPreview">{% if profile.cover_image %}<img src="{{ profile.cover_image.url }}?v={{ profile.updated_at|date:'U' }}" alt="بندانگشتی کاور" onerror="this.onerror=null;this.src='{% static 'repairs/images/default-workshop-cover.png' %}'">{% elif platform_branding.default_workshop_cover %}<img src="{{ platform_branding.default_workshop_cover.url }}" alt="کاور پیش‌فرض">{% else %}<img src="{% static 'repairs/images/default-workshop-cover.png' %}" alt="کاور پیش‌فرض">{% endif %}</div><div><input class="control" id="coverImageInput" type="file" name="cover_image" accept="image/png,image/jpeg,image/webp"><small>برای هدر پروفایل؛ نسبت ۱۶:۹ پیشنهاد می‌شود.</small>{% if profile.cover_image %}<a class="stored-image-link" href="{{ profile.cover_image.url }}" target="_blank" rel="noopener">باز کردن فایل ذخیره‌شده</a><input type="hidden" name="clear_cover_image" id="clearCoverImage" value=""><button class="map-btn danger image-clear-btn" type="button" data-clear-image="clearCoverImage" data-preview="coverThumbPreview,mainCoverPreview">حذف کاور فعلی</button>{% endif %}</div></div></div>
+            <div class="field"><label>نام تعمیرگاه</label><input class="control" name="name" value="{{ profile.name }}" required></div>
+            <div class="field"><label>نام برند/تابلو</label><input class="control" name="brand_name" value="{{ profile.brand_name }}"></div>
+            <div class="field"><label>نام مالک/مدیر</label><input class="control" name="owner_name" value="{{ profile.owner_name }}"></div>
+            <div class="field"><label>کد ملی مالک</label><input class="control ltr digits-only" name="national_id" value="{{ profile.national_id }}" inputmode="numeric" maxlength="10" pattern="[0-9۰-۹]{10}" placeholder="۱۰ رقم"></div>
+            <div class="field"><label>کد اقتصادی</label><input class="control ltr" name="economic_code" value="{{ profile.economic_code }}"></div>
+            <div class="field"><label>شماره جواز/مجوز</label><input class="control ltr digits-only" name="license_number" value="{{ profile.license_number }}" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9۰-۹]{10}" placeholder="۱۰ رقم"></div>
+            <div class="field"><label>تاریخ شروع جواز کسب <small>اختیاری</small></label><input class="control ltr" name="license_start_date" value="{{ profile.license_start_date }}" placeholder="۱۴۰۵/۰۱/۰۱"></div>
+            <div class="field"><label>استان <span style="color:var(--danger)">*</span></label><select class="control" id="provinceSelect" name="province" required><option value="">انتخاب استان</option>{% for province in provinces %}<option value="{{ province.name }}" {% if profile.province == province.name %}selected{% endif %}>{{ province.name }}</option>{% endfor %}</select></div>
+            <div class="field"><label>شهرستان <span style="color:var(--danger)">*</span></label><select class="control" id="citySelect" name="city" data-selected="{{ profile.city }}" required><option value="">انتخاب شهرستان</option>{% for city in current_cities %}<option value="{{ city }}" {% if profile.city == city %}selected{% endif %}>{{ city }}</option>{% endfor %}</select><small>استان و شهرستان برای فعال بودن کامل پروفایل الزامی است.</small></div>
+            <div class="field span-4 section-anchor" id="about"><label>درباره تعمیرگاه</label><textarea class="control textarea" name="about_workshop" rows="5" maxlength="1500" placeholder="سابقه، تخصص‌ها، ارزش‌های کاری و مزیت تعمیرگاه را برای نمایش در پروفایل عمومی بنویسید.">{{ profile.about_workshop }}</textarea><small>این متن در صفحه عمومی پروفایل تعمیرگاه نمایش داده می‌شود؛ اطلاعات محرمانه یا مختصات را اینجا وارد نکنید.</small></div>
+        </div>
+        <div style="height:18px"></div>
+        <div class="section-title section-anchor" id="contact">تماس، آدرس و موقعیت</div>
+        <div class="form-grid">
+            <div class="field"><label>موبایل اصلی</label><input class="control ltr" name="mobile" value="{{ profile.mobile }}"></div>
+            <div class="field"><label>تلفن ثابت</label><input class="control ltr" name="phone" value="{{ profile.phone }}"></div>
+            <div class="field"><label>شماره پشتیبانی</label><input class="control ltr" name="support_phone" value="{{ profile.support_phone }}"></div>
+            <div class="field"><label>ایمیل</label><input class="control ltr" name="email" value="{{ profile.email }}"></div>
+            <div class="field"><label>وب‌سایت/اینستاگرام</label><input class="control ltr" name="website" value="{{ profile.website }}"></div>
+            <div class="field"><label>کد پستی</label><input class="control ltr" name="postal_code" value="{{ profile.postal_code }}"></div>
+            <div class="hours-editor section-anchor" id="hours"><b>ساعات حضور و پاسخ‌گویی</b><small>این برنامه همراه راه‌های ارتباطی بالا در لینک رهگیری مشتری نمایش داده می‌شود.</small><div class="hours-days"><label class="day-chip"><input type="checkbox" value="شنبه" checked><span>شنبه</span></label><label class="day-chip"><input type="checkbox" value="یکشنبه" checked><span>یکشنبه</span></label><label class="day-chip"><input type="checkbox" value="دوشنبه" checked><span>دوشنبه</span></label><label class="day-chip"><input type="checkbox" value="سه‌شنبه" checked><span>سه‌شنبه</span></label><label class="day-chip"><input type="checkbox" value="چهارشنبه" checked><span>چهارشنبه</span></label><label class="day-chip"><input type="checkbox" value="پنجشنبه"><span>پنجشنبه</span></label><label class="day-chip"><input type="checkbox" value="جمعه"><span>جمعه</span></label></div><div class="hours-time"><div class="field"><label>شروع حضور</label><input class="control" type="time" id="workingStart" value="09:00"></div><div class="field"><label>پایان حضور</label><input class="control" type="time" id="workingEnd" value="20:00"></div></div><input type="hidden" name="working_hours" id="workingHoursValue" value="{{ profile.working_hours }}"><div class="hours-preview" id="workingHoursPreview">{{ profile.working_hours|default:'هنوز ساعت حضور تنظیم نشده است.' }}</div></div>
+            <div class="field span-2"><label>لینک نقشه</label><input class="control ltr" id="mapLinkInput" name="map_link" value="{{ profile.map_link }}" placeholder="با انتخاب روی نقشه خودکار ساخته می‌شود"></div>
+            <div class="field"><label>وضعیت پیامک پنل</label>{% if saas_subscription_state.sms_wallet_enabled %}<div class="control readonly-display">{{ saas_subscription_state.sms_credit_balance|money_fa }} {{ saas_subscription_state.sms_credit_unit }}</div><small>شارژ از پلن و کیف پیامک همین تعمیرگاه خوانده می‌شود.</small>{% else %}<div class="control readonly-display warn">غیرفعال در پلن رایگان</div><small>پلن رایگان شارژ و ارسال پیامک عملیاتی ندارد.</small>{% endif %}</div>
+            <div class="field"><label>انقضای پنل</label><div class="control readonly-display {% if not saas_subscription_state.is_active %}danger{% elif saas_subscription_state.expires_soon %}warn{% endif %}">{% if saas_subscription_state.panel_expires_at %}{{ saas_subscription_state.panel_expires_at|jalali_datetime }}{% else %}بدون اشتراک فعال{% endif %}</div><small>پلن: {{ saas_subscription_state.plan_name }} · وضعیت: {{ saas_subscription_state.status_label }}{% if saas_subscription_state.days_left != None %} · {{ saas_subscription_state.days_left|digits_fa }} روز مانده{% endif %}</small></div>
+            <input type="hidden" id="mapLatInput" name="map_lat" value="{{ profile.map_lat|default_if_none:'' }}">
+            <input type="hidden" id="mapLngInput" name="map_lng" value="{{ profile.map_lng|default_if_none:'' }}">
+            <input type="hidden" id="fullAddressInput" name="address" value="{{ profile.address }}">
+            <div class="field span-4 address-box">
+                <label>آدرس استاندارد تعمیرگاه</label>
+                <textarea class="control textarea" id="addressFromMapInput" name="address_from_map" rows="2" readonly placeholder="با انتخاب روی نقشه، آدرس کامل فراخوانی می‌شود">{{ profile.address_from_map|default:profile.address }}</textarea>
+                <label>جزئیات تکمیلی دستی</label>
+                <input class="control" id="addressDetailInput" name="address_detail" value="{{ profile.address_detail }}" placeholder="پلاک، واحد، طبقه، نام مجتمع، توضیح دسترسی">
+                <div class="map-hint">آدرس از روی نقشه به صورت استان، شهر و خیابان استاندارد می‌شود؛ پلاک، واحد و طبقه را دستی وارد کنید.</div>
+            </div>
+            <div class="span-4 map-picker">
+                <div class="map-toolbar">
+                    <div><b>انتخاب آدرس از روی نقشه</b><div class="map-hint">روی نقشه کلیک کنید یا از دکمه موقعیت فعلی استفاده کنید. مختصات و لینک نقشه خودکار ذخیره می‌شود.</div></div>
+                    <div class="map-actions"><button class="map-btn" type="button" id="useDefaultCityBtn">مرکز شهر</button><button class="map-btn primary" type="button" id="useMyLocationBtn">موقعیت فعلی</button></div>
+                </div>
+                <span id="workshopLocation"></span><div id="workshopMap" class="workshop-map"></div>
+                <div class="coord-box">مختصات انتخاب‌شده: <code id="selectedCoords">{% if profile.map_lat and profile.map_lng %}{{ profile.map_lat }}, {{ profile.map_lng }}{% else %}انتخاب نشده{% endif %}</code></div>
+            </div>
+        </div>
+        <div style="height:18px"></div>
+        <div class="savebar section-anchor" id="save"><button class="save-btn" type="submit">ذخیره تعمیرگاه من</button></div>
+    </form>
+</div>
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'repairs/vendor/leaflet/leaflet.js' %}"></script>
+<script nonce="{{ request.csp_nonce }}">
+const WORKSHOP_CITY_MAP = JSON.parse('{{ city_map_json|escapejs }}');
+function bindImagePreview(inputId, thumbId, mainId){
+    const input=document.getElementById(inputId);
+    input?.addEventListener('change',()=>{
+        const file=input.files?.[0];
+        if(!file) return;
+        if(!file.type.startsWith('image/')){ alert('فایل انتخاب‌شده تصویر نیست.'); input.value=''; return; }
+        const url=URL.createObjectURL(file);
+        const markup=`<img src="${url}" alt="پیش‌نمایش تصویر">`;
+        const thumb=document.getElementById(thumbId);
+        const main=document.getElementById(mainId);
+        if(thumb) thumb.innerHTML=markup;
+        if(main) main.innerHTML=markup;
+    });
+}
+bindImagePreview('logoImageInput','logoThumbPreview','mainLogoPreview');
+bindImagePreview('coverImageInput','coverThumbPreview','mainCoverPreview');
+document.querySelectorAll('[data-clear-image]').forEach(button=>button.addEventListener('click',()=>{
+    const hidden=document.getElementById(button.dataset.clearImage);
+    if(!hidden)return;
+    const marked=hidden.value==='on';
+    hidden.value=marked?'':'on';
+    button.classList.toggle('active',!marked);
+    button.textContent=marked?'حذف تصویر فعلی':'حذف تصویر ثبت شد؛ ذخیره کنید';
+    if(!marked){(button.dataset.preview||'').split(',').forEach(id=>{const box=document.getElementById(id);if(box)box.innerHTML='پس از ذخیره حذف می‌شود';});}
+}));
+const faDigitsWorkshop = '۰۱۲۳۴۵۶۷۸۹';
+const arDigitsWorkshop = '٠١٢٣٤٥٦٧٨٩';
+function workshopToEnglishDigits(value){
+    return (value || '').replace(/[۰-۹]/g, d => String(faDigitsWorkshop.indexOf(d))).replace(/[٠-٩]/g, d => String(arDigitsWorkshop.indexOf(d)));
+}
+document.querySelectorAll('.digits-only').forEach(input => {
+    input.addEventListener('input', () => {
+        input.value = workshopToEnglishDigits(input.value).replace(/\D/g, '');
+    });
+});
+const provinceSelect = document.getElementById('provinceSelect');
+const citySelect = document.getElementById('citySelect');
+function fillCities(){
+    if(!provinceSelect || !citySelect) return;
+    if(citySelect.type==='hidden') return;
+    const selectedProvince = provinceSelect.value;
+    const selectedCity = citySelect.dataset.selected || '';
+    const cities = WORKSHOP_CITY_MAP[selectedProvince] || [];
+    citySelect.innerHTML = '<option value="">انتخاب شهر</option>' + cities.map(city => `<option value="${city}" ${city === selectedCity ? 'selected' : ''}>${city}</option>`).join('');
+}
+provinceSelect?.addEventListener('change', () => { citySelect.dataset.selected = ''; fillCities(); });
+citySelect?.addEventListener('change', () => document.getElementById('useDefaultCityBtn')?.click());
+fillCities();
+function syncWorkshopFullAddress(){ const base=document.getElementById("addressFromMapInput")?.value.trim()||""; const detail=document.getElementById("addressDetailInput")?.value.trim()||""; const hidden=document.getElementById("fullAddressInput"); if(hidden) hidden.value=[base,detail].filter(Boolean).join("، "); }
+document.getElementById("addressDetailInput")?.addEventListener("input", syncWorkshopFullAddress);
+syncWorkshopFullAddress();
+
+function workshopCleanDigits(value){
+    return workshopToEnglishDigits(value).replace(/[^0-9]/g, '');
+}
+function workshopFormatMoney(value){
+    const digits = workshopCleanDigits(value);
+    return digits ? Number(digits).toLocaleString('fa-IR') : '';
+}
+function workshopDateMask(value){
+    let d = workshopCleanDigits(value);
+    if(d.length && d.length <= 5 && !d.startsWith('13') && !d.startsWith('14')) d = '140' + d;
+    d = d.slice(0,8);
+    if(d.length <= 4) return d.replace(/\d/g, x => faDigitsWorkshop[x]);
+    const raw = d.length <= 6 ? `${d.slice(0,4)}/${d.slice(4)}` : `${d.slice(0,4)}/${d.slice(4,6)}/${d.slice(6)}`;
+    return raw.replace(/\d/g, x => faDigitsWorkshop[x]);
+}
+document.querySelectorAll('.money-input').forEach(input => {
+    input.addEventListener('input', () => input.value = workshopFormatMoney(input.value));
+});
+document.querySelectorAll('.date-mask').forEach(input => {
+    input.addEventListener('focus', () => { if(!input.value.trim()) input.value='۱۴۰'; });
+    input.addEventListener('input', () => input.value = workshopDateMask(input.value));
+});
+const workingHoursValue=document.getElementById('workingHoursValue'),workingHoursPreview=document.getElementById('workingHoursPreview');
+function loadWorkingHours(){const raw=workingHoursValue?.value||'';if(!raw)return;const match=raw.match(/^(.*?)\s+از\s+(\d{1,2}:\d{2})\s+تا\s+(\d{1,2}:\d{2})$/);if(!match)return;const enabled=new Set(match[1].split('،').map(x=>x.trim()));document.querySelectorAll('.hours-days input').forEach(input=>input.checked=enabled.has(input.value));document.getElementById('workingStart').value=match[2];document.getElementById('workingEnd').value=match[3];}
+function syncWorkingHours(){const days=[...document.querySelectorAll('.hours-days input:checked')].map(x=>x.value),start=document.getElementById('workingStart')?.value||'',end=document.getElementById('workingEnd')?.value||'';const text=days.length&&start&&end?`${days.join('، ')} از ${start} تا ${end}`:'';if(workingHoursValue)workingHoursValue.value=text;if(workingHoursPreview)workingHoursPreview.textContent=text||'حداقل یک روز و ساعت شروع/پایان را انتخاب کنید.';}
+loadWorkingHours();document.querySelectorAll('.hours-days input,#workingStart,#workingEnd').forEach(input=>input.addEventListener('change',syncWorkingHours));
+
+(function initWorkshopMap(){
+    const mapEl = document.getElementById('workshopMap');
+    if(!mapEl || !window.L) return;
+    const latInput = document.getElementById('mapLatInput');
+    const lngInput = document.getElementById('mapLngInput');
+    const linkInput = document.getElementById('mapLinkInput');
+    const coordsEl = document.getElementById('selectedCoords');
+    const defaultLat = 33.9850, defaultLng = 51.4090;
+    const startLat = parseFloat(latInput.value || defaultLat);
+    const startLng = parseFloat(lngInput.value || defaultLng);
+    const map = L.map(mapEl, {scrollWheelZoom:true}).setView([startLat, startLng], latInput.value && lngInput.value ? 16 : 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OpenStreetMap'}).addTo(map);
+    let marker = null;
+    function cleanAddressPart(part){
+        return String(part||'').trim()
+            .replace(/\([^)]*\)/g, '')
+            .replace(/میدانگاه آقا/g, '')
+            .replace(/^شهرستان\s+/, '')
+            .replace(/^بخش\s+/, '')
+            .replace(/^دهستان\s+/, '')
+            .replace(/^استان\s+/, '');
+    }
+    function isAddressNoise(part){
+        const p = String(part||'').trim();
+        const en = typeof toEn === 'function' ? toEn(p) : (typeof workshopToEnglishDigits === 'function' ? workshopToEnglishDigits(p) : p);
+        return !p || /(ایران|استان|شهرستان|بخش مرکزی|بخش\s|دهستان|کد پستی)/.test(p) || /^\d/.test(en) || /\d{4,}/.test(en);
+    }
+    function uniqueAddressParts(parts){
+        const out=[];
+        parts.map(cleanAddressPart).filter(Boolean).forEach(p=>{
+            if(!out.some(x=>x===p || x.includes(p) || p.includes(x))) out.push(p);
+        });
+        return out;
+    }
+    function buildCompactAddress(data){
+        const display=(data.display_name||'').split(',').map(x=>x.trim()).filter(Boolean);
+        const a=data.address||{};
+        let city=(a.city||a.town||a.village||a.county||'').replace(/^شهر\s*/,'').replace(/^شهرستان\s*/,'').trim();
+        let cityPart=city?`شهر ${city}`:'';
+        let cityIndex=-1;
+        if(display.length){
+            cityIndex=display.findIndex(p=>p.startsWith('شهر ') || p===city || (city && p.includes(city) && p.includes('شهر')));
+            if(cityIndex>=0) cityPart=display[cityIndex].replace(/^شهرستان\s*/, 'شهر ').trim();
+        }
+        const beforeCity = cityIndex>0 ? display.slice(0, cityIndex) : display;
+        let small = beforeCity.filter(p=>!isAddressNoise(p));
+        if(!small.length){
+            small=[a.neighbourhood,a.suburb,a.quarter,a.city_district,a.residential,a.road,a.pedestrian,a.footway,a.path,a.hamlet].filter(Boolean);
+        }
+        small = uniqueAddressParts(small).reverse().filter(p=>p!==cityPart && !p.includes('شهر ')).slice(0,4);
+        return uniqueAddressParts([cityPart,...small]).join('، ');
+    }
+    function compactMapAddress(data){
+        if(data?.address) return String(data.address).trim();
+        if(data?.full_address || data?.components){
+            return buildCompactAddress({
+                display_name: data.full_address || data.display_name || '',
+                address: data.components || {},
+            });
+        }
+        return buildCompactAddress(data || {});
+    }
+    function syncWorkshopFullAddress(){
+        const base = document.getElementById('addressFromMapInput')?.value.trim() || '';
+        const detail = document.getElementById('addressDetailInput')?.value.trim() || '';
+        const hidden = document.getElementById('fullAddressInput');
+        if(hidden) hidden.value = [base, detail].filter(Boolean).join('، ');
+    }
+    document.getElementById('addressDetailInput')?.addEventListener('input', syncWorkshopFullAddress);
+    async function reverseWorkshopAddress(lat, lng){
+        const addressField = document.getElementById('addressFromMapInput');
+        const hint = document.querySelector('.map-hint');
+        if(hint) hint.textContent = 'در حال فراخوانی و خلاصه‌سازی آدرس از نقشه...';
+        try{
+            const data = await window.IranFixitMaps.reverse(lat, lng);
+            const compact = compactMapAddress(data);
+            if(addressField){ addressField.value = compact || ''; syncWorkshopFullAddress(); }
+            if(hint) hint.textContent = 'آدرس استاندارد شد. پلاک، واحد، طبقه یا نام مجتمع را دستی وارد کنید.';
+        }catch(error){
+            if(hint) hint.textContent = 'مختصات ثبت شد؛ دریافت خودکار آدرس ممکن نشد، آدرس را دستی تکمیل کنید.';
+        }
+    }
+    function setPoint(lat, lng, zoom=true){
+        const latFixed = Number(lat).toFixed(7);
+        const lngFixed = Number(lng).toFixed(7);
+        latInput.value = latFixed;
+        lngInput.value = lngFixed;
+        linkInput.value = `https://www.google.com/maps?q=${latFixed},${lngFixed}`;
+        coordsEl.textContent = `${latFixed}, ${lngFixed}`;
+        if(marker){ marker.setLatLng([lat, lng]); } else { marker = L.marker([lat, lng], {draggable:true}).addTo(map); marker.on('dragend', e => { const p=e.target.getLatLng(); setPoint(p.lat, p.lng, false); }); }
+        if(zoom) map.setView([lat,lng], 16);
+        reverseWorkshopAddress(lat,lng);
+    }
+    async function centerWorkshopMapByArea(){
+        const province = provinceSelect?.value || '';
+        const city = citySelect?.value || '';
+        const query = [city, province, 'Iran'].filter(Boolean).join(', ');
+        if(!query || query === 'Iran') return;
+        try{
+            const data = await window.IranFixitMaps.search(query);
+            if(data && data[0]) setPoint(Number(data[0].lat), Number(data[0].lng));
+        }catch(error){}
+    }
+    if(latInput.value && lngInput.value) setPoint(startLat, startLng, false); else setTimeout(centerWorkshopMapByArea, 250);
+    map.on('click', e => setPoint(e.latlng.lat, e.latlng.lng));
+    document.getElementById('useDefaultCityBtn')?.addEventListener('click', centerWorkshopMapByArea);
+    document.getElementById('useMyLocationBtn')?.addEventListener('click', () => {
+        if(!navigator.geolocation){ alert('مرورگر شما موقعیت مکانی را پشتیبانی نمی‌کند.'); return; }
+        navigator.geolocation.getCurrentPosition(pos => setPoint(pos.coords.latitude, pos.coords.longitude), () => alert('دسترسی به موقعیت مکانی داده نشد.'));
+    });
+    setTimeout(()=>map.invalidateSize(), 250);
+})();
+
+</script>
+{% endblock %}

@@ -1,0 +1,776 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ایران فیکسیت</title>
+{% include 'partials/favicon.html' %}
+<link rel="preload" href="{% static 'repairs/js/local-icons.js' %}?v={{ app_version|default:'dev' }}" as="script">
+<script src="{% static 'repairs/js/local-icons.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script nonce="{{ request.csp_nonce }}">window.__IRANFIXIT_THEME_READY__=true;(function(){try{var t=localStorage.getItem("theme")||"light";document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;}catch(e){}})();</script>
+{% include 'partials/local_fonts.html' %}
+<link rel="stylesheet" href="{% static 'repairs/css/fonts.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/design-system.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/responsive-20-3.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/mobile-hardening-20-25-2.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/glass-controls-20-25-4.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/design-polish-20-25-10.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/form-responsive-27-0-80.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/toastr.css' %}?v={{ app_version|default:'dev' }}">
+<link rel="stylesheet" href="{% static 'repairs/css/push-permission.css' %}?v={{ app_version|default:'dev' }}">
+{% if panel_role == 'technician' %}<link rel="stylesheet" href="{% static 'repairs/css/voice-assistant.css' %}?v={{ app_version|default:'dev' }}">{% endif %}
+<script src="{% static 'repairs/js/toastr.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<style>html[data-theme="dark"],html[data-theme="dark"] body{background:#0f141f!important;color:#edf2fb!important}html[data-theme="light"],html[data-theme="light"] body{background:#f4f7fb}
+.context-help-toggle{position:fixed;left:18px;bottom:18px;z-index:2500;min-height:44px;border:0;border-radius:999px;background:var(--accent);color:#fff;padding:0 15px;font-weight:950;box-shadow:0 16px 38px color-mix(in srgb,var(--accent) 32%,transparent);cursor:pointer;display:flex;align-items:center;gap:8px}.context-help-toggle svg{width:18px}.context-help-layer{position:fixed;inset:0;z-index:45000;background:rgba(15,23,42,.62);backdrop-filter:blur(7px);display:none;align-items:stretch;justify-content:flex-start}.context-help-layer.show{display:flex}.context-help-drawer{width:min(430px,94vw);height:100%;background:var(--surface);border-right:1px solid var(--line);box-shadow:28px 0 80px rgba(2,6,23,.28);padding:18px;overflow:auto;animation:helpIn .18s ease}@keyframes helpIn{from{transform:translateX(-30px);opacity:.7}to{transform:translateX(0);opacity:1}}.context-help-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--line)}.context-help-head b{font-size:19px}.context-help-close{width:38px;height:38px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:12px;cursor:pointer}.context-help-intro{color:var(--muted);line-height:1.9;margin:14px 0}.context-help-block{border:1px solid var(--line);background:var(--surface-2);border-radius:17px;padding:13px;margin-top:10px}.context-help-block strong{display:block;margin-bottom:7px}.context-help-block ol,.context-help-block ul{margin:0;padding-right:20px;line-height:2}.context-help-center{display:flex;margin-top:14px;min-height:42px;align-items:center;justify-content:center;border-radius:13px;background:var(--brand-weak);color:var(--brand);font-weight:950;text-decoration:none}@media(max-width:920px){.context-help-toggle{left:10px;bottom:10px;min-height:40px;font-size:12px}.context-help-drawer{width:100%}}
+.ifx-ad-toast{position:fixed;left:18px;top:96px;z-index:2600;width:min(300px,calc(100vw - 36px));background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow-lg);padding:10px;display:grid;gap:7px;animation:ifxAdIn .32s ease}.ifx-ad-toast.has-image{grid-template-columns:64px minmax(0,1fr)}.ifx-ad-toast.has-image .ifx-ad-image{grid-column:1;grid-row:1/5}.ifx-ad-toast.has-image .ifx-ad-kicker,.ifx-ad-toast.has-image h3,.ifx-ad-toast.has-image p,.ifx-ad-toast.has-image .ifx-ad-actions{grid-column:2}.ifx-ad-toast.hide{opacity:0;transform:translateX(-20px);pointer-events:none;transition:.35s ease}.ifx-ad-toast.is-queued{opacity:0}.ifx-ad-image{width:64px;height:64px;object-fit:cover;border-radius:7px;border:1px solid var(--line)}.ifx-ad-kicker small{margin-inline-start:auto;color:var(--muted)}.ifx-ad-kicker{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:10px;font-weight:950}.ifx-ad-toast h3{margin:0;font-size:14px;font-weight:950;color:var(--text)}.ifx-ad-toast p{margin:0;color:var(--muted);font-size:11px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ifx-ad-actions{display:flex;gap:6px;align-items:center;justify-content:space-between}.ifx-ad-actions a{border-radius:7px;background:var(--brand);color:#fff;text-decoration:none;font-size:11px;font-weight:950;padding:6px 8px}.ifx-ad-countdown{width:30px;height:30px;flex:0 0 30px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--surface-2);color:var(--accent);border-radius:50%;display:grid;place-items:center;padding:0;font-size:11px;font-weight:1000;white-space:nowrap}@keyframes ifxAdIn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}@media(max-width:920px){.ifx-ad-toast{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-width:340px}}
+.readonly-text,input[readonly],textarea[readonly],[aria-readonly="true"]{cursor:default!important;caret-color:transparent!important}input[readonly]:focus,textarea[readonly]:focus{box-shadow:none!important} .static-value,.identity-value,.phone-value,.username-value{cursor:default!important;caret-color:transparent!important;user-select:text}
+</style>
+
+<link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}?v={{ app_version|default:'dev' }}">
+{% block extra_head %}{% endblock %}
+
+<style>
+:root{
+    color-scheme:light;
+    --bg:#f4f7fb;
+    --bg-soft:#eef3fb;
+    --surface:#ffffff;
+    --surface-2:#f7f9fd;
+    --surface-3:#eef3fb;
+    --line:#dde6f2;
+    --text:#1f2737;
+    --muted:#6b7588;
+    --brand:#4f46e5;
+    --brand-2:#2563eb;
+    --brand-weak:#eef2ff;
+    --accent:#ff6844;
+    --accent-weak:#fff1ed;
+    --success:#0f9f6e;
+    --success-weak:#ecfdf5;
+    --warning:#d47a00;
+    --warning-weak:#fff7e8;
+    --danger:#dc3653;
+    --danger-weak:#fff0f3;
+    --field:#ffffff;
+    --sidebar-width:286px;
+    --shadow-sm:0 8px 24px rgba(31,39,55,.06);
+    --shadow:0 18px 45px rgba(31,39,55,.10);
+    --shadow-lg:0 32px 90px rgba(12,18,34,.28);
+    --radius-sm:12px;
+    --radius-md:16px;
+    --radius-lg:22px;
+}
+[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0f141f;
+    --bg-soft:#111827;
+    --surface:#171d2a;
+    --surface-2:#20283a;
+    --surface-3:#263047;
+    --line:#30394f;
+    --text:#edf2fb;
+    --muted:#a9b4c7;
+    --brand:#8b8dff;
+    --brand-2:#60a5fa;
+    --brand-weak:#292b4d;
+    --accent:#ff805f;
+    --accent-weak:#35241f;
+    --success:#34d399;
+    --success-weak:#12382e;
+    --warning:#f4b752;
+    --warning-weak:#382714;
+    --danger:#fb7185;
+    --danger-weak:#3d1e2a;
+    --field:#111722;
+    --shadow-sm:0 8px 26px rgba(0,0,0,.22);
+    --shadow:0 20px 55px rgba(0,0,0,.34);
+    --shadow-lg:0 32px 95px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-behavior:smooth}
+body{
+    min-height:100%;
+    margin:0;
+    overflow-x:hidden;
+    font-family:var(--iranfixit-font);
+    background:
+        radial-gradient(circle at 10% -10%, color-mix(in srgb,var(--brand) 14%,transparent), transparent 34%),
+        radial-gradient(circle at 88% 0%, color-mix(in srgb,var(--accent) 11%,transparent), transparent 28%),
+        linear-gradient(180deg,var(--bg),var(--bg-soft));
+    color:var(--text);
+    font-size:13px;
+    text-align:right;
+}
+a{color:inherit}
+svg{stroke-width:2.2}
+.ltr{direction:ltr;text-align:right;unicode-bidi:plaintext}
+.app-shell{min-height:100vh;display:block}
+.sidebar{
+    position:fixed;
+    inset-block:0;
+    right:0;
+    width:var(--sidebar-width);
+    z-index:65000;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 97%,transparent),var(--surface));
+    border-left:1px solid var(--line);
+    box-shadow:-14px 0 40px rgba(15,23,42,.04);
+    padding:14px 12px;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+}
+.sidebar::-webkit-scrollbar,.main::-webkit-scrollbar{width:8px;height:8px}.sidebar::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 26%,transparent);border-radius:999px}
+.brand-wrap{
+    display:flex;align-items:center;gap:10px;
+    margin:0 3px 14px;
+    padding:10px 8px 16px;
+    border-bottom:1px solid var(--line);
+}
+.brand-mark{
+    width:42px;height:42px;border-radius:16px;
+    display:grid;place-items:center;color:#fff;
+    background:linear-gradient(135deg,var(--brand),var(--accent));
+    font-weight:950;letter-spacing:.4px;
+    box-shadow:0 14px 30px color-mix(in srgb,var(--brand) 24%,transparent);
+}
+.brand{font-size:19px;font-weight:950;line-height:1.25;color:var(--text)}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:800;margin-top:4px}
+.sidebar-close{display:none!important;margin-right:auto}
+.nav-scroll{display:grid;gap:2px;flex:1;min-height:0}
+.nav-section-label{font-size:11px;font-weight:950;color:var(--muted);margin:13px 10px 8px;letter-spacing:-.1px}
+.nav-link,.nav-toggle{
+    width:100%;min-height:42px;
+    display:flex;align-items:center;gap:10px;
+    color:var(--muted);text-decoration:none;
+    padding:9px 10px;border-radius:14px;border:1px solid transparent;
+    background:transparent;margin:1px 0;
+    font:inherit;font-weight:900;cursor:pointer;
+    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.nav-link svg,.nav-toggle svg{width:18px;height:18px;flex:0 0 auto}
+.nav-link span,.nav-toggle span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-link:hover,.nav-toggle:hover{color:var(--brand);background:var(--brand-weak);transform:translateX(-1px)}
+.nav-link.active,.nav-toggle.active{color:var(--accent);background:var(--accent-weak);border-color:color-mix(in srgb,var(--accent) 18%,var(--line));box-shadow:inset -3px 0 0 var(--accent)}
+.nav-toggle .chevron{margin-right:auto;transition:transform .2s ease}.nav-toggle[aria-expanded="true"] .chevron{transform:rotate(180deg)}
+.nav-submenu-wrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;pointer-events:none;transition:grid-template-rows .24s ease,opacity .18s ease,visibility 0s linear .24s}.nav-group.open .nav-submenu-wrap{grid-template-rows:1fr;opacity:1;visibility:visible;pointer-events:auto;transition:grid-template-rows .24s ease,opacity .18s ease}
+.nav-submenu{overflow:hidden;display:grid;gap:4px;padding-inline-start:0;padding-inline-end:28px;margin:1px 0 6px}
+.nav-submenu a{
+    min-height:36px;display:flex;align-items:center;gap:9px;
+    color:var(--muted);text-decoration:none;
+    padding:8px 10px;border-radius:12px;font-weight:850;
+    border:1px solid transparent;background:transparent;
+    transition:.16s ease;
+}
+.nav-submenu a:before{content:"";width:7px;height:7px;border-radius:999px;background:var(--line);flex:0 0 auto}.nav-submenu a:has([data-lucide]):before{display:none}.nav-submenu a>[data-lucide],.nav-submenu a>.app-icon{width:17px;height:17px;display:inline-grid;place-items:center;flex:0 0 17px}.nav-submenu a>[data-lucide] svg,.nav-submenu a>.app-icon svg{width:17px;height:17px}
+.nav-submenu a:hover{color:var(--brand);background:var(--surface-2);border-color:var(--line)}
+.nav-submenu a.active{color:var(--accent);background:var(--accent-weak);border-color:color-mix(in srgb,var(--accent) 16%,var(--line));box-shadow:inset -3px 0 0 var(--accent)}
+.nav-submenu a.active:before{background:var(--accent)}
+.nav-link .badge-dot{margin-inline-start:auto;position:static;min-width:20px;height:20px;border-radius:999px;background:var(--danger);color:#fff;display:inline-grid;place-items:center;font-size:11px;font-weight:950}
+.sidebar-footer{margin:10px 4px 0;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--muted);font-size:11px;line-height:1.7;display:grid;gap:8px}
+.sidebar-owner-head{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;align-items:center}.sidebar-owner-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--brand-weak);color:var(--brand)}.sidebar-owner-icon svg{width:18px;height:18px}.sidebar-owner-title{min-width:0}.sidebar-owner-title b{display:block;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebar-owner-title small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebar-owner-meta{display:grid;gap:4px;padding-top:7px;border-top:1px solid var(--line)}.sidebar-owner-meta span{display:flex;align-items:center;gap:6px;min-width:0}.sidebar-owner-meta svg{width:14px;height:14px;flex:0 0 auto}.sidebar-owner-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sidebar-owner-action{min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;font-weight:900;position:relative;cursor:pointer}.sidebar-owner-action:only-child{grid-column:1/-1}.sidebar-owner-action:hover{background:var(--brand-weak);color:var(--brand)}.sidebar-owner-action svg{width:15px;height:15px}.sidebar-owner-action.chat{background:var(--brand);border-color:var(--brand);color:#fff}.sidebar-owner-action.chat.no-unread{background:var(--surface);border-color:var(--line);color:var(--text)}.sidebar-owner-action .badge-dot{position:absolute;top:-6px;left:-6px;min-width:19px;height:19px;border-radius:99px;background:var(--danger);color:#fff;display:grid;place-items:center;font-size:10px;border:2px solid var(--surface)}
+.main{margin-right:var(--sidebar-width);min-height:100vh;padding:14px 20px 22px;overflow-x:hidden}
+.topbar{
+    min-height:68px;background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:10px 14px;margin-bottom:18px;position:sticky;top:12px;z-index:1030;
+}
+.topbar-start,.topbar-actions,.user-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topbar-actions{justify-content:flex-end}.topbar-start{min-width:0}.mobile-menu-btn{display:none}
+.icon-button{
+    width:38px;height:38px;border:1px solid var(--line);border-radius:13px;
+    background:var(--surface-2);color:var(--muted);
+    display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;position:relative;
+    transition:.16s ease;
+}
+.icon-button:hover{color:var(--accent);background:var(--accent-weak);border-color:color-mix(in srgb,var(--accent) 22%,var(--line));transform:translateY(-1px)}
+.icon-button svg,.search-box svg{width:18px;height:18px}.user-avatar{width:44px;height:44px;border-radius:16px;background:linear-gradient(135deg,#e9fbff,#44d59d);display:grid;place-items:center;color:#12745c;font-weight:950;box-shadow:var(--shadow-sm)}
+.user-name{font-weight:950;color:var(--text)}.user-phone{font-size:12px;color:var(--muted);direction:ltr;text-align:right}.user-meta{min-width:0}
+.search-box{width:min(340px,34vw);height:40px;display:flex;align-items:center;gap:8px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:0 12px}.search-box input{border:0;outline:0;width:100%;min-width:0;color:var(--text);background:transparent}.search-box input::placeholder{color:var(--muted)}.search-submit{width:30px;height:30px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto}.search-submit:hover{background:var(--brand-weak);color:var(--brand)}.search-submit svg{width:17px;height:17px}
+.topbar-metric{min-height:36px;display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-weight:850;white-space:nowrap}.topbar-metric svg{width:16px;height:16px}
+  .sms-credit-compact{gap:12px;padding:7px 11px}.sms-credit-compact>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.sms-credit-compact>span+span{border-inline-start:1px solid var(--line);padding-inline-start:10px}.sms-credit-compact svg{width:16px;height:16px;color:var(--brand)}.sms-credit-compact b{color:var(--text);font-variant-numeric:tabular-nums}
+.subscription-meter{width:190px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 8px!important;border-radius:8px!important;padding:6px 9px!important;color:var(--text)!important}.subscription-meter>svg{grid-row:1/3;color:var(--brand);align-self:center}.subscription-copy{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px}.subscription-copy b{font-size:12px}.subscription-rail{height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden;position:relative}.subscription-rail span{display:block;height:100%;width:var(--remaining);min-width:3px;border-radius:inherit;background:var(--meter-color,var(--success));position:relative;transition:width .4s ease}.subscription-rail span:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:subscriptionFlow 2.2s linear infinite}@keyframes subscriptionFlow{from{transform:translateX(110%)}to{transform:translateX(-110%)}}.subscription-meter.warning{--meter-color:var(--warning)}.subscription-meter.danger{--meter-color:var(--danger)}@media(prefers-reduced-motion:reduce){.subscription-rail span:after{animation:none}}
+.topbar-alert{position:relative;color:var(--danger)!important;background:var(--danger-weak)!important;border-color:color-mix(in srgb,var(--danger) 25%,var(--line))!important}.topbar-alert svg{width:18px;height:18px}.icon-button .badge-dot{position:absolute;inset-block-start:-6px;inset-inline-end:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--danger);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:950;border:2px solid var(--surface)}.topbar-alert .badge-dot{position:absolute;inset-block-start:-6px;inset-inline-end:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--danger);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:950;border:2px solid var(--surface)}.blink{animation:pulseBlink 1s infinite}@keyframes pulseBlink{0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 42%,transparent)}50%{transform:scale(1.06);box-shadow:0 0 0 8px color-mix(in srgb,var(--danger) 0%,transparent)}}
+
+.messages{display:grid;gap:8px;margin-bottom:14px}.message{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px;color:var(--text);box-shadow:var(--shadow-sm)}
+.page-title{display:flex;align-items:center;gap:12px;color:var(--text);font-size:22px;font-weight:950;margin:0 0 14px}.page-title:before{content:"";width:4px;height:28px;border-radius:999px;background:linear-gradient(180deg,var(--brand),var(--accent))}
+.app-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.54);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:1035;opacity:0;pointer-events:none;transition:.18s ease}
+body.sidebar-open .app-backdrop{opacity:1;pointer-events:auto}
+/* Modal hardening: prevents underlying page from bleeding through custom popups */
+.modal-backdrop{
+    position:fixed!important;inset:0!important;
+    background:rgba(15,23,42,.94)!important;
+    backdrop-filter:blur(12px) saturate(110%)!important;
+    -webkit-backdrop-filter:blur(12px) saturate(110%)!important;
+    z-index:30000!important;
+    padding:clamp(12px,3vw,28px)!important;
+    align-items:center!important;justify-content:center!important;
+}
+.modal-backdrop.show{display:flex!important}
+.modal-card,.quote-modal{position:relative!important;z-index:30001!important;max-height:calc(100dvh - 34px)!important;overflow:auto!important;background:var(--surface)!important;color:var(--text)!important}
+.modal-actions{position:sticky;bottom:0;z-index:2}.modal-grid{max-height:min(72dvh,680px)!important}.modal-open,.has-modal{overflow:hidden!important}
+
+/* Sidebar v2 */
+.nav-split-head{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:center}.nav-split-head .nav-parent{margin:1px 0}.nav-arrow{width:44px;min-height:46px;padding:0;justify-content:center}.nav-arrow .chevron{margin:0}.nav-arrow.active{box-shadow:none}
+.sidebar{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,transparent),color-mix(in srgb,var(--surface-2) 82%,transparent));}
+.brand-wrap{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 9%,transparent),color-mix(in srgb,var(--accent) 6%,transparent));border:1px solid var(--line);border-radius:22px;padding:10px;margin:0 0 14px}
+.nav-section-label{display:flex;align-items:center;gap:8px;text-transform:none}.nav-section-label:after{content:"";height:1px;background:var(--line);flex:1}
+.nav-link,.nav-toggle{min-height:46px;border-radius:16px;padding:10px 12px;position:relative}
+.nav-link svg,.nav-toggle svg,.app-icon svg{width:18px;height:18px;display:block}.nav-link .app-icon,.nav-toggle .app-icon{display:inline-grid;place-items:center}
+.nav-link.active,.nav-toggle.active{background:linear-gradient(135deg,var(--accent-weak),color-mix(in srgb,var(--surface) 70%,var(--accent-weak)));}
+.nav-submenu-wrap{margin-inline-start:10px;margin-top:3px;border-inline-end:1px dashed var(--line)}
+.nav-submenu{padding-inline-end:16px;gap:6px}.nav-submenu a{min-height:38px;border-radius:13px;padding-inline:12px}
+.nav-submenu a:before{width:6px;height:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--line) 38%,transparent)}.nav-submenu a:has([data-lucide]):before{display:none}
+.sidebar-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 4px 12px}.sidebar-quick a{border:1px solid var(--line);background:var(--surface-2);border-radius:15px;text-decoration:none;padding:10px 8px;font-weight:950;color:var(--text);display:flex;align-items:center;gap:6px}.sidebar-quick a:hover{background:var(--brand-weak);color:var(--brand)}
+.inline-add-party{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--accent-weak);color:var(--accent);font-size:22px;font-weight:950;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.select-plus{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:6px}
+.quick-modal{position:fixed;inset:0;background:rgba(15,23,42,.82);backdrop-filter:blur(10px);z-index:40000;display:none;align-items:center;justify-content:center;padding:18px}.quick-modal.show{display:flex}.quick-card{width:min(680px,100%);max-height:calc(100dvh - 36px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-lg);padding:16px}.quick-card .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:end}.quick-card .field{min-width:0}.quick-card .control{width:100%;min-width:0}.quick-card .span-4{grid-column:1/-1}.quick-card .finance-btn{width:100%}.quick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.quick-head b{font-size:17px}.quick-close{border:0;background:var(--surface-2);color:var(--muted);width:36px;height:36px;border-radius:12px;cursor:pointer}
+
+@media(max-width:1180px){
+    :root{--sidebar-width:264px}.main{padding:12px 14px 20px}.search-box{width:min(300px,32vw)}.topbar-metric{display:none}.topbar-metric.sms-credit-metric,.topbar-metric.subscription-meter{display:grid}
+    .topbar-metric.sms-credit-metric{display:inline-flex}
+}
+@media(max-width:920px){
+    body{font-size:12.5px}.sidebar{transform:translateX(105%);transition:transform .24s ease;width:min(88vw,320px);box-shadow:-28px 0 80px rgba(2,6,23,.30)}
+    body.sidebar-open .sidebar{transform:translateX(0)}.mobile-menu-btn{display:inline-flex}.sidebar-close{display:inline-flex!important}.main{margin-right:0;padding:10px 10px 18px}.topbar{position:sticky;top:8px;border-radius:18px;align-items:flex-start;flex-direction:column}.topbar-start,.topbar-actions{width:100%;justify-content:space-between}.search-box{width:100%;order:3}.user-phone{display:none}.brand-wrap{padding-left:0}.nav-scroll{padding-bottom:12px}
+}
+@media(max-width:620px){
+    .main{padding:8px}.topbar{padding:9px;margin-bottom:12px}.user-avatar{width:38px;height:38px;border-radius:13px}.user-name{font-size:12px}.icon-button{width:36px;height:36px;border-radius:12px}.topbar-actions{gap:8px}.modal-backdrop{padding:10px!important;align-items:flex-start!important}.modal-card,.quote-modal{width:100%!important;max-height:calc(100dvh - 20px)!important;border-radius:18px!important}.modal-grid{grid-template-columns:1fr!important;max-height:none!important}.modal-actions{flex-direction:column}.modal-actions button,.modal-actions a{width:100%}
+}
+
+/* Compact sidebar final tuning */
+:root{--sidebar-width:248px}
+.sidebar{padding:8px 8px}.brand-wrap{padding:7px 7px;margin-bottom:7px;border-radius:16px}.brand-mark{width:34px;height:34px;border-radius:12px}.brand{font-size:16px}.brand small{font-size:9.5px}.nav-section-label{margin:7px 8px 4px;font-size:10.5px}.nav-link,.nav-toggle{min-height:36px;padding:6px 8px;border-radius:11px;font-size:13px}.nav-submenu{gap:2px;padding-inline-end:17px;margin-bottom:3px}.nav-submenu a{min-height:30px;padding:5px 8px;border-radius:9px;font-size:12.5px}.sidebar-quick{gap:5px;margin-bottom:7px}.sidebar-quick a{padding:7px 6px;border-radius:11px;font-size:12.5px}.nav-arrow{width:34px;min-height:36px}.nav-split-head{grid-template-columns:minmax(0,1fr) 34px}.sidebar-footer{padding:8px;border-radius:13px;font-size:11px}
+.no-fa-digits{direction:ltr;unicode-bidi:plaintext}
+/* Mobile compact tables and cta */
+@media(max-width:720px){.table-shell{overflow:auto;-webkit-overflow-scrolling:touch}.data-table{min-width:720px}.data-table th,.data-table td{padding:7px 8px!important;font-size:11.5px!important}.action-btn,.icon-mini,.icon-button{transform:none!important}.action-btn svg,.icon-mini svg,.icon-button svg{stroke-width:2.1}.topbar-actions .icon-button{width:34px;height:34px;border-radius:11px}.topbar-start{gap:7px}.topbar .badge-dot{min-width:18px!important;height:18px!important;font-size:10px!important}}
+
+@media(min-width:921px){.topbar .mobile-menu-btn{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Sidebar collision guard */
+.nav-scroll{overflow-x:hidden;overflow-y:auto;align-content:start}.nav-group,.nav-split,.nav-split-head{min-width:0;width:100%}.nav-split-head{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:4px;align-items:center}.nav-parent{min-width:0;margin:0}.nav-arrow{padding:0!important;justify-content:center}.nav-submenu-wrap{overflow:hidden;min-width:0}.nav-submenu{min-width:0}.nav-submenu a{min-width:0;white-space:normal;line-height:1.55}.sidebar>.nav-link{flex:0 0 auto;margin-top:6px}.sidebar-footer{flex:0 0 auto}.sidebar{isolation:isolate}.brand-mark img,.user-avatar img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}
+@media(max-width:920px){body.sidebar-open{overflow:hidden;touch-action:none}.sidebar{overflow:hidden;z-index:65000}.app-backdrop{z-index:64000}.nav-scroll{overflow-y:auto;padding-bottom:18px;-webkit-overflow-scrolling:touch}.sidebar-footer{margin-bottom:4px}.mobile-menu-btn,.sidebar-close,.nav-toggle{touch-action:manipulation;-webkit-tap-highlight-color:transparent}}
+</style>
+<style id="ifx-font-scale-2022">body{font-size:.8125rem}.nav-link,.nav-toggle{font-size:.8125rem}.nav-submenu a{font-size:.8125rem}.page-title{font-size:1.25rem}.control,input,select,textarea,button{font-size:.8125rem}@media(max-width:920px){body{font-size:.8125rem}input,select,textarea{font-size:16px}}</style>
+<style>.sidebar-account-username{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted)}.sidebar-account-username small{font-size:11px}.sidebar-account-username b{direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere;color:var(--text);font-size:12px}.sidebar-account-username a{color:var(--brand);font-weight:900;text-decoration:none}</style>
+</head>
+<body data-realtime-auth="{% if request.user.is_authenticated %}1{% else %}0{% endif %}" data-realtime-user-id="{{ request.user.pk|default:'' }}">
+<div class="app-shell">
+    <div class="app-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="appSidebar" aria-label="منوی اصلی">
+        <div class="brand-wrap">
+            <div class="brand-mark">{% if platform_branding.logo %}<img src="{{ platform_branding.logo.url }}?v={{ platform_branding.updated_at|date:'U' }}" alt="لوگوی سایت">{% else %}IF{% endif %}</div>
+            <div class="brand">ایران فیکسیت<small>مدیریت تعمیرات موبایل</small></div>
+            <button class="icon-button sidebar-close" id="sidebarClose" type="button" aria-label="بستن منو"><i data-lucide="x"></i></button>
+        </div>
+
+        <nav class="nav-scroll">
+            <div class="nav-section-label">اصلی</div>
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' and not request.resolver_match.app_name %}active{% endif %}" href="/panel/"><i data-lucide="home"></i><span>{% if panel_role == 'seller' %}پنل فروشنده{% else %}داشبورد{% endif %}</span></a>
+            {% if panel_perms.parts_market and panel_role == 'seller' %}<a class="nav-link {% if request.resolver_match.url_name == 'parts_market' %}active{% endif %}" href="{% url 'repairs:parts_market' %}"><i data-lucide="package-search"></i><span>درخواست‌های قطعه</span>{% if topbar_supplier_new_request_count %}<span class="badge-dot">{{ topbar_supplier_new_request_count|digits_fa }}</span>{% endif %}</a>{% endif %}
+            <div class="sidebar-quick">{% if panel_perms.repairs %}<a href="{% url 'repairs:create' %}"><i data-lucide="plus"></i>پذیرش</a>{% endif %}{% if panel_perms.finance %}<a href="{% url 'billing:dashboard' %}"><i data-lucide="banknote"></i>مالی</a>{% endif %}</div>
+
+            <div class="nav-section-label">عملیات تعمیرگاه</div>
+            {% if panel_perms.repairs %}
+            <div class="nav-group" data-nav-group="repairs">
+                <button class="nav-toggle {% if request.resolver_match.app_name == 'repairs' %}active{% endif %}" type="button" aria-expanded="false" aria-controls="repairsSubmenu">
+                    <i data-lucide="clipboard-list"></i>
+                    <span>پذیرش</span>
+                    <i class="chevron" data-lucide="chevron-down"></i>
+                </button>
+                <div class="nav-submenu-wrap" id="repairsSubmenu">
+                    <div class="nav-submenu">
+                        <a class="{% if request.resolver_match.url_name == 'create' %}active{% endif %}" href="{% url 'repairs:create' %}"><i data-lucide="clipboard-plus"></i><span>پذیرش جدید</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'list' and not request.GET.status or request.GET.status == 'repairing' %}active{% endif %}" href="{% url 'repairs:list' %}?status=repairing"><i data-lucide="wrench"></i><span>در حال اقدام</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'online_requests' %}active{% endif %}" href="{% url 'repairs:online_requests' %}"><i data-lucide="wifi"></i><span>پذیرش آنلاین</span>{% if topbar_online_unverified_count %}<span class="badge-dot">{{ topbar_online_unverified_count|digits_fa }}</span>{% endif %}</a>
+                        <a class="{% if request.resolver_match.url_name == 'outsource_hub' or request.resolver_match.url_name == 'outsource_job' or request.resolver_match.url_name == 'repair_outsource' %}active{% endif %}" href="{% url 'repairs:outsource_hub' %}"><i data-lucide="handshake"></i><span>واسپاری بین تعمیرگاه‌ها</span></a>
+                        <a class="{% if request.GET.status == 'waiting_coordination' %}active{% endif %}" href="{% url 'repairs:list' %}?status=waiting_coordination"><i data-lucide="phone-call"></i><span>منتظر هماهنگی</span></a>
+                        <a class="{% if request.GET.status == 'waiting_part' %}active{% endif %}" href="{% url 'repairs:list' %}?status=waiting_part"><i data-lucide="package-search"></i><span>منتظر قطعه</span></a>
+                        <a class="{% if request.GET.status == 'done' %}active{% endif %}" href="{% url 'repairs:list' %}?status=done"><i data-lucide="badge-check"></i><span>آماده تحویل</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'list' and request.GET.status == 'all' %}active{% endif %}" href="{% url 'repairs:list' %}?status=all"><i data-lucide="list-checks"></i><span>لیست پذیرش‌ها</span></a>
+                        <a class="{% if request.GET.status == 'delivered' %}active{% endif %}" href="{% url 'repairs:list' %}?status=delivered"><i data-lucide="archive"></i><span>بایگانی</span></a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if panel_perms.finance %}
+            <div class="nav-group nav-split" data-nav-group="billing">
+                <div class="nav-split-head">
+                    <a class="nav-link nav-parent {% if request.resolver_match.app_name == 'billing' or request.resolver_match.url_name == 'customer_debtors' %}active{% endif %}" href="{% url 'billing:dashboard' %}">
+                        <i data-lucide="layout-dashboard"></i><span>داشبورد مالی</span>
+                    </a>
+                    <button class="nav-toggle nav-arrow" type="button" aria-expanded="false" aria-controls="billingSubmenu" aria-label="باز کردن زیرمنوی مالی"><i class="chevron" data-lucide="chevron-down"></i></button>
+                </div>
+                <div class="nav-submenu-wrap" id="billingSubmenu">
+                    <div class="nav-submenu">
+                        <a class="{% if request.resolver_match.url_name == 'receipt' %}active{% endif %}" href="{% url 'billing:receipt' %}"><i data-lucide="arrow-down-to-line"></i><span>دریافت</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'payment' %}active{% endif %}" href="{% url 'billing:payment' %}"><i data-lucide="arrow-up-from-line"></i><span>پرداخت</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'purchase' %}active{% endif %}" href="{% url 'billing:purchase' %}"><i data-lucide="shopping-cart"></i><span>خرید</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'sale' %}active{% endif %}" href="{% url 'billing:sale' %}"><i data-lucide="store"></i><span>فروش</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'check' %}active{% endif %}" href="{% url 'billing:check' %}"><i data-lucide="receipt-text"></i><span>چک</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'bank' %}active{% endif %}" href="{% url 'billing:bank' %}"><i data-lucide="landmark"></i><span>حساب‌ها و بانک</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'petty' %}active{% endif %}" href="{% url 'billing:petty' %}"><i data-lucide="wallet"></i><span>تنخواه</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'party' %}active{% endif %}" href="{% url 'billing:party' %}"><i data-lucide="contact-round"></i><span>طرف حساب</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'expense' %}active{% endif %}" href="{% url 'billing:expense' %}"><i data-lucide="circle-dollar-sign"></i><span>هزینه‌ها</span></a>
+                        <a class="{% if request.resolver_match.url_name == 'customer_debtors' %}active{% endif %}" href="{% url 'repairs:customer_debtors' %}"><i data-lucide="hand-coins"></i><span>معین اشخاص</span></a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="nav-section-label">مدیریت</div>
+            {% if panel_perms.settings %}<a class="nav-link {% if request.resolver_match.url_name == 'workshop' %}active{% endif %}" href="{% url 'repairs:workshop' %}"><i data-lucide="building-2"></i><span>تعمیرگاه من</span></a>{% endif %}
+            {% if panel_perms.people or panel_perms.customers or panel_perms.repairs or panel_perms.finance %}<div class="nav-group" data-nav-group="people">
+                <button class="nav-toggle {% if request.resolver_match.url_name == 'people' or request.resolver_match.url_name == 'customers_advanced' or request.resolver_match.url_name == 'customer_profile' or request.resolver_match.url_name == 'outsource_hub' %}active{% endif %}" type="button" aria-expanded="false" aria-controls="peopleSubmenu">
+                    <i data-lucide="users-round"></i>
+                    <span>اشخاص و مشتریان</span>
+                    <i class="chevron" data-lucide="chevron-down"></i>
+                </button>
+                <div class="nav-submenu-wrap" id="peopleSubmenu">
+                    <div class="nav-submenu">
+                        {% if panel_perms.people %}<a class="{% if request.resolver_match.url_name == 'people' %}active{% endif %}" href="{% url 'repairs:people' %}">مدیریت همکاران</a>{% endif %}
+                        {% if panel_perms.customers %}<a class="{% if request.resolver_match.url_name == 'customers_advanced' or request.resolver_match.url_name == 'customer_profile' %}active{% endif %}" href="{% url 'repairs:customers_advanced' %}">مشتری‌ها / CRM</a>{% endif %}
+                        {% if panel_perms.repairs %}<a class="{% if request.resolver_match.url_name == 'outsource_hub' and request.GET.tab == 'partners' %}active{% endif %}" href="{% url 'repairs:outsource_hub' %}?tab=partners">تعمیرگاه‌های همکار{% if topbar_outsource_invitation_count %}<span style="margin-inline-start:auto;border-radius:999px;background:var(--danger);color:#fff;padding:2px 7px;font-size:10px">{{ topbar_outsource_invitation_count|digits_fa }}</span>{% endif %}</a>{% endif %}
+                        {% if can_manage_internal_staff %}<a class="{% if request.resolver_match.url_name == 'workshop_staff' %}active{% endif %}" href="{% url 'saas:workshop_staff' %}">کاربران داخلی تعمیرگاه</a>{% endif %}
+                    </div>
+                </div>
+            </div>{% endif %}
+            {% if panel_perms.inventory %}<a class="nav-link {% if request.resolver_match.url_name == 'inventory' %}active{% endif %}" href="{% url 'repairs:inventory' %}"><i data-lucide="warehouse"></i><span>انبار و قطعات</span></a>{% endif %}
+            {% if panel_perms.warranty %}<div class="nav-group" data-nav-group="warranty"><button class="nav-toggle {% if request.resolver_match.url_name == 'warranties' or request.resolver_match.url_name == 'warranty_detail' %}active{% endif %}" type="button" aria-expanded="false" aria-controls="warrantySubmenu"><i data-lucide="shield-check"></i><span>گارانتی و مراجعات</span><i class="chevron" data-lucide="chevron-down"></i></button><div class="nav-submenu-wrap" id="warrantySubmenu"><div class="nav-submenu"><a href="{% url 'repairs:warranties' %}">مدیریت گارانتی</a><a href="{% url 'repairs:warranties' %}?validity=valid">گارانتی‌شده‌ها</a></div></div></div>{% endif %}
+            {% if panel_perms.sms %}<div class="nav-group" data-nav-group="notifications">
+                <button class="nav-toggle {% if request.resolver_match.url_name == 'notifications' or request.resolver_match.url_name == 'sms_event_settings' %}active{% endif %}" type="button" aria-expanded="false" aria-controls="notificationSubmenu"><i data-lucide="message-circle"></i><span>اعلان و پیامک</span><i class="chevron" data-lucide="chevron-down"></i></button>
+                <div class="nav-submenu-wrap" id="notificationSubmenu"><div class="nav-submenu">
+                    <a class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'repairs:notifications' %}">صف و گزارش پیامک</a>
+                    <a class="{% if request.resolver_match.url_name == 'sms_event_settings' %}active{% endif %}" href="{% url 'repairs:sms_event_settings' %}">تنظیم ارسال هر رویداد</a>
+                    <a href="{% url 'repairs:notifications' %}#manual-sms">پیامک دستی برای قبض</a>
+                </div></div>
+            </div>{% endif %}
+            {% if panel_perms.reports %}<a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'repairs:reports' %}"><i data-lucide="bar-chart-3"></i><span>گزارش‌ها</span></a>{% endif %}
+            {% if panel_perms.auction %}
+            <div class="nav-group" data-nav-group="auction">
+                <button class="nav-toggle {% if request.resolver_match.url_name == 'auction' or request.resolver_match.url_name == 'auction_valuation_requests' %}active{% endif %}" type="button" aria-expanded="false" aria-controls="auctionSubmenu"><i data-lucide="gavel"></i><span>مزایده</span><i class="chevron" data-lucide="chevron-down"></i></button>
+                <div class="nav-submenu-wrap" id="auctionSubmenu"><div class="nav-submenu">
+                    <a class="{% if request.resolver_match.url_name == 'auction' %}active{% endif %}" href="{% url 'repairs:auction' %}"><i data-lucide="layout-grid"></i><span>مدیریت مزایده‌ها</span></a>
+                    <a class="{% if request.resolver_match.url_name == 'auction_valuation_requests' %}active{% endif %}" href="{% url 'repairs:auction_valuation_requests' %}"><i data-lucide="badge-dollar-sign"></i><span>ارجاع‌های قیمت‌گذاری</span></a>
+                </div></div>
+            </div>
+            {% endif %}
+            {% if panel_perms.settings %}<a class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" href="{% url 'repairs:settings' %}"><i data-lucide="settings"></i><span>تنظیمات</span></a>{% endif %}
+            {% if panel_role == 'seller' %}<a class="nav-link {% if request.resolver_match.url_name == 'supplier_store_profile' %}active{% endif %}" href="{% url 'repairs:supplier_store_profile' %}"><i data-lucide="store"></i><span>پروفایل</span></a>{% endif %}
+            {% if panel_perms.settings or panel_perms.repairs %}<a class="nav-link {% if request.resolver_match.url_name == 'module_catalog' %}active{% endif %}" href="{% url 'saas:module_catalog' %}"><i data-lucide="shopping-bag"></i><span>کاتالوگ امکانات</span></a>{% endif %}
+            {% if panel_role == 'seller' %}<a class="nav-link {% if request.resolver_match.url_name == 'supplier_module_catalog' %}active{% endif %}" href="{% url 'saas:supplier_module_catalog' %}"><i data-lucide="shopping-bag"></i><span>کاتالوگ ماژول‌های من</span></a>{% endif %}
+            <a class="nav-link {% if request.resolver_match.url_name == 'support_tickets' or request.resolver_match.url_name == 'support_ticket_detail' %}active{% endif %}" href="{% url 'saas:support_tickets' %}"><i data-lucide="life-buoy"></i><span>تیکت پشتیبانی</span>{% if support_ticket_badge %}<span class="badge-dot">{{ support_ticket_badge|digits_fa }}</span>{% endif %}</a>
+            <a class="nav-link" href="/logout/"><i data-lucide="log-out"></i><span>خروج</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-owner-head"><span class="sidebar-owner-icon"><i data-lucide="building-2"></i></span><div class="sidebar-owner-title"><b>{% if topbar_workshop %}{{ topbar_workshop.brand_name|default:topbar_workshop.name|default:"پنل تعمیرگاه" }}{% else %}پنل تعمیرگاه{% endif %}</b><small>مالک: {{ panel_owner_name|default:"ثبت نشده" }}</small></div></div>
+            <div class="sidebar-owner-meta">
+                {% if topbar_workshop.city or topbar_workshop.province %}<span><i data-lucide="map-pin"></i>{{ topbar_workshop.city }}{% if topbar_workshop.city and topbar_workshop.province %}، {% endif %}{{ topbar_workshop.province }}</span>{% else %}<a href="{% url 'repairs:workshop' %}#workshopLocation" style="display:flex;align-items:center;gap:6px;color:var(--warning);font-weight:900;text-decoration:none" title="ثبت موقعیت در تنظیمات تعمیرگاه"><i data-lucide="map-pin-plus"></i>موقعیت ثبت نشده · ثبت</a>{% endif %}
+                <span><i data-lucide="shield-check"></i>{{ current_panel_type|default:"پنل عملیاتی" }}{% if app_version %} · نسخه {{ app_version }}{% endif %}</span>
+            </div>
+            {% if request.user.is_authenticated %}<div class="sidebar-account-username"><small>نام کاربری</small>{% if request.user.username|default:"" %}<b dir="ltr">{{ request.user.username }}</b>{% else %}<a href="{% url 'repairs:workshop' %}#account-username">ثبت نام کاربری</a>{% endif %}</div>{% endif %}
+            <div class="sidebar-owner-actions">
+                {% if platform_part_chat_enabled and request.user.is_authenticated and not request.user.is_superuser and panel_role != 'technician' %}{% if panel_perms.parts_market or topbar_part_chat_count %}<a id="floatingPartChatCta" class="sidebar-owner-action chat {% if topbar_part_chat_count %}blink{% else %}no-unread{% endif %}" href="{% url 'repairs:parts_market' %}{% if topbar_part_chat_request_id %}?chat={{ topbar_part_chat_request_id }}{% if topbar_part_chat_seller_id %}&chat_seller={{ topbar_part_chat_seller_id }}{% endif %}{% endif %}#supplierRequests" title="پیام‌های درخواست قطعه" data-chat-count="{{ topbar_part_chat_count|default:0 }}"><i data-lucide="messages-square"></i><span data-chat-label>چت قطعه</span>{% if topbar_part_chat_count %}<b class="badge-dot" data-chat-badge>{{ topbar_part_chat_count|digits_fa }}</b>{% endif %}</a>{% endif %}{% endif %}
+                {% if page_help %}<button class="sidebar-owner-action" id="contextHelpOpen" type="button"><i data-lucide="circle-help"></i> راهنما</button>{% else %}<a class="sidebar-owner-action" href="{% url 'repairs:help_center' %}"><i data-lucide="circle-help"></i> راهنما</a>{% endif %}
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        {% if support_impersonation_active %}<div style="position:sticky;top:0;z-index:1200;margin-bottom:10px;background:#7c2d12;color:#fff;border-radius:8px;padding:10px 13px;display:flex;justify-content:space-between;gap:10px;align-items:center"><b>ورود پشتیبانی با حساب {{ request.user.get_full_name|default:request.user.username }}</b><form method="post" action="{% url 'saas:support_exit' %}">{% csrf_token %}<button type="submit" style="border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:7px;padding:7px 10px;font-weight:900;cursor:pointer">بازگشت به سوپرادمین</button></form></div>{% elif request.user.is_superuser and current_organization %}<div style="position:sticky;top:0;z-index:1200;margin-bottom:10px;background:#7c2d12;color:#fff;border-radius:8px;padding:10px 13px;display:flex;justify-content:space-between;gap:10px;align-items:center"><b>نمای پشتیبانی سوپرادمین: {{ current_organization.name }}</b><form method="post" action="{% url 'saas:support_exit' %}">{% csrf_token %}<button type="submit" style="border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:7px;padding:7px 10px;font-weight:900;cursor:pointer">خروج از نمای تعمیرگاه</button></form></div>{% endif %}
+        <header class="topbar">
+            <div class="topbar-start">
+                <button class="icon-button mobile-menu-btn" id="sidebarOpen" type="button" aria-label="باز کردن منو"><span aria-hidden="true" style="font-size:1.45rem;line-height:1">&#9776;</span></button>
+                <div class="user-box">
+                    {% if topbar_workshop %}
+                    <div class="user-avatar">{% if platform_branding.logo %}<img src="{{ platform_branding.logo.url }}?v={{ platform_branding.updated_at|date:'U' }}" alt="لوگوی سایت">{% else %}{{ topbar_workshop.brand_name|default:topbar_workshop.name|default:"IF"|slice:":2" }}{% endif %}</div>
+                    <div class="user-meta">
+                        <div class="user-name">{{ topbar_workshop.name|default:"ایران فیکسیت" }}</div>
+                        <div class="user-phone">{{ topbar_contact_phone|default:"شماره پشتیبانی ثبت نشده" }}</div>
+                    </div>
+                    {% else %}
+                    <div class="user-avatar">{% if platform_branding.logo %}<img src="{{ platform_branding.logo.url }}?v={{ platform_branding.updated_at|date:'U' }}" alt="لوگوی سایت">{% else %}IF{% endif %}</div>
+                    <div class="user-meta">
+                        <div class="user-name">ایران فیکسیت</div>
+                        <div class="user-phone">شماره پشتیبانی ثبت نشده</div>
+                    </div>
+                    {% endif %}
+                </div>
+                <button class="icon-button" id="themeToggle" type="button" aria-label="تغییر تم"><i data-lucide="moon-star"></i></button>
+                {% if panel_perms.repairs and topbar_outsource_invitation_count %}
+                <a class="icon-button topbar-alert blink" href="{% url 'repairs:outsource_hub' %}?tab=partners" aria-label="دعوت‌نامه همکاری تعمیرگاه" title="دعوت‌نامه جدید از تعمیرگاه همکار"><i data-lucide="handshake"></i><span class="badge-dot">{{ topbar_outsource_invitation_count|digits_fa }}</span></a>
+                {% endif %}
+                {% if panel_perms.courier and topbar_courier_count %}
+                <a class="icon-button topbar-alert blink" href="/panel/#courier-requests" aria-label="درخواست پیک موتوری"><i data-lucide="bike"></i><span class="badge-dot">{{ topbar_courier_count|digits_fa }}</span></a>
+                {% endif %}
+                {% if panel_perms.finance and topbar_paid_count %}<a class="icon-button topbar-alert blink" href="{% url 'repairs:online_requests' %}?status=paid_fee" aria-label="درخواست‌های پرداخت‌شده پیک"><i data-lucide="badge-check"></i><span class="badge-dot">{{ topbar_paid_count|digits_fa }}</span></a>{% endif %}
+                {% if panel_perms.repairs and topbar_online_unverified_count %}<a class="icon-button topbar-alert blink" href="{% url 'repairs:online_requests' %}?status=unverified" aria-label="سرنخ آنلاین تاییدنشده"><i data-lucide="phone-incoming"></i><span class="badge-dot">{{ topbar_online_unverified_count|digits_fa }}</span></a>{% endif %}
+                {% if panel_perms.repairs and topbar_workshop %}<a class="icon-button" href="{% url 'repairs:network_notifications' %}" aria-label="مرکز اعلان‌های شبکه" title="مرکز اعلان‌های شبکه"><i data-lucide="bell"></i><span class="badge-dot" data-realtime-badge hidden>۰</span></a>{% endif %}{% if request.user.is_authenticated and not request.user.is_superuser %}<button class="icon-button" type="button" data-notification-sound-toggle aria-label="فعال‌سازی و تست صدای اعلان" title="فعال‌سازی و تست صدای اعلان"><i data-lucide="volume-2" data-sound-icon></i></button><button class="icon-button" type="button" data-web-push-toggle aria-label="فعال‌سازی اعلان پس‌زمینه" title="فعال‌سازی اعلان در حالت آماده‌به‌کار"><i data-lucide="radio-tower" data-push-icon></i></button>{% endif %}
+            </div>
+            <div class="topbar-actions">
+                {% if panel_perms.sms and topbar_workshop and not request.user.is_superuser %}<button class="icon-button" type="button" data-workshop-sms-open aria-label="ارسال اطلاعات تعمیرگاه به مشتری" title="ارسال اطلاعات تعمیرگاه به مشتری"><i data-lucide="send"></i></button>{% endif %}
+                {% if panel_perms.repairs %}<form class="search-box" action="{% url 'repairs:list' %}" method="get">
+                    <button class="search-submit" type="submit" aria-label="جستجو"><i data-lucide="search"></i></button>
+                    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="جستجوی موبایل، IMEI/SN یا شماره قبض">
+                </form>{% endif %}
+                {% if topbar_panel_expires_at %}<span class="topbar-metric subscription-meter {% if topbar_panel_days_left != None and topbar_panel_days_left <= 3 %}danger{% elif topbar_panel_days_left != None and topbar_panel_days_left <= 10 %}warning{% endif %}" title="انقضای پنل: {{ topbar_panel_expires_at|jalali_datetime }}"><i data-lucide="gauge"></i><span class="subscription-copy"><span>اعتبار پنل</span><b>{% if topbar_panel_days_left != None %}{{ topbar_panel_days_left|digits_fa }} روز{% else %}نامشخص{% endif %}</b></span><span class="subscription-rail" aria-label="{{ topbar_panel_remaining_percent }} درصد از دوره باقی مانده"><span style="--remaining:{{ topbar_panel_remaining_percent }}%"></span></span></span>{% endif %}
+                {% if request.user.is_authenticated and not request.user.is_superuser and topbar_sms_wallet_enabled %}<span class="topbar-metric sms-credit-metric sms-credit-compact" title="اعتبار پیامک پنل به تومان"><i data-lucide="wallet-cards" aria-hidden="true"></i><b>{{ topbar_sms_credit|money_fa }} تومان</b></span><a class="icon-button" href="{% if panel_role == 'seller' %}{% url 'saas:supplier_module_catalog' %}{% else %}{% url 'saas:module_catalog' %}{% endif %}#sms-topup" aria-label="شارژ پیامک"><i data-lucide="wallet-cards"></i></a>{% endif %}
+                <a class="icon-button" href="/logout/" aria-label="خروج"><i data-lucide="log-out"></i></a>
+            </div>
+        </header>
+
+        {% if panel_perms.sms and topbar_workshop and not request.user.is_superuser %}
+        <dialog data-workshop-sms-dialog style="width:min(430px,calc(100vw - 28px));border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);padding:18px;box-shadow:var(--shadow-lg)">
+            <form method="post" action="{% url 'repairs:send_workshop_information' %}" style="display:grid;gap:12px">
+                {% csrf_token %}<h2 style="margin:0">ارسال اطلاعات تعمیرگاه</h2>
+                <label for="workshopSmsPhone">شماره موبایل گیرنده</label>
+                <input id="workshopSmsPhone" name="phone" type="tel" class="control" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثال: 09123456789" required>
+                <p style="margin:0;color:var(--muted);font-size:12px">پیام از الگوی فعال «ارسال اطلاعات تعمیرگاه به مشتری» ثبت می‌شود.</p>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" type="button" data-workshop-sms-close>انصراف</button><button class="btn primary" type="submit">ارسال پیامک</button></div>
+            </form>
+        </dialog>
+        {% endif %}
+
+        {% include 'partials/toastr_messages.html' %}
+
+        {% if dashboard_ads %}
+        <div id="dashboardAdDeck" class="ifx-ad-deck" aria-live="polite">
+            {% for ad in dashboard_ads %}
+            <aside class="ifx-ad-toast{% if ad.image %} has-image{% endif %}{% if not forloop.first %} is-queued{% endif %}" role="status" data-ad-slide data-dismiss-seconds="{{ ad.dismiss_after_seconds|default:10 }}" {% if not forloop.first %}hidden{% endif %}>
+                {% if ad.image %}<img class="ifx-ad-image" src="{{ ad.image.url }}" alt="{{ ad.title }}" loading="lazy">{% endif %}
+                <div class="ifx-ad-kicker"><i data-lucide="sparkles"></i><span>پیشنهاد ویژه پلتفرم</span><small>{{ forloop.counter|digits_fa }} از {{ dashboard_ads|length|digits_fa }}</small></div>
+                <h3>{{ ad.title }}</h3>
+                <p>{{ ad.body }}</p>
+                <div class="ifx-ad-actions">
+                    {% if ad.cta_url and ad.cta_text %}<a href="{% url 'saas:advertisement_click' ad.id %}" target="_blank" rel="noopener">{{ ad.cta_text }}</a>{% else %}<span></span>{% endif %}
+                    <button class="ifx-ad-countdown" type="button" data-ad-countdown aria-label="نمایش تبلیغ بعدی"></button>
+                </div>
+            </aside>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+{% if panel_role == 'technician' %}{% include 'repairs/partials/voice_assistant.html' %}{% endif %}
+<button class="app-back-to-top" type="button" aria-label="رفتن به ابتدای صفحه" title="رفتن به بالا"><i data-lucide="arrow-up"></i></button>
+<style>.app-back-to-top{position:fixed;inset-inline-start:18px;bottom:18px;z-index:850;width:44px;height:44px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:14px;background:var(--brand);color:#fff;box-shadow:0 14px 34px rgba(15,23,42,.22);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:.18s}.app-back-to-top.show{opacity:1;visibility:visible;transform:none}.app-back-to-top svg{width:19px}@media(max-width:720px){.app-back-to-top{inset-inline-start:9px;bottom:9px;width:42px;height:42px}}</style>
+
+{% if page_help %}
+<div class="context-help-layer" id="contextHelpLayer" aria-hidden="true">
+  <aside class="context-help-drawer" role="dialog" aria-modal="true" aria-labelledby="contextHelpTitle">
+    <div class="context-help-head"><b id="contextHelpTitle">{{ page_help.title }}</b><button class="context-help-close" id="contextHelpClose" type="button">×</button></div>
+    <p class="context-help-intro">{{ page_help.intro }}</p>
+    <div class="context-help-block"><strong>مراحل پیشنهادی</strong><ol>{% for step in page_help.steps %}<li>{{ step }}</li>{% endfor %}</ol></div>
+    {% if page_help.before_submit %}<div class="context-help-block"><strong>قبل از ثبت نهایی کنترل کن</strong><ul>{% for item in page_help.before_submit %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if page_help.common_errors %}<div class="context-help-block"><strong>خطاهای رایج و راه‌حل</strong><ul>{% for item in page_help.common_errors %}<li>{{ item }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if page_help.tips %}<div class="context-help-block"><strong>نکته‌های مهم</strong><ul>{% for tip in page_help.tips %}<li>{{ tip }}</li>{% endfor %}</ul></div>{% endif %}
+    <a class="context-help-center" href="{% url 'repairs:help_center' %}">مشاهده مرکز آموزش کامل</a>
+  </aside>
+</div>
+{% endif %}
+
+<script nonce="{{ request.csp_nonce }}">
+(function(){
+    const root=document.documentElement;
+    let savedTheme='light';
+    try{savedTheme=localStorage.getItem('theme')||'light';}catch(error){}
+    root.dataset.theme=savedTheme;
+
+    const body=document.body;
+    const helpLayer=document.getElementById('contextHelpLayer');
+    const openHelp=()=>{if(helpLayer){helpLayer.classList.add('show');body.classList.add('context-help-open');helpLayer.setAttribute('aria-hidden','false');document.getElementById('contextHelpClose')?.focus();}};
+    const closeHelp=()=>{if(helpLayer){helpLayer.classList.remove('show');body.classList.remove('context-help-open');helpLayer.setAttribute('aria-hidden','true');document.getElementById('contextHelpOpen')?.focus();}};
+    document.getElementById('contextHelpOpen')?.addEventListener('click',openHelp);
+    document.getElementById('contextHelpClose')?.addEventListener('click',closeHelp);
+    helpLayer?.addEventListener('click',e=>{if(e.target===helpLayer)closeHelp();});
+    const openBtn=document.getElementById('sidebarOpen');
+    const closeBtn=document.getElementById('sidebarClose');
+    const backdrop=document.getElementById('sidebarBackdrop');
+    const sidebar=document.getElementById('appSidebar');
+    const syncSidebarState=()=>{
+        const opened=body.classList.contains('sidebar-open');
+        const mobile=window.matchMedia('(max-width:920px)').matches;
+        openBtn?.setAttribute('aria-expanded',opened?'true':'false');
+        sidebar?.setAttribute('aria-hidden',(mobile&&!opened)?'true':'false');
+        backdrop?.setAttribute('aria-hidden',opened?'false':'true');
+    };
+    const openSidebar=()=>{body.classList.add('sidebar-open');syncSidebarState();requestAnimationFrame(()=>closeBtn?.focus());};
+    const closeSidebar=()=>{body.classList.remove('sidebar-open');syncSidebarState();};
+    openBtn?.setAttribute('aria-controls','appSidebar');
+    openBtn?.setAttribute('aria-expanded','false');
+    const bindPress=(element,handler)=>{
+        if(!element)return;
+        let touchedAt=0;
+        element.addEventListener('touchend',event=>{touchedAt=Date.now();event.preventDefault();event.stopPropagation();handler(event);},{passive:false});
+        element.addEventListener('click',event=>{if(Date.now()-touchedAt<700)return;event.preventDefault();event.stopPropagation();handler(event);});
+    };
+    bindPress(openBtn,openSidebar);
+    bindPress(closeBtn,closeSidebar);
+    bindPress(backdrop,closeSidebar);
+    window.IranFixitSidebar={open:openSidebar,close:closeSidebar,sync:syncSidebarState};
+    document.querySelectorAll('.sidebar a').forEach(link=>link.addEventListener('click',()=>{if(window.matchMedia('(max-width:920px)').matches)closeSidebar();}));
+    window.addEventListener('resize',()=>{if(!window.matchMedia('(max-width:920px)').matches)closeSidebar();});
+    syncSidebarState();
+
+    const themeToggle=document.getElementById('themeToggle');
+    const syncThemeIcon=()=>{
+        if(!themeToggle)return;
+        const dark=root.dataset.theme==='dark';
+        themeToggle.innerHTML=`<i data-lucide="${dark?'sun':'moon-star'}"></i>`;
+        themeToggle.setAttribute('aria-label',dark?'فعال‌کردن تم روشن':'فعال‌کردن تم تاریک');
+        themeToggle.title=dark?'تم روشن':'تم تاریک';
+        window.lucide?.createIcons?.();
+    };
+    syncThemeIcon();
+    themeToggle?.addEventListener('click',()=>{
+        const next=root.dataset.theme==='dark'?'light':'dark';
+        root.dataset.theme=next;
+        root.style.colorScheme=next;
+        try{localStorage.setItem('theme',next);}catch(error){}
+        syncThemeIcon();
+    });
+
+    const navGroups=[...document.querySelectorAll('.nav-group')];
+    let lastNavToggle=null;
+    function directChildByClass(parent,className){
+        return [...parent.children].find(child=>child.classList?.contains(className))||null;
+    }
+    function groupToggle(group){
+        const direct=directChildByClass(group,'nav-toggle');
+        if(direct)return direct;
+        const split=directChildByClass(group,'nav-split-head');
+        return split?[...split.children].find(child=>child.classList?.contains('nav-toggle'))||null:null;
+    }
+    function groupMenu(group){
+        return directChildByClass(group,'nav-submenu-wrap');
+    }
+    function closeNavGroup(group){
+        group.classList.remove('open');
+        const btn=groupToggle(group);
+        const menu=groupMenu(group);
+        if(btn)btn.setAttribute('aria-expanded','false');
+        if(menu)menu.setAttribute('aria-hidden','true');
+    }
+    function closeAllNavGroups(except=null){
+        navGroups.forEach(group=>{if(group!==except)closeNavGroup(group);});
+    }
+    function openNavGroup(group){
+        closeAllNavGroups(group);
+        group.classList.add('open');
+        const btn=groupToggle(group);
+        const menu=groupMenu(group);
+        if(btn){btn.setAttribute('aria-expanded','true');lastNavToggle=btn;}
+        if(menu)menu.setAttribute('aria-hidden','false');
+    }
+    navGroups.forEach(group=>{
+        const button=groupToggle(group);
+        const menu=groupMenu(group);
+        if(!button||!menu)return;
+        menu.setAttribute('role','region');
+        const hasActive=!!group.querySelector('.nav-submenu a.active, .nav-parent.active');
+        if(hasActive)openNavGroup(group);else closeNavGroup(group);
+        button.addEventListener('click',event=>{
+            event.stopPropagation();
+            const shouldOpen=!group.classList.contains('open');
+            if(shouldOpen)openNavGroup(group);else closeNavGroup(group);
+        });
+    });
+    document.addEventListener('click',event=>{
+        if(!event.target.closest('.nav-group'))closeAllNavGroups();
+    });
+    document.addEventListener('keydown',event=>{
+        if(event.key!=='Escape')return;
+        const hadOpenNav=navGroups.some(group=>group.classList.contains('open'));
+        closeAllNavGroups();
+        closeSidebar();
+        closeHelp();
+        if(hadOpenNav&&lastNavToggle){event.preventDefault();lastNavToggle.focus();}
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(modal=>{
+        const sync=()=>document.body.classList.toggle('has-modal',!!document.querySelector('.modal-backdrop.show'));
+        new MutationObserver(sync).observe(modal,{attributes:true,attributeFilter:['class']});
+        sync();
+    });
+
+    const faDigits='۰۱۲۳۴۵۶۷۸۹';
+    const arDigits='٠١٢٣٤٥٦٧٨٩';
+    const toEnDigits=(value)=>String(value||'').replace(/[۰-۹]/g,d=>faDigits.indexOf(d)).replace(/[٠-٩]/g,d=>arDigits.indexOf(d));
+    const toFaDigits=(value)=>String(value||'').replace(/\d/g,d=>faDigits[d]);
+    const formatJalaliMask=(value)=>{
+        let digits=toEnDigits(value).replace(/\D/g,'');
+        if(!digits)return '';
+        if(digits.length===4 && !digits.startsWith('13') && !digits.startsWith('14')){
+            const currentYear=toEnDigits(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric'}).format(new Date())).replace(/\D/g,'');
+            digits=(currentYear||'1405')+digits;
+        }
+        digits=digits.slice(0,8);
+        let out=digits;
+        if(digits.length>4) out=digits.slice(0,4)+'/'+digits.slice(4);
+        if(digits.length>6) out=digits.slice(0,4)+'/'+digits.slice(4,6)+'/'+digits.slice(6);
+        return toFaDigits(out);
+    };
+    window.iranfixitCache={
+        async getJson(url,{ttl=300000,namespace='public-catalog'}={}){
+            const absolute=new URL(url,window.location.origin);
+            if(absolute.origin!==window.location.origin)throw new Error('آدرس cacheable معتبر نیست.');
+            const key=`iranfixit:${namespace}:{{ app_version|default:'dev'|escapejs }}:${absolute.pathname}${absolute.search}`;
+            const now=Date.now();
+            let cached=null;
+            try{cached=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
+            if(cached&&cached.expires>now)return cached.data;
+            try{
+                const response=await fetch(absolute.toString(),{headers:{Accept:'application/json'},credentials:'same-origin'});
+                const data=await response.json();
+                if(!response.ok||data.ok===false)throw new Error(data.error||'دریافت اطلاعات انجام نشد.');
+                try{localStorage.setItem(key,JSON.stringify({expires:now+ttl,data}));}catch(e){}
+                return data;
+            }catch(error){
+                if(cached&&cached.data)return cached.data;
+                throw error;
+            }
+        },
+        clear(namespacePrefix=''){
+            const prefix=`iranfixit:${namespacePrefix}`;
+            Object.keys(localStorage).forEach(key=>{if(key.startsWith(prefix))localStorage.removeItem(key);});
+        }
+    };
+    document.querySelectorAll('input.date-mask,input[name*="date"],input[name*="due_date"]').forEach(input=>{
+        if(input.name && (input.name.includes('date_choice') || input.name.endsWith('_choice'))) return;
+        if(input.type === 'hidden' && !input.classList.contains('date-mask')) return;
+        input.classList.add('date-mask');
+        input.setAttribute('inputmode',input.dataset.signedMoney==='true'?'decimal':'numeric');
+        input.addEventListener('input',()=>{input.value=formatJalaliMask(input.value);const end=input.value.length;input.setSelectionRange?.(end,end);});
+        if(input.value) input.value=formatJalaliMask(input.value);
+    });
+    function formatMoneyValue(raw,signed=false){
+        const normalized=toEnDigits(raw);
+        const negative=signed && /^\s*-/.test(normalized);
+        const digits=normalized.replace(/\D/g,'');
+        if(!digits)return negative?'-':'';
+        return `${negative?'-':''}${Number(digits).toLocaleString('fa-IR')}`;
+    }
+    function bindMoneyInputs(root=document){
+        const nodes=[];
+        if(root.matches?.('input.money-input,input[data-money-input="true"]'))nodes.push(root);
+        root.querySelectorAll?.('input.money-input,input[data-money-input="true"]').forEach(input=>nodes.push(input));
+        nodes.forEach(input=>{
+            if(input.dataset.moneyInputReady==='1')return;
+            input.dataset.moneyInputReady='1';
+            input.setAttribute('inputmode','numeric');
+            input.addEventListener('input',()=>{input.value=formatMoneyValue(input.value,input.dataset.signedMoney==='true');input.dispatchEvent(new CustomEvent('money:formatted',{bubbles:true}));});
+            if(input.value)input.value=formatMoneyValue(input.value,input.dataset.signedMoney==='true');
+        });
+    }
+    window.IranFixitBindMoneyInputs=bindMoneyInputs;
+    bindMoneyInputs(document);
+    new MutationObserver(mutations=>mutations.forEach(mutation=>mutation.addedNodes.forEach(node=>{if(node.nodeType===1)bindMoneyInputs(node);}))).observe(document.body,{childList:true,subtree:true});
+    function formatAmountNodes(){
+        document.querySelectorAll('.amount,.money-text,.kpi-card b,[data-format-money]').forEach(el=>{
+            if(el.dataset.moneyFormatted==='1')return;
+            const original=toEnDigits(el.textContent||'');
+            const m=original.match(/-?\d+(?:\.\d+)?/);
+            if(!m)return;
+            const num=Number(m[0]);
+            if(!Number.isFinite(num))return;
+            el.textContent=original.replace(m[0], Math.round(num).toLocaleString('fa-IR')).replace(/\d/g,d=>faDigits[d]);
+            el.dataset.moneyFormatted='1';
+        });
+    }
+    formatAmountNodes();
+    const skipTags=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','OPTION','CODE','PRE']);
+    function convertVisibleDigits(rootNode){
+        const walker=document.createTreeWalker(rootNode,NodeFilter.SHOW_TEXT,{acceptNode(node){
+            const p=node.parentElement;
+            if(!p || skipTags.has(p.tagName))return NodeFilter.FILTER_REJECT;
+            const text=node.nodeValue||'';
+            if(p.closest('.no-fa-digits,.ltr,a[href^="http"],a[href*="/repairs/customer/"]')) return NodeFilter.FILTER_REJECT;
+            if(/https?:\/\//.test(text) || /\/repairs\/customer\//.test(text)) return NodeFilter.FILTER_REJECT;
+            return /\d/.test(text)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;
+        }});
+        const nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+        nodes.forEach(n=>{n.nodeValue=toFaDigits(n.nodeValue);});
+        rootNode.querySelectorAll('input,textarea').forEach(el=>{if(el.placeholder)el.placeholder=toFaDigits(el.placeholder);});
+    }
+    convertVisibleDigits(document.body);
+
+    const adDeck=document.getElementById('dashboardAdDeck');
+    if(adDeck){
+        const slides=[...adDeck.querySelectorAll('[data-ad-slide]')];
+        let index=0,timer=null;
+        const showSlide=()=>{
+            if(index>=slides.length){adDeck.remove();return;}
+            const slide=slides[index];
+            slide.hidden=false;slide.classList.remove('hide','is-queued');
+            let remaining=Math.max(3,parseInt(slide.dataset.dismissSeconds||'10',10)||10);
+            const countdown=slide.querySelector('[data-ad-countdown]');
+            const render=()=>{if(countdown){countdown.textContent=toFaDigits(remaining);countdown.title=`تبلیغ بعدی تا ${toFaDigits(remaining)} ثانیه`;}};
+            const next=()=>{clearInterval(timer);slide.classList.add('hide');setTimeout(()=>{slide.hidden=true;index+=1;showSlide();},380);};
+            if(countdown)countdown.addEventListener('click',next,{once:true});
+            render();timer=setInterval(()=>{remaining-=1;if(remaining<=0){next();return;}render();},1000);
+        };
+        showSlide();
+    }
+    function wireImeiLookup(input){
+        if(input.dataset.imeiLookupBound==='1')return;
+        input.dataset.imeiLookupBound='1';
+        let timer=null,last='';
+        const status=document.createElement('small');
+        status.className='imei-lookup-hint';
+        status.style.cssText='display:block;margin-top:4px;color:var(--muted);font-weight:850';
+        if(input.parentElement && !input.parentElement.querySelector('.imei-lookup-hint')) input.insertAdjacentElement('afterend',status);
+        const fillNearby=(data)=>{
+            const scope=input.closest('form,.modal,.panel,.card,.ifx-card')||document;
+            const brand=scope.querySelector('[name="brand"],[name="device_brand"],#brandSelect,#deviceBrand');
+            const model=scope.querySelector('[name="model"],[name="device_model"],#modelSelect,#deviceModel');
+            if(brand && data.brand && !brand.value) brand.value=data.brand;
+            if(model && data.model && !model.value) model.value=data.model;
+            input.dispatchEvent(new CustomEvent('iranfixit:imei-analyzed',{bubbles:true,detail:data}));
+        };
+        input.addEventListener('input',()=>{
+            input.value=toEnDigits(input.value).replace(/\D/g,'').slice(0,15);
+            clearTimeout(timer);
+            const imei=input.value;
+            if(imei.length<15){status.textContent='';return;}
+            if(imei===last)return;
+            timer=setTimeout(async()=>{
+                last=imei;status.textContent='در حال شناسایی IMEI...';
+                try{
+                    const response=await fetch('/api/imei/analyze/?imei='+encodeURIComponent(imei),{headers:{Accept:'application/json'},cache:'no-store'});
+                    const data=await response.json();
+                    if(!response.ok||!data.valid)throw new Error(data.message||'IMEI شناسایی نشد.');
+                    status.textContent=data.brand||data.model?`مدل شناسایی شد: ${[data.brand,data.model].filter(Boolean).join(' ')}`:(data.message||'برای این IMEI مدل قطعی پیدا نشد.');
+                    status.style.color=(data.brand||data.model)?'var(--success)':'var(--warning)';
+                    fillNearby(data);
+                }catch(error){
+                    status.textContent=error.message||'فراخوانی IMEI انجام نشد.';
+                    status.style.color='var(--danger)';
+                }
+            },360);
+        });
+    }
+    document.querySelectorAll('input[name*="imei" i],input[id*="imei" i]').forEach(wireImeiLookup);
+    document.querySelectorAll('a[aria-label],button[aria-label]').forEach(el=>{if(!el.title)el.title=el.getAttribute('aria-label')||'';});
+    if(window.lucide){lucide.createIcons();}
+})();
+</script>
+
+<script src="{% static 'repairs/js/jalali-datepicker.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/suggestion-select.js' %}?v={{ app_version|default:'dev' }}"></script>
+<script src="{% static 'repairs/js/imei-input.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+{% include 'partials/platform_announcement_popup.html' %}
+<script src="{% static 'repairs/js/password-toggle.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/maps.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/realtime-notifications.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+<script src="{% static 'repairs/js/web-push.js' %}?v={{ app_version|default:'dev' }}" defer></script>
+{% if panel_role == 'technician' %}<script src="{% static 'repairs/js/voice-assistant.js' %}?v={{ app_version|default:'dev' }}" defer></script>{% endif %}
+<script nonce="{{ request.csp_nonce }}">(()=>{const button=document.querySelector('.app-back-to-top');const sync=()=>button?.classList.toggle('show',scrollY>800);addEventListener('scroll',sync,{passive:true});button?.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));sync();})();</script>
+{% if panel_perms.sms and topbar_workshop and not request.user.is_superuser %}<script nonce="{{ request.csp_nonce }}">(()=>{const dialog=document.querySelector('[data-workshop-sms-dialog]');if(!dialog)return;const input=dialog.querySelector('input[name="phone"]');document.querySelectorAll('[data-workshop-sms-open]').forEach(button=>button.addEventListener('click',()=>{dialog.showModal();input?.focus()}));dialog.querySelectorAll('[data-workshop-sms-close]').forEach(button=>button.addEventListener('click',()=>dialog.close()));dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});dialog.querySelector('form')?.addEventListener('submit',()=>{const button=dialog.querySelector('button[type="submit"]');if(button)button.disabled=true})})();</script>{% endif %}
+{% block js %}{% endblock %}
+{% include 'partials/idle_logout.html' %}
+</body>
+</html>

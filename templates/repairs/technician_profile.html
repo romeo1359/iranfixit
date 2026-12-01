@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.tech-page{display:grid;gap:14px}.hero,.panel,.stat{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:15px}.hero{display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 12%,var(--surface)),var(--surface))}.profile-head{display:flex;align-items:center;gap:14px}.avatar{width:78px;height:78px;border-radius:22px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-weight:950;font-size:26px}.avatar img{width:100%;height:100%;object-fit:cover}.hero h1{margin:0;font-size:23px;font-weight:950}.hero p{margin:6px 0 0;color:var(--muted);line-height:1.8}.btn{height:40px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:950;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;cursor:pointer}.btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.stat small{display:block;color:var(--muted);font-weight:900}.stat b{display:block;margin-top:7px;font-size:20px}.grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}.field{display:grid;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:950}.control{height:40px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 10px}.textarea{height:auto;min-height:76px}.span-2{grid-column:span 2}.span-3{grid-column:1/-1}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;background:var(--brand-weak);color:var(--brand);font-size:11px;font-weight:950}.pill.success{background:var(--success-weak);color:var(--success)}.pill.failed,.pill.returned{background:var(--danger-weak);color:var(--danger)}.pill.open{background:var(--warning-weak);color:var(--warning)}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tabs{display:flex;gap:7px;flex-wrap:wrap}.table-shell{overflow:auto;border:1px solid var(--line);border-radius:16px}.data-table{width:100%;min-width:1050px;border-collapse:separate;border-spacing:0}.data-table th,.data-table td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.data-table th{background:var(--surface-2);font-size:12px;color:var(--muted)}.sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.7}.ltr{direction:ltr;text-align:right}.hint{border:1px dashed var(--line);border-radius:14px;padding:10px;color:var(--muted);line-height:1.8;background:var(--surface-2)}.bucket{display:none}.bucket.show{display:block}@media(max-width:1000px){.hero{flex-direction:column;align-items:stretch}.stats,.grid-2,.form-grid{grid-template-columns:1fr}.span-2,.span-3{grid-column:1/-1}.btn{width:100%}}
+</style>
+<div class="tech-page">
+    <section class="hero">
+        <div class="profile-head">
+            <div class="avatar">{% if technician.profile_image %}<img src="{{ technician.profile_image.url }}" alt="{{ technician.name }}">{% else %}{{ technician.name|slice:":1" }}{% endif %}</div>
+            <div>
+                <h1>پرونده تعمیرکار: {{ technician.name }}</h1>
+                <p>{{ technician.get_settlement_method_display }} / {{ technician.get_employment_type_display }} / {{ technician.skills|default:"مهارت ثبت نشده" }}</p>
+            </div>
+        </div>
+        <div class="tabs">
+            <a class="btn ghost" href="{% url 'repairs:technicians' %}">لیست تکنسین‌ها</a>
+            <a class="btn ghost" href="{% url 'repairs:people' %}?source=technician">مدیریت همکاران</a>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat"><small>در حال انجام</small><b>{{ finance.open_count|digits_fa }}</b></div>
+        <div class="stat"><small>موفق</small><b>{{ finance.success_count|digits_fa }}</b></div>
+        <div class="stat"><small>ناموفق</small><b>{{ finance.failed_count|digits_fa }}</b></div>
+        <div class="stat"><small>مرجوعی</small><b>{{ finance.returned_count|digits_fa }}</b></div>
+        <div class="stat"><small>قابل تسویه ماه</small><b>{{ finance.month_settlement_total|money_fa }} تومان</b></div>
+    </section>
+
+    <section class="grid-2">
+        <div class="panel">
+            <div class="toolbar" style="margin-bottom:10px"><strong>اطلاعات و قواعد تسویه</strong><span class="sub">روش محاسبه فقط برای کارهای موفق اعمال می‌شود.</span></div>
+            <form method="post" enctype="multipart/form-data" class="form-grid">{% csrf_token %}
+                <div class="field"><label>عکس پروفایل</label><input class="control" type="file" name="profile_image" accept="image/*"></div>
+                <div class="field"><label>نام</label><input class="control" name="name" value="{{ technician.name }}" required></div>
+                <div class="field"><label>موبایل</label><input class="control ltr" name="phone" value="{{ technician.phone }}"></div>
+                <div class="field span-2"><label>مهارت‌ها</label><input class="control" name="skills" value="{{ technician.skills }}"></div>
+                <div class="field"><label>شماره دوم</label><input class="control ltr" name="second_phone" value="{{ technician.second_phone }}"></div>
+                <div class="field"><label>کد ملی</label><input class="control ltr" name="national_id" maxlength="10" value="{{ technician.national_id }}"></div>
+                <div class="field"><label>ایمیل</label><input class="control ltr" name="email" value="{{ technician.email }}"></div>
+                <div class="field"><label>وضعیت</label><select class="control" name="status">{% for value,label in status_choices %}<option value="{{ value }}" {% if technician.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>نوع همکاری</label><select class="control" name="employment_type">{% for value,label in employment_type_choices %}<option value="{{ value }}" {% if technician.employment_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>روش تسویه</label><select class="control" name="settlement_method">{% for value,label in settlement_method_choices %}<option value="{{ value }}" {% if technician.settlement_method == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div class="field"><label>درصد پورسانت</label><input class="control money-input" name="commission_percent" value="{{ technician.commission_percent|floatformat:0 }}"></div>
+                <div class="field"><label>اجرت پیش‌فرض موردی</label><input class="control money-input" name="default_fee" value="{{ technician.default_fee|floatformat:0 }}"></div>
+                <div class="field"><label>حقوق ثابت ماهانه</label><input class="control money-input" name="monthly_salary" value="{{ technician.monthly_salary|floatformat:0 }}"></div>
+                <div class="field"><label>شماره کارت</label><input class="control ltr" name="bank_card" value="{{ technician.bank_card }}"></div>
+                {% include 'repairs/partials/person_location_fields.html' with location_object=technician %}
+                <div class="field span-3"><label>قواعد اختصاصی تسویه</label><textarea class="control textarea" name="settlement_note" placeholder="قواعد استثنا، تأیید مدیر و زمان تسویه">{{ technician.settlement_note }}</textarea></div>
+                <div class="field span-3"><label>یادداشت</label><textarea class="control textarea" name="note">{{ technician.note }}</textarea></div>
+                {% if technician.profile_image %}<label style="display:flex;gap:8px;align-items:center;font-weight:950"><input type="checkbox" name="remove_profile_image"> حذف عکس فعلی</label>{% endif %}
+                <label style="display:flex;gap:8px;align-items:center;font-weight:950"><input type="checkbox" name="also_party" checked> بروزرسانی طرف حساب مالی</label>
+                <button class="btn" type="submit">ذخیره پرونده تعمیرکار</button>
+            </form>
+        </div>
+        <div class="panel">
+            <strong>خلاصه تسویه</strong>
+            <div class="hint" style="margin-top:10px">{{ finance.rule_text }}{% if technician.settlement_note %}<br><b>قانون اختصاصی:</b> {{ technician.settlement_note }}{% endif %}</div>
+            <div style="display:grid;gap:10px;margin-top:12px">
+                <div class="stat"><small>اجرت دستی کل آیتم‌ها</small><b>{{ finance.total_fee|money_fa }} تومان</b></div>
+                <div class="stat"><small>قابل پرداخت کل کارهای موفق</small><b>{{ finance.total_payable|money_fa }} تومان</b></div>
+                <div class="stat"><small>قابل پرداخت این ماه</small><b>{{ finance.month_payable|money_fa }} تومان</b></div>
+                <div class="stat"><small>حقوق ثابت ماهانه</small><b>{{ finance.monthly_salary|money_fa }} تومان</b></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="toolbar" style="margin-bottom:10px">
+            <strong>کلیدهای وضعیت کارها</strong>
+            <div class="tabs">
+                <button class="btn ghost bucket-btn" data-bucket="open" type="button">در حال انجام</button>
+                <button class="btn ghost bucket-btn" data-bucket="success" type="button">موفق</button>
+                <button class="btn ghost bucket-btn" data-bucket="failed" type="button">ناموفق</button>
+                <button class="btn ghost bucket-btn" data-bucket="returned" type="button">مرجوعی</button>
+            </div>
+        </div>
+        <div class="bucket show" id="bucket-open">{% include 'repairs/partials/technician_bucket_table.html' with items=open_items empty_text='کار در حال انجام ندارد.' %}</div>
+        <div class="bucket" id="bucket-success">{% include 'repairs/partials/technician_bucket_table.html' with items=success_items empty_text='کار موفق ثبت نشده است.' %}</div>
+        <div class="bucket" id="bucket-failed">{% include 'repairs/partials/technician_bucket_table.html' with items=failed_items empty_text='کار ناموفق ثبت نشده است.' %}</div>
+        <div class="bucket" id="bucket-returned">{% include 'repairs/partials/technician_bucket_table.html' with items=returned_items empty_text='کار مرجوعی ثبت نشده است.' %}</div>
+    </section>
+
+    <section class="panel">
+        <div class="toolbar" style="margin-bottom:10px"><strong>تاریخچه کارها و اجرت‌ها</strong></div>
+        {% include 'repairs/partials/technician_bucket_table.html' with items=issue_costs empty_text='آیتمی برای این تعمیرکار ثبت نشده است.' %}
+    </section>
+</div>
+{% endblock %}
+{% block js %}
+{{ iran_city_map|json_script:"technicianProfileCityMap" }}
+<script nonce="{{ request.csp_nonce }}">
+(()=>{const node=document.getElementById('technicianProfileCityMap');if(!node)return;const map=JSON.parse(node.textContent||'{}');document.querySelectorAll('[data-person-province]').forEach(province=>{const city=province.closest('form')?.querySelector('[data-person-city]');if(!city)return;const fill=()=>{const current=city.dataset.currentCity||city.value||'';city.innerHTML='<option value="">انتخاب شهر</option>';for(const name of (map[province.value]||[])){const option=document.createElement('option');option.value=name;option.textContent=name;if(name===current)option.selected=true;city.appendChild(option)}city.dataset.currentCity=''};province.addEventListener('change',()=>{city.dataset.currentCity='';fill()});fill()})})();
+document.querySelectorAll('.bucket-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.bucket').forEach(el=>el.classList.remove('show'));
+  document.getElementById('bucket-'+btn.dataset.bucket)?.classList.add('show');
+}));
+</script>
+{% endblock %}

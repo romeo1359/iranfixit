@@ -1,0 +1,35 @@
+{% with public_brand=branding|default:platform_branding %}
+<footer class="public-footer">
+  <div class="public-footer-main">
+    <section class="public-footer-about" aria-label="دربارهٔ ایران فیکسیت">
+      <a class="public-brand public-brand--footer" href="/">
+        <span class="public-brand-mark">
+          {% if public_brand.logo %}<img src="{{ public_brand.logo.url }}?v={{ public_brand.updated_at|date:'U' }}" alt="" width="42" height="42" loading="lazy">
+          {% else %}<span aria-hidden="true">IF</span>{% endif %}
+        </span>
+        <span class="public-brand-copy"><strong>{{ public_brand.site_name|default:'ایران فیکسیت' }}</strong><small>تعمیر شفاف، پیگیری روشن</small></span>
+      </a>
+      <p>ایران فیکسیت سامانهٔ تخصصی خدمات تعمیر موبایل است؛ از استعلام هزینه و ثبت درخواست تا پیگیری وضعیت دستگاه، یافتن تعمیرگاه‌های همکار و دسترسی به محتوای آموزشی تعمیر و نگهداری گوشی.</p>
+      {% if public_brand.contact_phone %}<a class="public-footer-phone" href="tel:{{ public_brand.contact_phone }}">{{ public_brand.contact_phone }}</a>{% endif %}
+    </section>
+    <nav class="public-footer-links" aria-label="خدمات">
+      <h2>خدمات</h2>
+      <a href="{% url 'online_repair_request' %}">استعلام هزینه تعمیر</a>
+      <a href="{% url 'public_tracking_hub' %}">پیگیری درخواست</a>
+      <a href="{% url 'public_workshop_search' %}">تعمیرگاه‌های همکار</a>
+      <a href="{% url 'public_auctions' %}">مزایدهٔ گوشی و قطعه</a>
+    </nav>
+    <nav class="public-footer-links" aria-label="راهنما و پیگیری">
+      <h2>راهنما و پیگیری</h2>
+      <a href="/blog/">وبلاگ تعمیرات موبایل</a>
+      <a href="{% url 'public_theft_report' %}">ثبت و پیگیری گوشی سرقتی</a>
+      <a href="{% url 'public_login' %}">ورود به حساب</a>
+      <a href="{% url 'public_sitemap' %}">نقشهٔ سایت</a>
+    </nav>
+  </div>
+  <div class="public-footer-bottom">
+    <span>© {{ public_brand.site_name|default:'ایران فیکسیت' }} · تمامی حقوق محفوظ است.</span>
+    <a href="#top">بازگشت به بالای صفحه</a>
+  </div>
+</footer>
+{% endwith %}

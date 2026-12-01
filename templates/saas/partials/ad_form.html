@@ -1,0 +1,23 @@
+{% load jalali %}
+<form method="post" enctype="multipart/form-data" class="ad-editor-form">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save_ad">
+  {% if ad %}<input type="hidden" name="ad_id" value="{{ ad.id }}">{% endif %}
+  <div class="sa-form-grid">
+    <div class="sa-field"><label>عنوان تبلیغ</label><input class="sa-control" name="ad_title" value="{% if ad %}{{ ad.title }}{% endif %}" required placeholder="مثلاً معرفی امکان خرید ماژول حسابداری"></div>
+    <div class="sa-field"><label>هدف نمایش</label><select class="sa-control" name="ad_target">{% for value,label in ad_target_choices %}<option value="{{ value }}" {% if ad and ad.target == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>صفحه نمایش</label><select class="sa-control" name="ad_display_page">{% for value,label in ad_display_page_choices %}<option value="{{ value }}" {% if ad and ad.display_page == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="sa-field"><label>اولویت</label><input class="sa-control sa-ltr" name="ad_priority" value="{% if ad %}{{ ad.priority }}{% else %}0{% endif %}" inputmode="numeric" placeholder="0"></div>
+    <div class="sa-field span-2"><label>متن تبلیغ</label><textarea class="sa-control" name="ad_body" required placeholder="متن کوتاه، مستقیم و قابل اقدام برای کاربر پنل">{% if ad %}{{ ad.body }}{% endif %}</textarea></div>
+    <div class="sa-field span-2"><label>تصویر تبلیغ <small>(اختیاری)</small></label><input class="sa-control" type="file" name="ad_image" accept="image/jpeg,image/png,image/webp"><span class="sa-help">حداکثر ۳ مگابایت؛ در فهرست و نمایش تبلیغ به‌صورت بندانگشتی استفاده می‌شود.</span>{% if ad and ad.image %}<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><img src="{{ ad.image.url }}" alt="{{ ad.title }}" style="width:88px;height:58px;object-fit:cover;border-radius:10px;border:1px solid var(--sa-line)"><button class="sa-btn danger small" type="button" data-remove-ad-image>حذف تصویر فعلی</button><input type="hidden" name="remove_ad_image" value="0"></div>{% endif %}</div>
+    <div class="sa-field"><label>متن دکمه</label><input class="sa-control" name="ad_cta_text" value="{% if ad %}{{ ad.cta_text }}{% endif %}" placeholder="مشاهده جزئیات"></div>
+    <div class="sa-field"><label>لینک دکمه</label><input class="sa-control sa-ltr" name="ad_cta_url" value="{% if ad %}{{ ad.cta_url }}{% endif %}" placeholder="/saas/workshop/catalog/"></div>
+    <div class="sa-field"><label>شروع نمایش</label><input class="sa-control sa-ltr" data-jalali-datepicker name="ad_starts_at_jalali" value="{% if ad %}{{ ad.starts_at|jalali_date }}{% endif %}" placeholder="۱۴۰۵/۰۴/۲۳"></div>
+    <div class="sa-field"><label>ساعت شروع</label><input class="sa-control sa-ltr" type="time" name="ad_starts_at_time" value="{% if ad %}{{ ad.starts_at|date:'H:i' }}{% else %}09:00{% endif %}"></div>
+    <div class="sa-field"><label>پایان نمایش</label><input class="sa-control sa-ltr" data-jalali-datepicker name="ad_ends_at_jalali" value="{% if ad and ad.ends_at %}{{ ad.ends_at|jalali_date }}{% endif %}" placeholder="اختیاری"></div>
+    <div class="sa-field"><label>ساعت پایان</label><input class="sa-control sa-ltr" type="time" name="ad_ends_at_time" value="{% if ad and ad.ends_at %}{{ ad.ends_at|date:'H:i' }}{% else %}23:59{% endif %}"></div>
+    <div class="sa-field"><label>حذف خودکار</label><input class="sa-control sa-ltr" name="ad_dismiss_after_seconds" value="{% if ad %}{{ ad.dismiss_after_seconds }}{% else %}10{% endif %}" inputmode="numeric"><span class="sa-help">بین ۳ تا ۱۲۰ ثانیه نگه داشته می‌شود.</span></div>
+    <div class="sa-field" style="display:flex;align-items:end"><label class="sa-check"><input type="checkbox" name="ad_is_active" {% if not ad or ad.is_active %}checked{% endif %}>فعال باشد</label></div>
+  </div>
+  <button class="sa-btn primary" style="width:100%;margin-top:13px"><i data-lucide="save"></i>ذخیره تبلیغ</button>
+</form>

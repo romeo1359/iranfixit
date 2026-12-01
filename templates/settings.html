@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load billing_extras %}
+{% block content %}
+<style>
+.settings-page{max-width:1180px;display:grid;gap:16px;font-family:Tahoma,"Segoe UI",Arial,sans-serif}.settings-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 16%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:22px}.settings-hero:after{content:"";position:absolute;left:-70px;top:-90px;width:230px;height:230px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,transparent)}.title{font-size:24px;font-weight:950;color:var(--text)}.sub{color:var(--muted);margin-top:8px;line-height:1.9;max-width:850px}.panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;display:grid;gap:16px}.settings-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px}.panel-title{font-size:18px;font-weight:950;color:var(--text);display:flex;align-items:center;gap:9px;margin-bottom:14px}.panel-title:before{content:"";width:4px;height:24px;border-radius:99px;background:var(--accent)}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px;min-width:0}.field label{font-weight:950;color:var(--muted);font-size:12px}.control{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 11px;outline:none}.control:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent)}.control.textarea{height:auto;min-height:126px;resize:vertical;line-height:1.9}.span-2{grid-column:span 2}.span-4{grid-column:1/-1}.switch-line{min-height:42px;display:flex;align-items:center;gap:8px;color:var(--text);font-weight:900}.switch-line input,.radio-chip input,.gateway-option input{accent-color:var(--accent)}.radio-row{display:flex;gap:10px;flex-wrap:wrap}.radio-chip{flex:1;min-width:220px;display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:11px}.radio-chip b{display:block;color:var(--text)}.radio-chip small{display:block;color:var(--muted);line-height:1.7}.hint{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--muted);line-height:1.9}.hint strong{color:var(--text)}.gateway-intro{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-bottom:14px}.callback-box{direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}.gateway-list{display:grid;gap:13px}.gateway-card{border:1px solid var(--line);border-radius:18px;background:var(--surface-2);overflow:hidden}.gateway-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line)}.gateway-name{display:flex;align-items:center;gap:10px}.gateway-logo{width:42px;height:42px;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-weight:950;color:var(--accent)}.gateway-name b{display:block;color:var(--text);font-size:15px}.gateway-name small{display:block;color:var(--muted);margin-top:3px}.gateway-badges{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:950;border:1px solid var(--line);background:var(--surface);color:var(--muted)}.badge.ok{color:#087a55;background:color-mix(in srgb,#10b981 10%,var(--surface));border-color:color-mix(in srgb,#10b981 26%,var(--line))}.badge.warn{color:#a65a00;background:color-mix(in srgb,#f59e0b 11%,var(--surface));border-color:color-mix(in srgb,#f59e0b 26%,var(--line))}.gateway-body{padding:15px;display:grid;gap:13px}.gateway-options{display:flex;flex-wrap:wrap;gap:9px}.gateway-option{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:900;font-size:12px}.secret-note{font-size:11px;color:var(--muted);line-height:1.7}.advanced{border-top:1px dashed var(--line);padding-top:12px}.advanced summary{cursor:pointer;color:var(--accent);font-weight:950;font-size:12px}.advanced-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.doc-link{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-weight:950;text-decoration:none}.btn{height:46px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:950;padding:0 20px;cursor:pointer;box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 25%,transparent)}.savebar{position:sticky;bottom:12px;display:flex;justify-content:flex-end;z-index:5;padding:4px}.security-callout{display:flex;align-items:flex-start;gap:10px}.security-icon{width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));display:grid;place-items:center;flex:0 0 auto}@media(max-width:920px){.form-grid{grid-template-columns:repeat(2,1fr)}.span-2,.span-4{grid-column:1/-1}.gateway-intro{grid-template-columns:1fr}.advanced-grid{grid-template-columns:1fr}}@media(max-width:640px){.form-grid{grid-template-columns:1fr}.gateway-head{align-items:flex-start;flex-direction:column}.radio-chip{min-width:100%}.settings-box{padding:14px}.gateway-options{display:grid;grid-template-columns:1fr 1fr;width:100%}.gateway-option{justify-content:flex-start}}
+</style>
+<div class="settings-page">
+    <section class="settings-hero">
+        <div class="title">تنظیمات سیستم تعمیرگاه</div>
+        <div class="sub">قوانین پذیرش، گارانتی، پیک و صدای اعلان را مدیریت کنید. مشخصات تماس و ساعات حضور اکنون در «تعمیرگاه من» قرار دارد.</div>
+    </section>
+
+    <form class="panel" method="post" autocomplete="off">
+        {% csrf_token %}
+
+        <section class="settings-box">
+            <div class="panel-title">قوانین پذیرش و گارانتی</div>
+            <div class="form-grid">
+                <div class="field span-2"><label>قوانین تعمیر و پذیرش</label><textarea class="control textarea" name="acceptance_rules">{{ workshop.acceptance_rules }}</textarea></div>
+                <div class="field span-2"><label>شرایط گارانتی تعمیر</label><textarea class="control textarea" name="warranty_terms">{{ workshop.warranty_terms }}</textarea></div><div class="field"><label>مهلت مرجوعی بعد از تحویل / روز</label><input class="control" name="return_grace_days" value="{{ workshop.return_grace_days }}" inputmode="numeric"><small class="muted">این مهلت بخشی از سیاست گارانتی و مرجوعی تعمیر است.</small></div>
+                <div class="field span-2"><label>متن پیش‌فرض تحویل</label><textarea class="control textarea" name="default_delivery_note" style="min-height:90px">{{ workshop.default_delivery_note }}</textarea></div>
+                <div class="field span-2"><label>متن پایین فاکتور / رسید</label><textarea class="control textarea" name="invoice_footer" style="min-height:90px">{{ workshop.invoice_footer }}</textarea></div>
+            </div>
+        </section>
+
+        <section class="settings-box courier-settings-card">
+            <div class="panel-title">پیک و کرایه</div>
+            <div class="hint"><strong>یک سیاست ساده برای مشتری:</strong> یا کرایه به مبلغ قابل پرداخت لینک فاکتور اضافه می‌شود، یا ارسال برای مشتری رایگان و هزینه آن با تعمیرگاه است.</div>
+            <div class="form-grid" style="margin-top:12px">
+                <div class="field"><label>فعال بودن پیک</label><label class="switch-line"><input type="checkbox" name="courier_enabled" {% if workshop.courier_enabled %}checked{% endif %}> سرویس پیک فعال باشد</label></div>
+                <div class="field"><label>کرایه پایه پیک / تومان</label><input class="control money-input" name="courier_fee" value="{{ workshop.courier_fee|money_fa }}" inputmode="numeric"><small class="muted">فقط در حالت «پرداخت مشتری» به مبلغ لینک پرداخت اضافه می‌شود.</small></div>
+                <div class="field span-4"><label>نحوه پرداخت کرایه</label><div class="radio-row">
+                  <label class="radio-chip"><input type="radio" name="courier_fee_policy" value="customer" {% if workshop.courier_fee_policy != 'workshop_free' %}checked{% endif %}><span><b>مشتری پرداخت می‌کند</b><small>کرایه پیک به هزینه تعمیر در لینک پرداخت اضافه می‌شود و مشتری جمع نهایی را یکجا می‌پردازد.</small></span></label>
+                  <label class="radio-chip"><input type="radio" name="courier_fee_policy" value="workshop_free" {% if workshop.courier_fee_policy == 'workshop_free' %}checked{% endif %}><span><b>رایگان برای مشتری</b><small>در لینک و فاکتور مشتری کرایه صفر است؛ هزینه پیک بر عهده تعمیرگاه است.</small></span></label>
+                </div></div>
+                <div class="field span-4"><label>قوانین ارسال با پیک</label><textarea class="control textarea" name="courier_terms" rows="6">{{ workshop.courier_terms }}</textarea><small class="muted">این متن هنگام درخواست پیک به مشتری نمایش داده می‌شود.</small></div>
+            </div>
+        </section>
+
+        <section class="settings-box" id="notification-sounds">
+            <div class="panel-title">صدای اعلان این دستگاه</div>
+            <div class="form-grid">
+                <div class="field span-2"><label>آهنگ اعلان در رایانه</label><select class="control" id="desktopNotificationTheme"><option value="classic">کلاسیک</option><option value="chime">زنگ ملایم</option><option value="soft">آرام</option><option value="pulse">ضربانی</option><option value="mute">بی‌صدا</option></select></div>
+                <div class="field span-2"><label>آهنگ اعلان در موبایل و تبلت</label><select class="control" id="mobileNotificationTheme"><option value="chime">زنگ ملایم</option><option value="classic">کلاسیک</option><option value="soft">آرام</option><option value="pulse">ضربانی</option><option value="mute">بی‌صدا</option></select></div>
+                <div class="field span-2"><label class="switch-line"><input type="checkbox" id="mobileNotificationVibration" checked> لرزش اعلان در موبایل فعال باشد</label></div>
+                <div class="field span-2"><button class="btn" id="testNotificationSound" type="button">پخش آزمایشی آهنگ انتخابی</button></div>
+                <div class="field span-4"><div class="hint">این انتخاب فقط روی همین مرورگر ذخیره می‌شود تا هر رایانه یا موبایل صدای مناسب خودش را داشته باشد. مرورگر برای اولین پخش به لمس شما نیاز دارد.</div></div>
+            </div>
+        </section>
+
+        <div class="savebar"><button class="btn" type="submit">ذخیره همه تنظیمات</button></div>
+    </form>
+</div>
+<script nonce="{{ request.csp_nonce }}">
+const fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';
+function cleanDigits(v){return String(v||'').replace(/[۰-۹]/g,d=>String(fa.indexOf(d))).replace(/[٠-٩]/g,d=>String(ar.indexOf(d))).replace(/\D/g,'');}
+document.querySelectorAll('.money-input').forEach(i=>i.addEventListener('input',()=>{const d=cleanDigits(i.value);i.value=d?Number(d).toLocaleString('fa-IR'):'';}));
+const notificationPrefKey='iranfixit_notification_preferences_v2';
+const desktopTheme=document.getElementById('desktopNotificationTheme'),mobileTheme=document.getElementById('mobileNotificationTheme'),mobileVibration=document.getElementById('mobileNotificationVibration');
+function readNotificationPreferences(){try{return Object.assign({desktopTheme:'classic',mobileTheme:'chime',mobileVibration:true},JSON.parse(localStorage.getItem(notificationPrefKey)||'{}'));}catch(_){return {desktopTheme:'classic',mobileTheme:'chime',mobileVibration:true};}}
+function saveNotificationPreferences(){const prefs={desktopTheme:desktopTheme.value,mobileTheme:mobileTheme.value,mobileVibration:mobileVibration.checked};localStorage.setItem(notificationPrefKey,JSON.stringify(prefs));document.dispatchEvent(new CustomEvent('iranfixit:notification-preferences',{detail:prefs}));}
+const savedNotificationPrefs=readNotificationPreferences();desktopTheme.value=savedNotificationPrefs.desktopTheme;mobileTheme.value=savedNotificationPrefs.mobileTheme;mobileVibration.checked=savedNotificationPrefs.mobileVibration;
+[desktopTheme,mobileTheme,mobileVibration].forEach(input=>input?.addEventListener('change',saveNotificationPreferences));
+document.getElementById('testNotificationSound')?.addEventListener('click',()=>{saveNotificationPreferences();const mobile=window.matchMedia('(max-width: 768px)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent||'');const theme=mobile?mobileTheme.value:desktopTheme.value;document.dispatchEvent(new CustomEvent('iranfixit:test-notification-sound',{detail:{theme}}));});
+</script>
+{% endblock %}

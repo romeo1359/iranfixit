@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+.staff-page{display:grid;gap:14px}.staff-hero,.staff-panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px}.staff-hero{display:flex;justify-content:space-between;gap:12px;align-items:center}.staff-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.field{display:grid;gap:6px}.field label{font-weight:900;color:var(--muted);font-size:12px}.control{min-height:43px;border:1px solid var(--line);border-radius:13px;background:var(--field);color:var(--text);padding:8px 10px}.btnx{min-height:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--text);font-weight:950;padding:8px 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btnx.primary{background:var(--brand);border-color:var(--brand);color:#fff}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.badge{display:inline-flex;border-radius:999px;padding:5px 9px;background:var(--brand-weak);color:var(--brand);font-weight:950;font-size:11px}.badge.suspended{background:var(--danger-weak);color:var(--danger)}.hint{color:var(--muted);line-height:1.9}.staff-actions{display:flex;gap:7px;align-items:flex-start;flex-wrap:wrap}.edit-box{min-width:300px}.edit-box>summary{list-style:none}.edit-box>summary::-webkit-details-marker{display:none}.edit-card{margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);box-shadow:var(--shadow);display:grid;gap:10px}.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.edit-grid .span-2{grid-column:1/-1}.edit-help{font-size:11px;color:var(--muted);line-height:1.8}.role-note{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--muted);line-height:1.8;font-size:12px}@media(max-width:900px){.staff-grid{grid-template-columns:1fr 1fr}}@media(max-width:620px){.staff-grid{grid-template-columns:1fr}.staff-hero{align-items:flex-start;flex-direction:column}.staff-panel{overflow:auto}.table{min-width:840px}.edit-box{min-width:280px}}
+</style>
+<div class="staff-page">
+  <section class="staff-hero">
+    <div><h1 style="margin:0">کاربران داخلی {{ organization.name }}</h1><p class="hint">مالک تعمیرگاه برای نیروهای داخل مجموعه حساب می‌سازد. تعمیرکار داخلی با همین حساب وارد پنل همین تعمیرگاه می‌شود و دسترسی او از نقش داخلی کنترل می‌شود.</p></div>
+    <div><b>{{ used_users }}</b> از <b>{{ max_users|default:'نامحدود' }}</b> کاربر فعال</div>
+  </section>
+  <section class="staff-panel">
+    <h2>ایجاد حساب داخلی</h2>
+    <div class="role-note">نقش‌های مجاز فقط: منشی، تعمیرکار داخلی، حسابدار و پذیرش. حساب مستقل «تعمیرکار» در سامانه جدید ایجاد نمی‌شود.</div>
+    <form method="post" class="staff-grid" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="action" value="create">
+      <div class="field"><label>نام</label><input class="control" name="first_name" required></div>
+      <div class="field"><label>نام خانوادگی</label><input class="control" name="last_name"></div>
+      <div class="field"><label>موبایل</label><input class="control" name="phone" placeholder="09xxxxxxxxx" required></div>
+      <div class="field"><label>نقش</label><select class="control" name="role">{% for value,label in allowed_roles %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+      <div class="field"><label>رمز اولیه</label><input class="control" type="password" name="password" minlength="8" required></div>
+      <div class="field"><label>&nbsp;</label><button class="btnx primary"><i data-lucide="user-plus"></i>ساخت حساب</button></div>
+    </form>
+  </section>
+  <section class="staff-panel">
+    <h2>فهرست کاربران داخلی</h2>
+    <table class="table">
+      <thead><tr><th>نام</th><th>موبایل</th><th>نقش داخلی</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody>{% for m in memberships %}
+        <tr>
+          <td>{{ m.user.get_full_name|default:m.user.username }}</td>
+          <td dir="ltr">{{ m.user.username }}</td>
+          <td>{{ m.get_role_display }}</td>
+          <td><span class="badge {{ m.status }}">{{ m.get_status_display }}</span></td>
+          <td><div class="staff-actions">
+            <details class="edit-box">
+              <summary class="btnx"><i data-lucide="square-pen"></i>ویرایش</summary>
+              <form method="post" class="edit-card">{% csrf_token %}<input type="hidden" name="action" value="edit"><input type="hidden" name="membership_id" value="{{ m.id }}">
+                <div class="edit-grid">
+                  <div class="field"><label>نام</label><input class="control" name="first_name" value="{{ m.user.first_name }}" required></div>
+                  <div class="field"><label>نام خانوادگی</label><input class="control" name="last_name" value="{{ m.user.last_name }}"></div>
+                  <div class="field"><label>موبایل / نام کاربری ورود</label><input class="control" name="phone" value="{{ m.user.username }}" dir="ltr" required></div>
+                  <div class="field"><label>نقش داخلی</label><select class="control" name="role">{% for value,label in allowed_roles %}<option value="{{ value }}" {% if m.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                  <div class="field span-2"><label>رمز جدید (اختیاری)</label><input class="control" type="password" name="new_password" minlength="8" placeholder="اگر خالی باشد رمز فعلی حفظ می‌شود"><div class="edit-help">تغییر موبایل، نام کاربری ورود همین حساب را هم تغییر می‌دهد.</div></div>
+                </div>
+                <button class="btnx primary" type="submit"><i data-lucide="save"></i>ذخیره تغییرات</button>
+              </form>
+            </details>
+            {% if m.user_id != request.user.id %}<form method="post">{% csrf_token %}<input type="hidden" name="membership_id" value="{{ m.id }}">{% if m.status == 'active' %}<input type="hidden" name="action" value="suspend"><button class="btnx" type="submit">تعلیق</button>{% else %}<input type="hidden" name="action" value="activate"><button class="btnx primary" type="submit">فعال‌سازی</button>{% endif %}</form>{% endif %}
+          </div></td>
+        </tr>
+      {% empty %}<tr><td colspan="5">هنوز حساب داخلی ایجاد نشده است.</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

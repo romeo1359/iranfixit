@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load jalali billing_extras %}
+{% block content %}
+<style>
+.people-page{display:grid;gap:14px}.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 13%,var(--surface)),var(--surface));border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:17px}.hero h1{margin:0;font-size:23px;font-weight:950}.hero p{margin:6px 0 0;color:var(--muted);line-height:1.8}.btn{height:40px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:950;padding:0 15px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;cursor:pointer}.btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat,.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}.stat small{color:var(--muted);font-weight:900}.stat b{display:block;margin-top:7px;font-size:21px;color:var(--text)}.filters{display:grid;grid-template-columns:2fr repeat(5,1fr) auto;gap:9px;align-items:end}.field{display:grid;gap:5px}.field label{font-weight:950;color:var(--muted);font-size:12px}.control{height:40px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--text);padding:8px 10px}.control.textarea{height:auto;min-height:78px}.create-panel{display:none}.create-panel.show{display:block}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.span-2{grid-column:span 2}.span-4{grid-column:1/-1}.table-shell{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.data-table{width:100%;min-width:1060px;border-collapse:separate;border-spacing:0}.data-table th,.data-table td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}.data-table th{background:var(--surface-2);color:var(--muted);font-size:12px;position:sticky;top:0}.person-name{font-weight:950;color:var(--text)}.sub{font-size:11px;color:var(--muted);margin-top:2px}.pill{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950;background:var(--brand-weak);color:var(--brand);white-space:nowrap}.pill.customer{background:var(--success-weak);color:var(--success)}.pill.party{background:var(--warning-weak);color:var(--warning)}.pill.person{background:var(--brand-weak);color:var(--brand)}.pill.technician{background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:var(--danger)}.empty{padding:22px;text-align:center;color:var(--muted)}.chips{display:flex;gap:6px;flex-wrap:wrap}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center}.row-actions{display:flex;gap:6px;justify-content:flex-end}.icon-mini{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}.icon-mini.danger{color:var(--danger);background:var(--danger-weak)}.icon-mini svg{width:15px;height:15px}.ltr{direction:ltr;text-align:right}@media(max-width:1180px){.filters{grid-template-columns:1fr 1fr 1fr}.form-grid{grid-template-columns:repeat(2,1fr)}.span-2,.span-4{grid-column:1/-1}}@media(max-width:720px){.hero{align-items:flex-start;flex-direction:column}.stats,.filters,.form-grid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}.toolbar{flex-direction:column;align-items:stretch}.data-table{min-width:900px}.data-table th,.data-table td{padding:7px 8px}.icon-mini{width:28px;height:28px;border-radius:8px}.icon-mini svg{width:13px;height:13px}}
+.data-table tbody tr.financial-debtor td{background:color-mix(in srgb,var(--danger) 7%,var(--surface))}.data-table tbody tr.financial-creditor td{background:color-mix(in srgb,var(--success) 8%,var(--surface))}.data-table tbody tr.financial-settled td{background:var(--surface)}.financial-debtor .financial-label{color:var(--danger)}.financial-creditor .financial-label{color:var(--success)}.financial-settled .financial-label{color:var(--muted)}.financial-label{font-weight:950}.financial-account-label{font-size:10px;color:var(--muted);margin-top:3px}.pill.colleague{background:var(--warning-weak);color:var(--warning);border:1px solid color-mix(in srgb,var(--warning) 25%,var(--line))}.credit-info{font-size:10px;color:var(--muted);line-height:1.8;margin-top:4px}
+.review-btn{width:auto;padding:0 9px;gap:5px;background:var(--warning-weak);color:var(--warning);font-weight:950}.review-layer{position:fixed;inset:0;z-index:50000;background:rgba(15,23,42,.64);backdrop-filter:blur(7px);display:none;place-items:center;padding:14px}.review-layer.show{display:grid}.review-card{width:min(560px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);padding:17px;display:grid;gap:13px}.review-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.review-head h2{margin:0;font-size:19px}.review-close{width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);cursor:pointer}.review-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.review-options label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface-2);font-weight:900}.review-note{border:1px solid color-mix(in srgb,var(--warning) 32%,var(--line));background:var(--warning-weak);border-radius:13px;padding:10px;color:var(--text);line-height:1.8;font-size:12px}@media(max-width:560px){.review-options{grid-template-columns:1fr}}
+</style>
+<div class="people-page">
+    <section class="hero">
+        <div><h1>اشخاص و همکاران</h1><p>هر شخص بر اساس شمارهٔ تماس یک‌بار در این فهرست نمایش داده می‌شود؛ سابقهٔ پذیرش در پروندهٔ شخص و حساب معین با نقش خودش جدا و شفاف دیده می‌شود.</p></div>
+        <div class="chips"><a class="btn ghost" href="{% url 'repairs:customers_advanced' %}"><i data-lucide="contact-round"></i> CRM مشتریان</a><a class="btn ghost" href="{% url 'repairs:people_vcf' %}?{{ export_query }}">خروجی VCF</a><button class="btn" type="button" id="toggleCreatePerson"><i data-lucide="user-plus"></i> همکار جدید</button></div>
+    </section>
+
+    <section class="stats">
+        <div class="stat"><small>کل لیست فعلی</small><b>{{ total_people_rows|digits_fa }}</b></div>
+        <div class="stat"><small>مشتریان همکار</small><b>{{ customers_count|digits_fa }}</b></div>
+        <div class="stat"><small>تعمیرکارها</small><b>{{ technicians_count|digits_fa }}</b></div>
+        <div class="stat"><small>طرف حساب‌ها</small><b>{{ parties_count|digits_fa }}</b></div>
+    </section>
+    {% if legacy_review_count %}<section class="panel" style="border-color:color-mix(in srgb,var(--warning) 35%,var(--line));background:var(--warning-weak)"><b>{{ legacy_review_count|digits_fa }} فرد واردشده نیازمند تعیین تکلیف یک‌باره است.</b><div class="sub">کلید «تعیین تکلیف» را بزنید؛ پس از تأیید نهایی، کلید حذف و ادامه تغییرات فقط از پرونده فرد انجام می‌شود.</div></section>{% endif %}
+
+    <section class="panel create-panel" id="createPersonPanel">
+        <div class="toolbar" style="margin-bottom:10px"><strong>ثبت همکار جدید</strong><span class="sub">برای همکار عملیاتی، سمت و ارتباط مالی را همزمان ثبت کنید.</span></div>
+        <form method="post" class="form-grid">{% csrf_token %}
+            <div class="field"><label>نام</label><input class="control" name="name" required></div>
+            <div class="field"><label>نام خانوادگی</label><input class="control" name="family_name"></div>
+            <div class="field"><label>نوع/نقش</label><select class="control" name="kind">{% for value,label in role_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+            <div class="field"><label>سمت</label><input class="control" name="role_title" placeholder="عنوان شغلی یا مسئولیت اصلی"></div>
+            <div class="field"><label>کد ملی</label><input class="control ltr digits-only" name="national_id" inputmode="numeric" maxlength="10" pattern="[0-9۰-۹]{10}" placeholder="۱۰ رقم"></div>
+            <div class="field"><label>موبایل</label><input class="control ltr" name="phone" inputmode="tel"></div>
+            <div class="field"><label>شماره دوم</label><input class="control ltr" name="second_phone" inputmode="tel"></div>
+            <div class="field"><label>سطح دسترسی</label><select class="control" name="access_level"><option value="none">بدون دسترسی</option><option value="operator">اپراتور</option><option value="finance">مالی</option><option value="manager">مدیر</option><option value="admin">مدیر کل</option></select></div>
+            <div class="field"><label>ایمیل</label><input class="control ltr" name="email"></div>
+            <div class="field"><label>شماره کارت</label><input class="control ltr" name="bank_card"></div>
+            <div class="field"><label>سقف اعتبار</label><input class="control money-input" name="credit_limit" value="0" inputmode="numeric"></div>
+            <div class="field"><label>امتیاز اعتبار</label><input class="control" name="credit_score" value="5" type="number" min="1" max="10"></div>
+            <div class="field"><label>فاصله یادآوری بدهی</label><input class="control" name="debt_reminder_interval_days" value="7" type="number" min="2" max="90"></div>
+            <div class="field"><label>وضعیت مانده اول دوره</label><select class="control" name="opening_balance_status"><option value="settled">تسویه</option><option value="debtor">بدهکار</option><option value="creditor">بستانکار</option></select></div>
+            <div class="field"><label>مبلغ مانده اول دوره / تومان</label><input class="control money-input" name="opening_balance_amount" value="0" inputmode="numeric"></div>
+            {% include 'repairs/partials/person_location_fields.html' %}
+            <div class="field span-4"><label>یادداشت</label><input class="control" name="note"></div>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:900"><input type="checkbox" name="also_party" checked> ثبت همزمان به عنوان طرف حساب مالی</label>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:900"><input type="checkbox" name="is_active" checked> فعال</label>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:900"><input type="checkbox" name="debt_reminder_enabled" checked> یادآوری خودکار بدهی</label>
+            <button class="btn" type="submit">ثبت فرد</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <form method="get" class="filters">
+            <div class="field"><label>جستجو</label><input class="control" name="q" value="{{ filters.q }}" placeholder="نام، موبایل، IMEI/SN، برند یا مدل"></div>
+            <div class="field"><label>نقش</label><select class="control" name="role"><option value="">همه</option>{% for value,label in role_choices %}<option value="{{ value }}" {% if filters.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="field"><label>منبع</label><select class="control" name="source"><option value="">همه</option>{% for value,label in source_choices %}<option value="{{ value }}" {% if filters.source == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="field"><label>مرتب‌سازی</label><select class="control" name="sort"><option value="updated" {% if filters.sort == 'updated' %}selected{% endif %}>آخرین تغییر</option><option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین تغییر</option><option value="name" {% if filters.sort == 'name' %}selected{% endif %}>نام</option><option value="role" {% if filters.sort == 'role' %}selected{% endif %}>نقش</option></select></div>
+            <div class="field"><button class="btn" type="submit">اعمال</button></div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="toolbar" style="margin-bottom:10px"><strong>فهرست همکاران و طرف‌حساب‌ها</strong><div class="chips"><a class="btn ghost" href="{% url 'repairs:people_vcf' %}?{{ export_query }}">دانلود VCF</a><a class="btn ghost" href="{% url 'repairs:people' %}">پاک کردن فیلتر</a></div></div>
+        <div class="table-shell"><table class="data-table"><thead><tr><th>نام</th><th>نقش</th><th>جنسیت</th><th>وضعیت مالی</th><th>مبلغ و اعتبار</th><th>موبایل</th><th>کد ملی</th><th>اعتبار از ۱۰</th><th>وضعیت/توضیح</th><th>عملیات</th></tr></thead><tbody>
+            {% for row in people_rows %}
+            <tr class="financial-{{ row.finance.status }}">
+                <td><div class="person-name">{{ row.name }}</div><div class="sub">{{ row.note }}</div></td>
+                <td><span class="pill {{ row.role }}">{{ row.role_label }}</span></td>
+                <td>{{ row.gender_label }}</td>
+                <td><span class="financial-label">{{ row.finance.label }}</span><div class="financial-account-label">{{ row.finance.account_label }}</div></td>
+                <td><b>{{ row.finance.amount|money_fa }} تومان</b><div class="credit-info">سقف اعتبار: {{ row.finance.credit_limit|money_fa }}<br>باقی‌مانده: {{ row.finance.credit_remaining|money_fa }}</div></td>
+                <td class="ltr">{{ row.phone }}</td>
+                <td class="ltr">{{ row.national_id }}</td>
+                <td><span class="pill person">{{ row.finance.credit_score|digits_fa }} از ۱۰</span><div class="sub">یادآوری هر {{ row.finance.debt_reminder_interval_days|digits_fa }} روز{% if not row.finance.debt_reminder_enabled %} · خاموش{% endif %}</div></td>
+                <td>{{ row.status }}</td>
+                <td>
+                    <div class="row-actions">
+                         {% if row.needs_review %}<button class="icon-mini review-btn" type="button" data-review-person data-source="{{ row.review_source }}" data-object-id="{{ row.review_object_id }}" data-name="{{ row.name }}" title="تعیین تکلیف همکار" aria-label="تعیین تکلیف همکار"><i data-lucide="user-round-check" aria-hidden="true"></i></button>{% endif %}
+                         <a class="icon-mini" href="{% url 'repairs:people_statement' row.source row.object_id %}" title="پرونده و صورت‌حساب همکار" aria-label="پرونده و صورت‌حساب همکار"><i data-lucide="folder-open" aria-hidden="true"></i></a>
+                         {% if row.finance.party_id %}<a class="icon-mini" href="{% url 'billing:receipt' %}?party={{ row.finance.party_id }}{% if row.finance.status == 'debtor' %}&amount={{ row.finance.amount|floatformat:0 }}{% endif %}" title="ثبت دریافت از شخص" aria-label="ثبت دریافت از شخص"><i data-lucide="hand-coins" aria-hidden="true"></i></a><a class="icon-mini" href="{% url 'billing:payment' %}?party={{ row.finance.party_id }}{% if row.finance.status == 'creditor' %}&amount={{ row.finance.amount|floatformat:0 }}{% endif %}" title="ثبت پرداخت به شخص" aria-label="ثبت پرداخت به شخص"><i data-lucide="landmark" aria-hidden="true"></i></a>{% endif %}
+                         <a class="icon-mini" href="{% url 'repairs:people_edit' row.source row.object_id %}" title="ویرایش اطلاعات" aria-label="ویرایش اطلاعات"><i data-lucide="pencil-line" aria-hidden="true"></i></a>
+                         <form method="post" action="{% url 'repairs:people_delete' row.source row.object_id %}" data-confirm="این فرد حذف شود؟">{% csrf_token %}<button class="icon-mini danger" type="submit" title="حذف شخص" aria-label="حذف شخص"><i data-lucide="trash-2" aria-hidden="true"></i></button></form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="10"><div class="empty">با این فیلتر موردی پیدا نشد.</div></td></tr>
+            {% endfor %}
+        </tbody></table></div>
+        {% if people_page.paginator.num_pages > 1 %}<nav class="toolbar" style="margin-top:12px" aria-label="صفحه‌بندی همکاران"><span class="sub">صفحه {{ people_page.number|digits_fa }} از {{ people_page.paginator.num_pages|digits_fa }}</span><div class="chips">{% if people_page.has_previous %}<a class="btn ghost" href="?{{ export_query }}&page={{ people_page.previous_page_number }}">بعدی</a>{% endif %}{% if people_page.has_next %}<a class="btn ghost" href="?{{ export_query }}&page={{ people_page.next_page_number }}">قبلی</a>{% endif %}</div></nav>{% endif %}
+    </section>
+</div>
+<div class="review-layer" id="legacyReviewLayer" aria-hidden="true">
+  <form method="post" class="review-card" id="legacyReviewForm">{% csrf_token %}
+    <input type="hidden" name="action" value="finalize_legacy_person"><input type="hidden" name="source" id="reviewSource"><input type="hidden" name="object_id" id="reviewObjectId">
+    <div class="review-head"><div><h2>تعیین تکلیف نهایی فرد</h2><div class="sub" id="reviewPersonName"></div></div><button class="review-close" type="button" data-close-review>×</button></div>
+    <div class="review-note">این تصمیم یک‌بار ثبت می‌شود. پس از تأیید، برچسب مهاجرت و کلید تعیین تکلیف حذف می‌شوند.</div>
+    <div class="field"><label>نقش این فرد</label><div class="review-options"><label><input type="radio" name="review_role" value="customer" checked> مشتری</label><label><input type="radio" name="review_role" value="colleague"> همکار</label><label><input type="radio" name="review_role" value="company"> شرکت</label></div></div>
+    <div class="field"><label>وضعیت حساب</label><div class="review-options"><label><input type="radio" name="financial_status" value="settled" checked> تسویه</label><label><input type="radio" name="financial_status" value="debtor"> بدهکار</label><label><input type="radio" name="financial_status" value="creditor"> بستانکار</label></div></div>
+    <div class="field"><label>مبلغ بدهکاری یا بستانکاری (تومان)</label><input class="control money-input" name="financial_amount" value="0" inputmode="numeric"></div>
+    <div class="chips" style="justify-content:flex-end"><button class="btn ghost" type="button" data-close-review>انصراف</button><button class="btn" type="submit" data-confirm="نقش و مانده حساب نهایی شود؟ این کلید دیگر نمایش داده نخواهد شد.">تأیید نهایی</button></div>
+  </form>
+</div>
+{% endblock %}
+{% block js %}{{ iran_city_map|json_script:"peopleCityMap" }}<script nonce="{{ request.csp_nonce }}">
+(()=>{const node=document.getElementById('peopleCityMap');if(!node)return;const map=JSON.parse(node.textContent||'{}');document.querySelectorAll('[data-person-province]').forEach(province=>{const city=province.closest('form')?.querySelector('[data-person-city]');if(!city)return;const fill=()=>{const current=city.dataset.currentCity||city.value||'';city.innerHTML='<option value="">انتخاب شهر</option>';for(const name of (map[province.value]||[])){const option=document.createElement('option');option.value=name;option.textContent=name;if(name===current)option.selected=true;city.appendChild(option)}city.dataset.currentCity=''};province.addEventListener('change',()=>{city.dataset.currentCity='';fill()});fill()})})();
+document.getElementById('toggleCreatePerson')?.addEventListener('click',()=>document.getElementById('createPersonPanel')?.classList.toggle('show'));
+(()=>{const layer=document.getElementById('legacyReviewLayer');if(!layer)return;const close=()=>{layer.classList.remove('show');layer.setAttribute('aria-hidden','true')};document.querySelectorAll('[data-review-person]').forEach(button=>button.addEventListener('click',()=>{document.getElementById('reviewSource').value=button.dataset.source||'';document.getElementById('reviewObjectId').value=button.dataset.objectId||'';document.getElementById('reviewPersonName').textContent=button.dataset.name||'';layer.classList.add('show');layer.setAttribute('aria-hidden','false')}));layer.querySelectorAll('[data-close-review]').forEach(button=>button.addEventListener('click',close));layer.addEventListener('click',event=>{if(event.target===layer)close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()})})();
+</script>{% endblock %}

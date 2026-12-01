@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+.page{display:grid;gap:14px;font-family:Tahoma,"Segoe UI",Arial,sans-serif}.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}.title{font-size:20px;font-weight:900;color:var(--text)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.item{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px}.item small{display:block;color:var(--muted)}.item b{display:block;margin-top:4px}.form-grid{display:grid;grid-template-columns:1fr;gap:12px}.control{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--text);padding:8px 10px}.actions{display:flex;gap:8px;justify-content:flex-end}.btn{height:40px;border-radius:10px;border:1px solid var(--line);padding:0 14px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.secondary{background:var(--surface-2);color:var(--text)}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+
+<div class="page">
+    <section class="box">
+        <div class="title">{% if result == "failed" %}ثبت تعمیر ناموفق{% else %}ثبت بدون اقدام{% endif %}</div>
+        <div class="grid">
+            <div class="item"><small>قبض</small><b dir="ltr">{{ repair.code }}</b></div>
+            <div class="item"><small>مشتری</small><b>{{ repair.device.customer.name }}</b></div>
+            <div class="item"><small>دستگاه</small><b>{{ repair.device }}</b></div>
+            <div class="item"><small>لینک آنلاین مشتری</small><b class="no-fa-digits ltr" style="font-size:11px;word-break:break-all">{{ online_link }}</b></div>
+        </div>
+    </section>
+    <form method="post" class="box form-grid">
+        {% csrf_token %}
+        <div style="padding:12px;border:1px solid color-mix(in srgb,var(--warning) 35%,var(--line));background:var(--warning-weak);border-radius:12px;line-height:1.9">
+            <b>انتخاب تعمیرکار مسئول الزامی است.</b> نتیجه ناموفق یا بدون اقدام در سابقه حرفه‌ای تعمیرکار انتخاب‌شده ثبت می‌شود و سوابق قبلی حذف نخواهد شد.
+        </div>
+        <label>تعمیرکار مسئول نتیجه</label>
+        <select class="control" name="technician_id" required>
+            <option value="">انتخاب تعمیرکار</option>
+            {% for technician in technicians %}<option value="{{ technician.id }}" {% if technician.id == default_technician_id %}selected{% endif %}>{{ technician.name }}{% if technician.id == default_technician_id %} · مالک / پیش‌فرض{% elif technician.username %} · @{{ technician.username }}{% endif %}</option>{% endfor %}
+        </select>
+        {% if not technicians %}<div style="color:var(--danger);font-weight:900">تعمیرکار داخلی فعالی وجود ندارد. از بخش کاربران داخلی یک «تعمیرکار داخلی» بسازید؛ مالک پنل همیشه به‌عنوان تعمیرکار پیش‌فرض در فهرست قرار می‌گیرد.</div>{% endif %}
+        <label>علت</label>
+        <select class="control" name="reason" required>
+            {% for reason in reason_choices %}<option>{{ reason }}</option>{% endfor %}
+        </select>
+        <label>توضیحات تکمیلی</label>
+        <textarea class="control" name="note" rows="4" placeholder="توضیح دقیق علت برای سابقه تعمیرگاه"></textarea>
+        {% include 'repairs/partials/status_sms_toggle.html' %}
+        <div class="actions">
+            <a class="btn secondary" href="{% url 'repairs:change_flow' repair.id %}">بازگشت</a>
+            <button class="btn primary" type="submit">ثبت و انتقال به آماده تحویل</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
